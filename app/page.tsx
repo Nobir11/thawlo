@@ -214,7 +214,7 @@ export default function Home() {
                   <li>Free diagnosis now, no sign-up</li>
                   <li>7-day trial: 5 full revivals</li>
                   <li>No card upfront, magic-link sign-in</li>
-                  <li>First revival in under a minute</li>
+                  <li>First revival in under a minute, full stack unlocked</li>
                 </ul>
                 <a className="btn btn-ghost" href="#demo">Run free diagnosis</a>
               </div>
@@ -245,6 +245,17 @@ export default function Home() {
                   <li>Same full diagnosis</li>
                 </ul>
                 <a className="btn btn-ghost" href={monthlyUrl}>Start monthly</a>
+              </div>
+              <div className="price-card">
+                <span className="mono">14-day sprint</span>
+                <p className="price">$29 <small>once</small></p>
+                <ul>
+                  <li>14 days, 15 full revivals</li>
+                  <li>Full stack: asset + objections + voice</li>
+                  <li>Upgrade to founding within 14 days, $29 credited</li>
+                  <li>14-day money-back guarantee</li>
+                </ul>
+                <a className="btn btn-ghost" href={monthlyUrl}>Start 14-day sprint</a>
               </div>
             </div>
             <p className="guarantee">
