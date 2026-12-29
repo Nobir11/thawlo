@@ -1,7 +1,7 @@
 import Demo from "@/components/Demo";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
-import { getSettings } from "@/lib/settings";
+import { getSettings, settingOn } from "@/lib/settings";
 
 const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
@@ -10,6 +10,16 @@ const monthlyUrl =
 export default async function Home() {
   const settings = await getSettings();
   const foundingRemaining = settings.foundingSpots || process.env.FOUNDING_REMAINING;
+  const trialOn = settingOn(settings.trialOn);
+  const freeCheckOn = settingOn(settings.freeCheckOn);
+  const checkCta = freeCheckOn ? "Check my silent client, free" : "Check my silent client";
+  const microLine = freeCheckOn
+    ? trialOn
+      ? "Free · No sign-up · 7-day trial, no card · Takes 40 seconds"
+      : "Free · No sign-up · Takes 40 seconds"
+    : trialOn
+      ? "7-day trial, no card · Takes 40 seconds"
+      : "Takes 40 seconds · You send every message yourself";
   return (
     <>
       {settings.maintenance && <div className="site-banner" role="status">{settings.maintenance}</div>}
@@ -27,7 +37,11 @@ export default async function Home() {
           </nav>
           <div className="nav-cta">
             <a className="nav-login" href="/login">Sign in</a>
-            <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial">Start free trial</a>
+            {trialOn ? (
+              <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial">Start free trial</a>
+            ) : (
+              <a className="btn btn-primary btn-pill" href={foundingUrl}>Get founding · $49</a>
+            )}
           </div>
         </div>
       </header>
@@ -38,15 +52,19 @@ export default async function Home() {
           <div className="wrap hero-grid">
             <div>
               <span className="mono eyebrow">For freelancers · coaches · consultants</span>
-              <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>
+              {settings.heroHeadline ? (
+                <h1>{settings.heroHeadline}</h1>
+              ) : (
+                <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>
+              )}
               <p className="hero-sub">
-                Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back.
+                {settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}
               </p>
               <div className="hero-ctas">
-                <a className="btn btn-primary" href="#demo">Check my silent client, free →</a>
+                <a className="btn btn-primary" href="#demo">{settings.heroCta || `${checkCta} →`}</a>
                 <a className="btn btn-ghost" href="#sample">See an example</a>
               </div>
-              <p className="microcopy">Free · No sign-up · 7-day trial, no card · Takes 40 seconds</p>
+              <p className="microcopy">{microLine}</p>
             </div>
 
             <HeroAnimation />
@@ -58,7 +76,7 @@ export default async function Home() {
           <div className="wrap">
             <p>
               Built by <b>Nobir Hossen</b>, a freelancer who lost clients to silence. Money stuck in silent chats.
-              No fake logos. Try the free check. That is the proof.
+              No fake logos. {freeCheckOn ? "Try the free check." : "Try a check."} That is the proof.
             </p>
           </div>
         </div>
@@ -70,7 +88,7 @@ export default async function Home() {
               <h2>Try it on your silent client.</h2>
               <p>Paste one silent chat. Get the reason, and 3 messages to send.</p>
             </div>
-            <Demo />
+            <Demo trialOn={trialOn} freeCheckOn={freeCheckOn} />
           </div>
         </section>
 
@@ -108,7 +126,7 @@ export default async function Home() {
               </div>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
+              <a className="btn btn-primary" href="#demo">{checkCta}</a>
             </div>
           </div>
         </section>
@@ -140,7 +158,7 @@ export default async function Home() {
               </div>
             </div>
             <p style={{ marginTop: 20 }}>
-              <a className="link-btn" href="#demo">Try it yourself, free →</a>
+              <a className="link-btn" href="#demo">{freeCheckOn ? "Try it yourself, free →" : "Try it yourself →"}</a>
             </p>
           </div>
         </section>
@@ -167,8 +185,36 @@ export default async function Home() {
               </div>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
+              <a className="btn btn-primary" href="#demo">{checkCta}</a>
             </div>
+          </div>
+        </section>
+
+
+        {/* Honest comparison */}
+        <section style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <div className="section-head">
+              <h2>Thawlo, doing nothing, or ChatGPT?</h2>
+              <p>Honest answer: all three can work. Here is what each one actually gives you.</p>
+            </div>
+            <div className="compare-wrap">
+              <table className="compare">
+                <thead>
+                  <tr><th scope="col">What you need</th><th scope="col">Thawlo</th><th scope="col">Doing nothing</th><th scope="col">ChatGPT</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Why they went silent</th><td>Read from your chat, with the signs shown</td><td>You guess</td><td>Can guess, if you prompt it well</td></tr>
+                  <tr><th scope="row">Reply chance, 0-100</th><td>Yes, honest, even when it is low</td><td>No</td><td>No steady score</td></tr>
+                  <tr><th scope="row">3 timed messages</th><td>Today, day 3, day 8, ready to copy</td><td>No</td><td>One draft at a time, you plan the timing</td></tr>
+                  <tr><th scope="row">Helpful note + pushback answers</th><td>Built in</td><td>No</td><td>Only if you ask, one by one</td></tr>
+                  <tr><th scope="row">Saved list, who replied</th><td>Yes, with what to do next</td><td>Your memory</td><td>No</td></tr>
+                  <tr><th scope="row">Cost</th><td>{freeCheckOn ? "First check free, " : ""}founding $49 once</td><td>Free, but the client stays silent</td><td>Free tier or your own plan</td></tr>
+                  <tr><th scope="row">Who sends it</th><td>You, always</td><td>Nobody</td><td>You</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="microcopy">ChatGPT is a good general tool. Thawlo is built for one job: a client who went silent. If one reply pays for it, the maths is simple.</p>
           </div>
         </section>
 
@@ -177,21 +223,26 @@ export default async function Home() {
           <div className="wrap">
             <div className="section-head">
               <h2>Bring back one silent client. That one client pays for Thawlo.</h2>
+              {settings.priceText && <p className="price-text">{settings.priceText}</p>}
             </div>
             <div className="pricing">
               <div className="price-card">
-                <span className="mono c-ice">Free + 7-day trial</span>
+                <span className="mono c-ice">{trialOn ? "Free + 7-day trial" : freeCheckOn ? "Free check" : "Start here"}</span>
                 <p className="price">$0</p>
                 <p className="price-for">See it work on your own ghost first.</p>
                 <ul>
-                  <li>1 full check free today, no sign-up</li>
-                  <li>7-day trial: bring back 5 clients</li>
+                  {freeCheckOn && <li>1 full check free today, no sign-up</li>}
+                  {trialOn && <li>7-day trial: bring back 5 clients</li>}
                   <li>Reply chance, why silent, 3 messages</li>
                   <li>Helpful note + answers if they push back</li>
                   <li>Saved list, see who replied</li>
-                  <li>No card upfront</li>
+                  {trialOn && <li>No card upfront</li>}
                 </ul>
-                <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>
+                {trialOn ? (
+                  <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>
+                ) : (
+                  <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>
+                )}
               </div>
               <div className="price-card">
                 <span className="mono c-amber">14-day sprint</span>
@@ -240,9 +291,12 @@ export default async function Home() {
                 <a className="btn btn-ghost" href={monthlyUrl}>Start monthly</a>
               </div>
             </div>
-            <p className="guarantee">
-              14-day money-back guarantee, unconditional. Email within 14 days, full refund, no forms, no questions. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.
-            </p>
+            <div className="guarantee-card">
+              <span className="mono c-revive">14-day money-back guarantee</span>
+              <h3>Not happy? You get your money back.</h3>
+              <p>Email within 14 days. Full refund. No forms, no questions, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
+              <a className="link-btn" href="mailto:nobir.contact@gmail.com?subject=Thawlo%20refund">nobir.contact@gmail.com</a>
+            </div>
           </div>
         </section>
 
@@ -270,12 +324,24 @@ export default async function Home() {
                 <p>Email us within 14 days. You get your money back. No forms. No questions. And if Thawlo honestly says a client is lost, that also saves your time.</p>
               </details>
               <details>
+                <summary>Is it too expensive?</summary>
+                <p>Founding is $49 once. Monthly is $19. One silent client who replies and pays is usually worth far more than that. And you do not have to guess: {freeCheckOn ? "run the free check first, " : ""}{trialOn ? "use the 7-day trial with no card, " : ""}and every paid plan has a 14-day money-back guarantee.</p>
+              </details>
+              <details>
+                <summary>Will it spam my clients?</summary>
+                <p>No. Thawlo never sends anything. It writes 3 short messages, spaced today, day 3 and day 8, and you send each one yourself, or not at all. If the reply chance is low, Thawlo will honestly tell you to let go instead of chasing.</p>
+              </details>
+              <details>
+                <summary>How fast do I get an answer?</summary>
+                <p>About 40 seconds. Paste the chat, get the reason, the reply chance and your 3 messages. Sending message 1 today, in a weekday morning, is the fastest honest move.</p>
+              </details>
+              <details>
                 <summary>Who is this for?</summary>
                 <p>Freelancers, coaches and consultants. Your client liked you, heard the price, then went silent. That is who Thawlo helps. It does not help with cold messages to strangers.</p>
               </details>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
+              <a className="btn btn-primary" href="#demo">{checkCta}</a>
             </div>
           </div>
         </section>
@@ -285,8 +351,8 @@ export default async function Home() {
           <div className="wrap">
             <h2>Get one reply today.</h2>
             <p className="microcopy" style={{ fontSize: 16 }}>The silent client in your head right now. That one.</p>
-            <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
-            <p className="microcopy">Free · No sign-up · 7-day trial, no card · Takes 40 seconds</p>
+            <a className="btn btn-primary" href="#demo">{checkCta}</a>
+            <p className="microcopy">{microLine}</p>
           </div>
         </section>
       </main>
@@ -308,7 +374,7 @@ export default async function Home() {
         </div>
       </footer>
 
-      <MobileCTA />
+      <MobileCTA freeCheckOn={freeCheckOn} />
     </>
   );
 }

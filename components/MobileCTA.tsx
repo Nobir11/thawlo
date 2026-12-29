@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /** Sticky bottom CTA: appears after the hero, hides while the demo or
  *  pricing CTAs are on screen so two primaries never stack. */
-export default function MobileCTA() {
+export default function MobileCTA({ freeCheckOn = true }: { freeCheckOn?: boolean }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function MobileCTA() {
 
   return (
     <div className={`mobile-cta${show ? " show" : ""}`}>
-      <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
+      <a className="btn btn-primary" href="#demo">{freeCheckOn ? "Check my silent client, free" : "Check my silent client"}</a>
     </div>
   );
 }

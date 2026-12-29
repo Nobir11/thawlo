@@ -6,7 +6,7 @@ const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contac
 
 type Revival = {
   id: string; score: number; verdict: string; status: string; created_at: string;
-  diagnosis?: { stallReason?: string; touches?: Array<{ day: string; message: string }> };
+  diagnosis?: { stallReason?: string; touches?: Array<{ day: string; channel?: string; message: string; why?: string }> };
 };
 
 function nextStep(r: Revival): string {
@@ -33,6 +33,30 @@ function Bar({ used, total, label }: { used: number; total: number; label: strin
   );
 }
 
+function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+/** Consecutive days with a check, ending today or yesterday (so an evening streak is not lost at midnight). */
+function streakDays(revivals: Revival[]): number {
+  const days = new Set(revivals.map((r) => dayKey(new Date(r.created_at))));
+  const cursor = new Date();
+  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(dayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+/** Checks since Monday of this week (local time). */
+function checksThisWeek(revivals: Revival[]): number {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  return revivals.filter((r) => new Date(r.created_at) >= monday).length;
+}
+
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
@@ -40,6 +64,7 @@ export default function DashboardPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [token, setToken] = useState("");
+  const [copiedTemplate, setCopiedTemplate] = useState<number | null>(null);
 
   const load = useCallback(async (tok: string) => {
     const headers = { Authorization: `Bearer ${tok}` };
@@ -104,6 +129,28 @@ export default function DashboardPage() {
   const q = me.quota;
   const plan = me.entitlement?.plan;
   const fmt = (iso?: string | null) => iso ? new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const streak = streakDays(revivals);
+  const weekChecks = checksThisWeek(revivals);
+  const sentCount = revivals.filter((r) => r.status === "sent" || r.status === "replied").length;
+  const repliedCount = revivals.filter((r) => r.status === "replied").length;
+  const replyRate = sentCount > 0 ? Math.round((repliedCount / sentCount) * 100) : null;
+  const templates: Array<{ day: string; message: string; verdict: string }> = [];
+  const seenMessages = new Set<string>();
+  for (const r of revivals) {
+    for (const t of r.diagnosis?.touches ?? []) {
+      const message = (t.message || "").trim();
+      if (!message || seenMessages.has(message)) continue;
+      seenMessages.add(message);
+      templates.push({ day: t.day || "Message", message, verdict: r.verdict });
+    }
+  }
+  async function copyTemplate(message: string, index: number) {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopiedTemplate(index);
+      setTimeout(() => setCopiedTemplate(null), 1600);
+    } catch { /* clipboard unavailable */ }
+  }
 
   return (
     <main className="dash-wrap">
@@ -147,6 +194,41 @@ export default function DashboardPage() {
           {plan !== "founding" && <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>}
         </div>
 
+        <h2 className="dash-h2">Your rhythm</h2>
+        <div className="dash-grid retention-grid">
+          <div className="dash-card">
+            <span className="mono">Day streak</span>
+            <strong>{streak} {streak === 1 ? "day" : "days"}</strong>
+            <p>{streak > 0
+              ? "Days in a row you checked a silent client. Small and steady wins replies."
+              : "Check one silent client today to start your streak."}</p>
+          </div>
+          <div className="dash-card">
+            <span className="mono">Weekly goal</span>
+            <strong>{Math.min(weekChecks, 5)} / 5 checks</strong>
+            <Bar used={Math.min(weekChecks, 5)} total={5} label="This week (from Monday)" />
+            <p>{weekChecks >= 5
+              ? "Goal done for this week. Now wait for replies and answer fast."
+              : `${5 - weekChecks} more ${5 - weekChecks === 1 ? "check" : "checks"} to hit your goal this week.`}</p>
+          </div>
+          <div className="dash-card">
+            <span className="mono">Replies</span>
+            <strong>{replyRate === null ? "No sends yet" : `${replyRate}% replied`}</strong>
+            <div className="reply-chart" role="img"
+              aria-label={replyRate === null ? "No messages marked sent yet" : `${repliedCount} replies from ${sentCount} sent`}>
+              <div className="reply-row"><span>Sent</span>
+                <div className="reply-track"><span className="reply-bar sent" style={{ width: sentCount ? "100%" : "0%" }} /></div>
+                <b>{sentCount}</b></div>
+              <div className="reply-row"><span>Replied</span>
+                <div className="reply-track"><span className="reply-bar replied" style={{ width: sentCount ? `${(repliedCount / sentCount) * 100}%` : "0%" }} /></div>
+                <b>{repliedCount}</b></div>
+            </div>
+            <p>{replyRate === null
+              ? "Mark a client as sent below. Your reply rate will show here, honestly."
+              : "From the clients you marked sent and replied. Your own numbers, nothing added."}</p>
+          </div>
+        </div>
+
         <h2 className="dash-h2">Your silent clients</h2>
         {revivals.length === 0 ? (
           <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
@@ -170,6 +252,24 @@ export default function DashboardPage() {
                     <button key={st} type="button" className={r.status === st ? "on" : ""} onClick={() => setStatus(r.id, st)}>{st}</button>
                   ))}
                 </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <h2 className="dash-h2">Your saved messages</h2>
+        {templates.length === 0 ? (
+          <div className="dash-card"><p>No saved messages yet. Check a silent client and your 3 messages will be kept here, ready to copy again.</p></div>
+        ) : (
+          <div className="template-list">
+            {templates.map((t, i) => (
+              <article className="template-card" key={`${t.day}-${i}`}>
+                <button type="button" className="link-btn copy-btn" onClick={() => copyTemplate(t.message, i)}>
+                  {copiedTemplate === i ? "Copied" : "Copy"}
+                </button>
+                <span className="mono">{t.day}</span>
+                <p className="template-msg">{t.message}</p>
+                <p className="template-from">From: {t.verdict}</p>
               </article>
             ))}
           </div>

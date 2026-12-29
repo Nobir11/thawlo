@@ -1,4 +1,4 @@
-/** Site settings (banner/spots) read from Supabase. Edited from the separate thawlo-admin app. */
+/** Site settings (banner/spots/CMS text) read from Supabase. Edited from the separate thawlo-admin app. */
 
 export function supabaseConfigured(): boolean {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -18,17 +18,65 @@ export async function sbGet<T>(path: string): Promise<T[] | null> {
   } catch { return null; }
 }
 
-export type SiteSettings = { announcement: string; foundingSpots: string; maintenance: string };
-export const DEFAULT_SETTINGS: SiteSettings = { announcement: "", foundingSpots: "", maintenance: "" };
+export type SiteSettings = {
+  announcement: string;
+  foundingSpots: string;
+  maintenance: string;
+  /** "on" (default) or "off" — hides/replaces trial CTAs with founding. */
+  trialOn: string;
+  /** "on" (default) or "off" — changes free-check wording. */
+  freeCheckOn: string;
+  /** Optional line shown near pricing. Empty = hidden. */
+  priceText: string;
+  /** Optional hero CMS text. Empty = current built-in defaults. */
+  heroHeadline: string;
+  heroSub: string;
+  heroCta: string;
+};
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  announcement: "",
+  foundingSpots: "",
+  maintenance: "",
+  trialOn: "on",
+  freeCheckOn: "on",
+  priceText: "",
+  heroHeadline: "",
+  heroSub: "",
+  heroCta: "",
+};
+
+/** A toggle is on unless it is explicitly set to "off" (or false/0/no). */
+export function settingOn(value: string | undefined): boolean {
+  return !["off", "false", "0", "no"].includes(String(value ?? "on").trim().toLowerCase());
+}
+
+const KEY_MAP: Record<string, { field: keyof SiteSettings; max: number }> = {
+  announcement: { field: "announcement", max: 300 },
+  founding_spots: { field: "foundingSpots", max: 10 },
+  foundingSpots: { field: "foundingSpots", max: 10 },
+  maintenance: { field: "maintenance", max: 300 },
+  trial_on: { field: "trialOn", max: 10 },
+  trialOn: { field: "trialOn", max: 10 },
+  free_check_on: { field: "freeCheckOn", max: 10 },
+  freeCheckOn: { field: "freeCheckOn", max: 10 },
+  price_text: { field: "priceText", max: 300 },
+  priceText: { field: "priceText", max: 300 },
+  hero_headline: { field: "heroHeadline", max: 160 },
+  heroHeadline: { field: "heroHeadline", max: 160 },
+  hero_sub: { field: "heroSub", max: 300 },
+  heroSub: { field: "heroSub", max: 300 },
+  hero_cta: { field: "heroCta", max: 80 },
+  heroCta: { field: "heroCta", max: 80 },
+};
 
 export async function getSettings(): Promise<SiteSettings> {
   const rows = await sbGet<{ key: string; value: string }>("site_settings?select=key,value");
   if (!rows) return { ...DEFAULT_SETTINGS };
   const out = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
-    if (r.key === "announcement") out.announcement = String(r.value || "").slice(0, 300);
-    if (r.key === "founding_spots") out.foundingSpots = String(r.value || "").slice(0, 10);
-    if (r.key === "maintenance") out.maintenance = String(r.value || "").slice(0, 300);
+    const spec = KEY_MAP[r.key];
+    if (spec) out[spec.field] = String(r.value || "").slice(0, spec.max);
   }
   return out;
 }
