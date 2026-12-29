@@ -13,6 +13,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const raw = await req.text();
   const secret = process.env.WHOP_WEBHOOK_SECRET;
+  if (!secret) return NextResponse.json({ error: "Webhook not configured." }, { status: 503 });
   if (secret) {
     const given = req.headers.get("x-whop-signature") || "";
     const expected = createHmac("sha256", secret).update(raw).digest("hex");

@@ -27,6 +27,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing email or sale_id." }, { status: 400 });
   }
 
+  if (!productId) return NextResponse.json({ error: "Webhook not configured." }, { status: 503 });
   if (productId) {
     if (!licenseKey) return NextResponse.json({ error: "Missing license key." }, { status: 400 });
     try {
