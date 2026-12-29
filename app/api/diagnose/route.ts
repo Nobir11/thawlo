@@ -4,6 +4,7 @@ import { deterministicDiagnosis } from "@/lib/deterministic";
 import { runDiagnosis, llmConfigured } from "@/lib/providers";
 import { checkRateLimit, cacheGet, cacheSet, incrementDailyRuns } from "@/lib/store";
 import type { DiagnoseResponse } from "@/lib/types";
+import { getEntitlement, monthlyUsage, recordUsage } from "@/lib/entitlement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,8 +73,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bot check failed. Refresh and try again." }, { status: 403 });
   }
 
+  // Paid users (verified Supabase JWT + active entitlement) skip the free
+  // per-IP limit and are bounded by their monthly run cap instead.
+  // Unconfigured Supabase = everyone is on the free path, as before.
+  const entitlement = await getEntitlement(req);
+  if (entitlement) {
+    const used = await monthlyUsage(entitlement.userId);
+    if (used !== null && used >= entitlement.runsPerMonth) {
+      return NextResponse.json(
+        { error: `Monthly limit reached (${entitlement.runsPerMonth} runs). It resets on the 1st.` },
+        { status: 429 },
+      );
+    }
+  }
+
   const limit = Number(process.env.RATE_LIMIT_PER_HOUR || 3);
-  const rl = await checkRateLimit(ip, Number.isFinite(limit) && limit > 0 ? limit : 3);
+  const rl = entitlement
+    ? { allowed: true }
+    : await checkRateLimit(ip, Number.isFinite(limit) && limit > 0 ? limit : 3);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Free limit reached for this hour. Try again later, or claim founding access for more runs." },
@@ -112,6 +129,7 @@ export async function POST(req: Request) {
 
   const { result, source, provider } = await runDiagnosis(trimmed);
   await cacheSet(hash, JSON.stringify(result));
+  if (entitlement) await recordUsage(entitlement);
 
   const payload: DiagnoseResponse = {
     status: "complete",
