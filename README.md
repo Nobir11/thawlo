@@ -4,7 +4,9 @@ AI agent that revives ghosted warm leads and stalled deals. Paste a silent DM/em
 
 - Free diagnosis demo (no sign-up)
 - Founding lifetime: **$49 once** (regular $97), 25 runs/month, 25 spots total, 14-day money-back guarantee
+- 7-day free trial: 5 full revivals, no card · 14-day sprint: **$29 once** (credited toward founding)
 - Monthly: **$19/month**, 25 runs/month
+- Launch/SEO/trial-value plan: `docs/launch.md`
 - Owner: Nobir Hossen · GitHub: Nobir11 · Sold via Instagram link
 
 ## Run locally
