@@ -31,17 +31,23 @@ export const metadata: Metadata = {
     "proposal no reply", "lost client",
   ],
   alternates: { canonical: "/" },
+  icons: {
+    icon: [{ url: "/thawlo-logo.png", type: "image/png", sizes: "1600x1600" }],
+    apple: [{ url: "/thawlo-logo.png", type: "image/png" }],
+  },
   openGraph: {
     title: "Thawlo — Client went silent? Get a reply.",
     description: "Paste the chat. See why they stopped replying. Get 3 follow-up messages. First check free, 7-day trial.",
     type: "website",
     url: siteUrl,
     siteName: "Thawlo",
+    images: [{ url: "/thawlo-logo.png", width: 1600, height: 1600, alt: "Thawlo logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Thawlo — Bring your silent client back",
     description: "Client went silent? Paste the chat, get 3 messages that get a reply. First check free, 7-day trial, no card.",
+    images: ["/thawlo-logo.png"],
   },
   robots: { index: true, follow: true },
 };

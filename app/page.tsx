@@ -7,6 +7,8 @@ const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 const monthlyUrl =
   process.env.NEXT_PUBLIC_MONTHLY_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20monthly";
+const sprintUrl =
+  process.env.NEXT_PUBLIC_SPRINT_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%2014-day%20sprint";
 export default async function Home() {
   const settings = await getSettings();
   const foundingRemaining = settings.foundingSpots || process.env.FOUNDING_REMAINING;
@@ -27,7 +29,8 @@ export default async function Home() {
       <header className="nav">
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
-            <span className="logo-mark" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />
             Thawlo
           </a>
           <nav className="nav-links" aria-label="Sections">
@@ -256,7 +259,7 @@ export default async function Home() {
                   <li>$29 credited toward founding</li>
                   <li>14-day money-back guarantee</li>
                 </ul>
-                <a className="btn btn-ghost" href={monthlyUrl}>Start 14-day sprint</a>
+                <a className="btn btn-ghost" href={sprintUrl}>Start 14-day sprint</a>
               </div>
               <div className="price-card featured">
                 <span className="mono">

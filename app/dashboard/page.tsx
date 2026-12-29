@@ -155,7 +155,7 @@ export default function DashboardPage() {
   return (
     <main className="dash-wrap">
       <header className="nav"><div className="wrap nav-inner">
-        <a className="logo" href="/"><span className="logo-mark" aria-hidden="true" />Thawlo</a>
+        <a className="logo" href="/"><img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />Thawlo</a>
         <div className="nav-cta">
           <a className="btn btn-primary btn-pill" href="/#demo">New silent client</a>
           <button className="btn btn-ghost btn-pill" onClick={logout}>Sign out</button>
