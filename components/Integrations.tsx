@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { loadSession } from "@/lib/auth-client";
 
 /**
  * Agency tools area: quick links to Google workspace + the user's own saved
@@ -34,6 +35,13 @@ export default function Integrations() {
   const [links, setLinks] = useState<Links>({ sheetUrl: "", docUrl: "", driveUrl: "" });
   const [saved, setSaved] = useState<Links>({ sheetUrl: "", docUrl: "", driveUrl: "" });
   const [msg, setMsg] = useState("");
+  const [gConnected, setGConnected] = useState(false);
+  const [gEmail, setGEmail] = useState("");
+  const authH = () => ({ Authorization: `Bearer ${loadSession()?.access_token || ""}`, "Content-Type": "application/json" });
+  useEffect(() => { fetch("/api/google/export", { headers: authH() }).then(r=>r.json()).then(d=>{setGConnected(Boolean(d.connected));setGEmail(d.email||"")}).catch(()=>{}); }, []);
+  async function connectGoogle(){ const r=await fetch("/api/google/connect",{headers:authH()}); const d=await r.json(); if(d.url) window.location.href=d.url; else setMsg(d.error||"Google setup pending."); }
+  async function exportGoogle(target:string){ setMsg("Sending to Google…"); const r=await fetch("/api/google/export",{method:"POST",headers:authH(),body:JSON.stringify({target})}); const d=await r.json(); if(d.url){window.open(d.url,"_blank");setMsg("Done. Opened in Google.");} else setMsg(d.error||"Export failed."); }
+  async function downloadReport(format:string){ const r=await fetch(`/api/export/report?format=${format}`,{headers:authH()}); if(!r.ok){setMsg("Report failed.");return;} const b=await r.blob(); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=`thawlo-report.${format==="doc"?"doc":"pdf"}`; a.click(); }
 
   useEffect(() => {
     try {
@@ -98,11 +106,19 @@ export default function Integrations() {
       </div>
       {msg && <p className="microcopy" role="status">{msg}</p>}
       <p className="microcopy">
-        Honest note: Thawlo does not connect to your Google account, so nothing syncs
-        by itself. To put clients in your Sheet, use Export above: download the CSV
-        and import it (File → Import), or copy and paste. Your links are saved only
-        in this browser, never sent to Thawlo.
+        Connect Google once, then send clients to a formatted Sheet, your report to
+        a Doc, or the premium PDF to Drive. Thawlo only touches files it creates
+        for you (drive.file scope). Your saved links below stay in this browser.
       </p>
+      <div className="crm-actions">
+        {!gConnected && <button type="button" className="btn btn-primary btn-sm" onClick={connectGoogle}>Connect Google</button>}
+        {gConnected && <span className="microcopy">Google connected{gEmail ? ` · ${gEmail}` : ""}</span>}
+        <button type="button" className="btn btn-ghost btn-sm" onClick={()=>exportGoogle("sheet")} disabled={!gConnected}>Clients to Google Sheet</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={()=>exportGoogle("doc")} disabled={!gConnected}>Report to Google Doc</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={()=>exportGoogle("drive")} disabled={!gConnected}>PDF to Drive</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={()=>downloadReport("pdf")}>Download premium PDF</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={()=>downloadReport("doc")}>Download Word doc</button>
+      </div>
     </div>
   );
 }
