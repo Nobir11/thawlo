@@ -121,8 +121,10 @@ export async function grantEntitlement(input: {
       }),
       cache: "no-store",
     });
+    if (!res.ok) console.error("grantEntitlement failed", res.status, (await res.text()).slice(0,300));
     return res.ok;
-  } catch {
+  } catch (e) {
+    console.error("grantEntitlement error", e);
     return false;
   }
 }
