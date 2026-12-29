@@ -23,8 +23,8 @@ export default function Home() {
             <a href="#faq">FAQ</a>
           </nav>
           <div className="nav-cta">
-            <a className="nav-login" href="mailto:nobir.contact@gmail.com">Log in</a>
-            <a className="btn btn-primary btn-pill" href="#demo">Free diagnosis</a>
+            <a className="nav-login" href="/login">Sign in</a>
+            <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial">Start free trial</a>
           </div>
         </div>
       </header>
