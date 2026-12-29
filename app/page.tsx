@@ -1,6 +1,7 @@
 import Demo from "@/components/Demo";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
+import PromoBox from "@/components/PromoBox";
 import { getSettings, settingOn } from "@/lib/settings";
 
 const foundingUrl =
@@ -269,6 +270,7 @@ export default async function Home() {
                 <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
               </div>
             </div>
+            <PromoBox foundingUrl={foundingUrl} monthlyUrl={monthlyUrl} />
             <div className="guarantee-card">
               <span className="mono c-revive">14-day money-back guarantee</span>
               <h3>Not happy? You get your money back.</h3>

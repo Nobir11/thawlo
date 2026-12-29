@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, rateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
  * honest not-connected state instead of pretending the email was stored.
  */
 export async function POST(req: Request) {
+  if (!rateLimit(`waitlist:${clientIp(req)}`, 5, 3600_000)) return NextResponse.json({ error: "Too many tries. Wait a bit." }, { status: 429 });
   let email = "";
   try {
     const body = (await req.json()) as { email?: unknown };

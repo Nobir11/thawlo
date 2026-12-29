@@ -1,59 +1,81 @@
 import { NextResponse } from "next/server";
 import { grantEntitlement } from "@/lib/entitlement";
+import { claimPromoUse } from "@/lib/promo";
+import { clientIp, rateLimit, cleanEmail } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Gumroad Ping webhook. Gumroad does not sign pings, so never trust the
- * payload alone: when GUMROAD_PRODUCT_ID is set we verify the sale's
- * license key against Gumroad's API before granting entitlement.
- * Env-gated: without Supabase configured, grants are acknowledged only.
+ * Gumroad Ping webhook. Gumroad does not sign pings, so NEVER trust the
+ * payload: access is granted only after the sale license key verifies
+ * against Gumroad for the exact product, and the license purchase email
+ * matches the ping email. Fail-closed when unconfigured.
+ * Replay-safe: entitlement upserts on (provider, provider_sale_id) and
+ * promo claim is unique per sale_id. Refund/dispute revokes access.
+ * A promo code alone never reaches this route and never grants access.
  */
 export async function POST(req: Request) {
+  if (!rateLimit(`gumroad-wh:${clientIp(req)}`, 60, 60_000)) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
   let form: FormData;
+  try { form = await req.formData(); }
+  catch { return NextResponse.json({ error: "Invalid payload." }, { status: 400 }); }
+
+  const email = cleanEmail(String(form.get("email") || ""));
+  const saleId = String(form.get("sale_id") || "").slice(0, 200);
+  const licenseKey = String(form.get("license_key") || "").slice(0, 200);
+  const permalink = String(form.get("product_permalink") || "").slice(0, 200).toLowerCase();
+  const refunded = String(form.get("refunded") || "") === "true"
+    || String(form.get("disputed") || "") === "true"
+    || String(form.get("chargebacked") || "") === "true";
+  const offerCode = String(form.get("offer_code") || form.get("discount_code") || "").slice(0, 32);
+
+  if (!email || !saleId || !permalink) {
+    return NextResponse.json({ error: "Missing sale fields." }, { status: 400 });
+  }
+  // Exact product allowlist: anything else is not ours, never grants.
+  const foundingId = process.env.GUMROAD_PRODUCT_ID || "thawlo-founding";
+  const monthlyId = process.env.GUMROAD_MONTHLY_PRODUCT_ID || "thawlo-monthly";
+  const isFounding = permalink === foundingId || permalink === "thawlo-founding";
+  const isMonthly = permalink === monthlyId || permalink === "thawlo-monthly";
+  if (!isFounding && !isMonthly) {
+    return NextResponse.json({ error: "Unknown product." }, { status: 403 });
+  }
+  if (!licenseKey) return NextResponse.json({ error: "Missing license key." }, { status: 400 });
+
+  const productId = isMonthly ? monthlyId : foundingId;
+  let purchase: { email?: string; refunded?: boolean; disputed?: boolean; chargebacked?: boolean; subscription_cancelled_at?: string | null; subscription_ended_at?: string | null } = {};
   try {
-    form = await req.formData();
+    const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ product_id: productId, license_key: licenseKey, increment_uses_count: "false" }),
+      cache: "no-store",
+    });
+    const data = (await res.json()) as { success?: boolean; purchase?: typeof purchase };
+    if (!data.success) return NextResponse.json({ error: "License verification failed." }, { status: 403 });
+    purchase = data.purchase || {};
   } catch {
-    return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
+    return NextResponse.json({ error: "Verification unavailable." }, { status: 502 });
   }
-  const email = String(form.get("email") || "").trim().toLowerCase();
-  const saleId = String(form.get("sale_id") || "");
-  const licenseKey = String(form.get("license_key") || "");
-  const refunded = String(form.get("refunded") || "") === "true";
-  const productId = process.env.GUMROAD_PRODUCT_ID;
-
-  if (!email || !saleId) {
-    return NextResponse.json({ error: "Missing email or sale_id." }, { status: 400 });
+  // License must belong to the buyer in the ping (stops license replay
+  // with a different email to steal access).
+  if (purchase.email && cleanEmail(purchase.email) !== email) {
+    return NextResponse.json({ error: "License email mismatch." }, { status: 403 });
   }
-
-  if (!productId) return NextResponse.json({ error: "Webhook not configured." }, { status: 503 });
-  if (productId) {
-    if (!licenseKey) return NextResponse.json({ error: "Missing license key." }, { status: 400 });
-    try {
-      const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ product_id: productId, license_key: licenseKey }),
-        cache: "no-store",
-      });
-      const data = (await res.json()) as { success?: boolean };
-      if (!data.success) return NextResponse.json({ error: "License verification failed." }, { status: 403 });
-    } catch {
-      return NextResponse.json({ error: "Verification unavailable." }, { status: 502 });
-    }
-  }
-
-  const permalink = String(form.get("product_permalink") || "");
-  const isSprint = permalink.includes("sprint");
-  const plan = isSprint || permalink.includes("monthly") ? "monthly" : "founding";
+  const revoked = refunded || purchase.refunded === true || purchase.disputed === true
+    || purchase.chargebacked === true || Boolean(purchase.subscription_ended_at);
+  const plan = isMonthly ? "monthly" : "founding";
   const granted = await grantEntitlement({
-    email,
-    plan,
-    provider: "gumroad",
-    providerSaleId: saleId,
-    status: refunded ? "refunded" : "active",
-    ...(isSprint ? { runsOverride: 15, expiresDays: 14 } : {}),
+    email, plan, provider: "gumroad", providerSaleId: saleId,
+    status: revoked ? "refunded" : "active",
+    ...(isMonthly ? { expiresDays: 35 } : {}),
   });
-  return NextResponse.json({ ok: true, granted });
+  if (!granted) return NextResponse.json({ error: "Could not save entitlement." }, { status: 502 });
+  // Track promo use only after a verified, non-refunded sale.
+  let promoClaimed = false;
+  if (!revoked && offerCode) promoClaimed = await claimPromoUse(offerCode, saleId, email, plan);
+  return NextResponse.json({ ok: true, granted, promoClaimed });
 }

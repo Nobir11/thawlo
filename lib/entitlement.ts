@@ -20,16 +20,13 @@ export type Entitlement = {
 /** Quota per plan. Daily + period caps, auto-reset by calendar (UTC). */
 export function quotaFor(ent: Entitlement): { daily: number; period: number; periodLabel: string } {
   if (ent.plan === "trial") return { daily: 5, period: 5, periodLabel: "clients in your trial" };
-  // 14-day sprint is stored as monthly + expiry + 15 runs (no schema change needed)
-  if (ent.plan === "monthly" && ent.expiresAt) return { daily: 5, period: 15, periodLabel: "clients in your sprint" };
-  if (ent.plan === "monthly") return { daily: 5, period: 50, periodLabel: "clients this month" };
+  if (ent.plan === "monthly") return { daily: 5, period: ent.runsPerMonth || 50, periodLabel: "clients this month" };
   return { daily: 10, period: 100, periodLabel: "clients this month" }; // founding
 }
 export function planLabel(ent: Entitlement | null): string {
   if (!ent) return "Free";
   if (ent.plan === "trial") return "7-day free trial";
-  if (ent.plan === "monthly" && ent.expiresAt) return "14-day sprint · $29";
-  if (ent.plan === "monthly") return "Monthly · $19/mo";
+  if (ent.plan === "monthly") return "Monthly · $9.99/mo";
   return "Founding · $49 once";
 }
 
