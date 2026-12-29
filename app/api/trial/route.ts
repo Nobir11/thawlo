@@ -50,6 +50,6 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     trial: { days: 7, revivals: 5, cardRequired: false },
-    next: "Check your email for the magic sign-in link, then paste your first silent thread.",
+    next: "Check your email for the sign-in link. Then paste your first silent chat.",
   });
 }

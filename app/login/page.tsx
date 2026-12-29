@@ -70,18 +70,18 @@ export default function LoginPage() {
     <main className="auth-wrap auth-split">
       <aside className="auth-side">
         <a className="logo" href="/"><span className="logo-mark" aria-hidden="true" />Thawlo</a>
-        <h2>Silent leads aren&rsquo;t dead.<br /><span className="frozen">They&rsquo;re frozen.</span></h2>
+        <h2>Client went silent?<br /><span className="frozen">Get a reply.</span></h2>
         <ul className="auth-points">
-          <li><b>7-day free trial</b> · 5 full revivals, no card</li>
-          <li><b>Diagnosis in seconds</b> · score, stall reason, 3 touches</li>
-          <li><b>Your voice</b> · personalized, manual send only</li>
-          <li><b>Tracked</b> · quota, history, next-step guidance</li>
+          <li><b>7-day free trial</b> · bring back 5 clients, no card</li>
+          <li><b>Answer in seconds</b> · why silent, reply chance, 3 messages</li>
+          <li><b>Your voice</b> · sounds like you, you send it yourself</li>
+          <li><b>Saved</b> · your limit, your list, what to do next</li>
         </ul>
-        <p className="microcopy">Founding lifetime $49 once · 10/day, 100/month · 14-day money-back guarantee</p>
+        <p className="microcopy">Founding $49 once, for life · 10 clients a day, 100 a month · Money back in 14 days</p>
       </aside>
       <div className="auth-card">
         <h1>{tab === "in" ? "Welcome back" : "Create your account"}</h1>
-        <p className="auth-sub">{next === "trial" ? "One account. Your 7-day free trial starts right after." : "Sign in to your revivals, trial, and plan."}</p>
+        <p className="auth-sub">{next === "trial" ? "Make your account. Your 7-day free trial starts right after." : "Sign in to see your clients, trial, and plan."}</p>
 
         <a className="btn btn-ghost auth-google" href={googleUrl()}>
           <span className="g-mark" aria-hidden="true">G</span> Continue with Google
@@ -114,7 +114,7 @@ export default function LoginPage() {
           <button type="button" onClick={magic} disabled={busy}>Email me a magic link</button>
           <button type="button" onClick={forgot} disabled={busy}>Forgot password?</button>
         </div>
-        <p className="microcopy auth-micro">Free diagnosis needs no account. Account is for trial, saved revivals, and payment.</p>
+        <p className="microcopy auth-micro">The first free check needs no account. An account saves your clients and your trial.</p>
       </div>
     </main>
   );

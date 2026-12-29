@@ -29,7 +29,7 @@ export default function MobileCTA() {
 
   return (
     <div className={`mobile-cta${show ? " show" : ""}`}>
-      <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
+      <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export async function POST(req: Request) {
 
   const thread = clean(body.thread, MAX_CHARS * 2);
   if (thread.length < MIN_CHARS) {
-    return NextResponse.json({ error: `Paste a bit more of the thread (at least ${MIN_CHARS} characters), or tap a sample.` }, { status: 400 });
+    return NextResponse.json({ error: `Paste a bit more of the chat (at least ${MIN_CHARS} letters), or tap a sample.` }, { status: 400 });
   }
   const offer = clean(body.offer, 500);
   const voice = clean(body.voice, 2000);
@@ -92,27 +92,27 @@ export async function POST(req: Request) {
     const periodUsed = entitlement.plan === "trial" || entitlement.expiresAt ? usage.total : usage.month;
     if (usage.today >= quota.daily) {
       gated = true;
-      gateNotice = `Daily limit reached (${quota.daily}/day on your plan). It resets at midnight UTC. Your instant diagnosis is below.`;
+      gateNotice = `You used today's limit (${quota.daily} a day on your plan). It starts again at midnight UTC. Your answer is below.`;
     } else if (periodUsed >= quota.period) {
       gated = true;
-      gateNotice = `Plan limit reached (${quota.period} ${quota.periodLabel}). Upgrade to keep reviving. Your instant diagnosis is below.`;
+      gateNotice = `You used your plan limit (${quota.period} ${quota.periodLabel}). Upgrade to bring back more clients. Your answer is below.`;
     }
   } else if (user) {
     const within = await checkDailyFree(`user:${user.id}`, 3);
     if (!within) {
       gated = true;
-      gateNotice = "That was your free runs for today. Start the 7-day free trial (5 full revivals, no card) to unlock the full sequence.";
+      gateNotice = "That was your free checks for today. Start the 7-day free trial. Bring back 5 clients, no card. Get all 3 messages.";
     }
   } else {
     const within = await checkDailyFree(ip, 1);
     if (!within) {
       gated = true;
-      gateNotice = "That was today's free full diagnosis. Start the 7-day free trial (5 full revivals, no card) to unlock touches 2 and 3, the asset, and objection replies.";
+      gateNotice = "That was today's free full check. Start the 7-day free trial, no card. Bring back 5 clients and get message 2, message 3, the helpful note, and replies for \"too much\" or \"later\".";
     }
   }
   if (!rl.allowed && !entitlement) {
     gated = true;
-    gateNotice = gateNotice || "Lots of runs from this connection. Instant diagnosis below. Sign in or start the free trial for the full version.";
+    gateNotice = gateNotice || "Many checks from this connection. Your answer is below. Sign in or start the free trial for the full version.";
   }
 
   const hash = createHash("sha256").update(enriched.toLowerCase().replace(/\s+/g, " ")).digest("hex");
@@ -158,7 +158,7 @@ export async function POST(req: Request) {
     notice: gated
       ? gateNotice
       : source === "deterministic" && llmConfigured()
-        ? "AI providers are busy, so this is the instant diagnosis. Run it again in a few minutes for the full AI version."
+        ? "The AI is busy right now. This is the instant answer. Try again in a few minutes for the full AI answer."
         : undefined,
     result: gated ? gatedResult(result) : result,
   };

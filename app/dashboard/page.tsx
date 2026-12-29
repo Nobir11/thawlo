@@ -11,16 +11,16 @@ type Revival = {
 
 function nextStep(r: Revival): string {
   const ageDays = Math.floor((Date.now() - new Date(r.created_at).getTime()) / 864e5);
-  if (r.status === "replied") return "They replied. Answer within the hour, offer one small next step, book the call.";
-  if (r.status === "closed") return "Closed. Release it and put energy into warmer threads.";
+  if (r.status === "replied") return "They replied. Answer fast, within the hour. Offer one small next step. Book the call.";
+  if (r.status === "closed") return "Closed. Let this one go. Put your time into clients with a better chance.";
   if (r.status === "sent") {
-    if (ageDays >= 8) return "Day 8 line: send Touch 3, the clean exit. Permission to say no gets replies.";
-    if (ageDays >= 3) return "Day 3 line: send Touch 2 with the re-entry asset. Give them something to forward.";
-    return "Touch 1 is out. Wait. Do not double-text before Day 3.";
+    if (ageDays >= 8) return "Day 8: send message 3. Give them an easy way to say no. That gets replies.";
+    if (ageDays >= 3) return "Day 3: send message 2 with the helpful note. They can share it with a partner.";
+    return "Message 1 is sent. Now wait. Do not send again before day 3.";
   }
   return r.score >= 45
-    ? "Warm enough. Send Touch 1 today, same thread, edit it into your voice first."
-    : "Cold. One honest Touch 1, then release if silent. Protect your week.";
+    ? "Good chance. Send message 1 today, in the same chat. Change it into your own words first."
+    : "Low chance. Send message 1 once. If still silent, let go. Save your time.";
 }
 
 function Bar({ used, total, label }: { used: number; total: number; label: string }) {
@@ -69,7 +69,7 @@ export default function DashboardPage() {
     try {
       const res = await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: me.user.email }) });
       const data = await res.json();
-      setNotice(res.ok ? "7-day free trial is active. 5 full revivals unlocked." : data.error || "Trial could not start.");
+      setNotice(res.ok ? "Your 7-day free trial is on. Bring back 5 clients." : data.error || "Trial could not start.");
       if (res.ok) await load(token);
     } catch { setNotice("Trial could not start. Try again."); }
     finally { setBusy(false); }
@@ -92,14 +92,14 @@ export default function DashboardPage() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(profile),
       });
-      setNotice(res.ok ? "Voice profile saved. Your next revivals will sound more like you." : "Could not save. Try again.");
+      setNotice(res.ok ? "Saved. Your next messages will sound more like you." : "Could not save. Try again.");
     } catch { setNotice("Could not save. Try again."); }
     finally { setBusy(false); }
   }
 
   async function logout() { await signOut(); window.location.href = "/"; }
 
-  if (!me) return <main className="auth-wrap"><div className="auth-card"><h1>Thawlo</h1><p className="auth-sub">Loading your dashboard…</p></div></main>;
+  if (!me) return <main className="auth-wrap"><div className="auth-card"><h1>Thawlo</h1><p className="auth-sub">Loading your account…</p></div></main>;
 
   const q = me.quota;
   const plan = me.entitlement?.plan;
@@ -110,13 +110,13 @@ export default function DashboardPage() {
       <header className="nav"><div className="wrap nav-inner">
         <a className="logo" href="/"><span className="logo-mark" aria-hidden="true" />Thawlo</a>
         <div className="nav-cta">
-          <a className="btn btn-primary btn-pill" href="/#demo">New revival</a>
+          <a className="btn btn-primary btn-pill" href="/#demo">New silent client</a>
           <button className="btn btn-ghost btn-pill" onClick={logout}>Sign out</button>
         </div>
       </div></header>
 
       <section className="wrap dash">
-        <span className="mono eyebrow">Your revival desk</span>
+        <span className="mono eyebrow">Your silent clients</span>
         <h1>{profile.displayName || me.user.email}</h1>
         <p className="dash-sub">{me.user.email} · {me.planLabel}{me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}</p>
 
@@ -124,33 +124,33 @@ export default function DashboardPage() {
 
         <div className="dash-grid">
           <div className="dash-card quota-card">
-            <span className="mono">Your quota</span>
+            <span className="mono">Your limit</span>
             <strong>{q.remainingToday} left today</strong>
             <Bar used={q.usedToday} total={q.daily} label="Today" />
             <Bar used={q.usedPeriod} total={q.period} label={q.periodLabel} />
-            <p>Daily quota resets {fmt(q.dailyResetAt)} (midnight UTC). Period resets {fmt(q.periodResetAt)}.</p>
+            <p>Daily limit starts fresh {fmt(q.dailyResetAt)} (midnight UTC). Plan limit starts fresh {fmt(q.periodResetAt)}.</p>
           </div>
           <div className="dash-card">
-            <span className="mono">Plan limits</span>
+            <span className="mono">What each plan gives</span>
             <ul className="plan-limits">
-              <li className={plan === "trial" ? "on" : ""}>Trial · 5 total / 7 days</li>
-              <li className={me.planLabel.includes("sprint") ? "on" : ""}>Sprint $29 · 5/day, 15 total / 14 days</li>
-              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $19 · 5/day, 50/month</li>
-              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 10/day, 100/month, for life</li>
+              <li className={plan === "trial" ? "on" : ""}>Trial · 5 clients in 7 days</li>
+              <li className={me.planLabel.includes("sprint") ? "on" : ""}>Sprint $29 · 5 a day, 15 clients in 14 days</li>
+              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $19 · 5 a day, 50 clients a month</li>
+              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 10 a day, 100 clients a month, for life</li>
             </ul>
           </div>
         </div>
 
         <div className="dash-actions">
-          <a className="btn btn-primary" href="/#demo">Run diagnosis →</a>
+          <a className="btn btn-primary" href="/#demo">Check a silent client →</a>
           {!me.entitlement && <button className="btn btn-ghost" onClick={startTrial} disabled={busy}>{busy ? "Starting…" : "Start 7-day free trial"}</button>}
           {plan !== "founding" && <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>}
         </div>
 
-        <h2 className="dash-h2">Your revivals</h2>
+        <h2 className="dash-h2">Your silent clients</h2>
         {revivals.length === 0 ? (
-          <div className="dash-card"><p>No saved revivals yet. Run a diagnosis while signed in and it lands here with tracking and next steps.</p>
-          <a className="btn btn-primary" href="/#demo" style={{ marginTop: 14 }}>Revive my first silent deal</a></div>
+          <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
+          <a className="btn btn-primary" href="/#demo" style={{ marginTop: 14 }}>Bring back my first client</a></div>
         ) : (
           <div className="revival-list">
             {revivals.map((r) => (
@@ -164,7 +164,7 @@ export default function DashboardPage() {
                   <span className={`status-chip st-${r.status}`}>{r.status}</span>
                 </div>
                 {r.diagnosis?.touches?.[0] && <p className="revival-touch">“{r.diagnosis.touches[0].message}”</p>}
-                <p className="next-step"><b>Next step:</b> {nextStep(r)}</p>
+                <p className="next-step"><b>Do this next:</b> {nextStep(r)}</p>
                 <div className="status-row" role="group" aria-label="Update status">
                   {["draft", "sent", "replied", "closed"].map((st) => (
                     <button key={st} type="button" className={r.status === st ? "on" : ""} onClick={() => setStatus(r.id, st)}>{st}</button>
@@ -175,19 +175,19 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2">Your voice profile</h2>
+        <h2 className="dash-h2">Your voice</h2>
         <div className="dash-card profile-card">
-          <p>Personalized results: Thawlo uses this to match your tone and offer in every revival.</p>
+          <p>Tell Thawlo how you talk. Your messages will sound like you, not like a robot.</p>
           <div className="profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
-            <label>Your niche<input value={profile.niche} maxLength={120} onChange={(e) => setProfile({ ...profile, niche: e.target.value })} placeholder="Coaching, design, consulting…" /></label>
+            <label>Your niche<input value={profile.niche} maxLength={120} onChange={(e) => setProfile({ ...profile, niche: e.target.value })} placeholder="Coaching, design, consulting..." /></label>
             <label>Your offer and price<input value={profile.offer} maxLength={500} onChange={(e) => setProfile({ ...profile, offer: e.target.value })} placeholder="90-day system, $1,500" /></label>
             <label>Voice sample<textarea value={profile.voice} maxLength={2000} rows={3} onChange={(e) => setProfile({ ...profile, voice: e.target.value })} placeholder="Paste 2-3 messages in your normal tone." /></label>
           </div>
-          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save voice profile"}</button>
+          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my voice"}</button>
         </div>
 
-        <p className="microcopy">You send every message yourself. Thawlo drafts, you decide. Quotas reset automatically, no action needed.</p>
+        <p className="microcopy">You send every message yourself. Thawlo writes, you decide. Your limit starts fresh on its own.</p>
       </section>
     </main>
   );

@@ -22,26 +22,26 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://thawlo.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Thawlo — Revive ghosted leads and stalled deals",
+  title: "Thawlo — Client went silent? Get a reply",
   description:
-    "Paste a silent DM or email thread. Get the stall diagnosis, thaw score, and 3 messages that restart it. Free diagnosis, 7-day trial, no card.",
+    "Client stopped replying? Paste the chat. See why they went silent, your chance of a reply, and 3 follow-up messages to bring the client back. First check free. 7-day trial, no card.",
   keywords: [
-    "ghosted lead follow up", "revive stalled deals", "client went silent",
-    "follow up message generator", "freelancer client revival",
-    "proposal follow up", "warm lead reactivation",
+    "client went silent", "client stopped replying", "no reply from client",
+    "follow up message", "ghosted by client", "bring client back",
+    "proposal no reply", "lost client",
   ],
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Thawlo — Your silent leads aren't dead. They're frozen.",
-    description: "Paste the thread. Get the diagnosis, score, and 3 messages that restart it. Free diagnosis, 7-day trial.",
+    title: "Thawlo — Client went silent? Get a reply.",
+    description: "Paste the chat. See why they stopped replying. Get 3 follow-up messages. First check free, 7-day trial.",
     type: "website",
     url: siteUrl,
     siteName: "Thawlo",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Thawlo — Revive ghosted leads",
-    description: "Silent lead? Paste the thread, get the revival plan. Free diagnosis, 7-day trial, no card.",
+    title: "Thawlo — Bring your silent client back",
+    description: "Client went silent? Paste the chat, get 3 messages that get a reply. First check free, 7-day trial, no card.",
   },
   robots: { index: true, follow: true },
 };
@@ -53,7 +53,7 @@ const jsonLd = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
-    "AI agent that revives ghosted warm leads: stall diagnosis, thaw score, 3-touch revival sequence, re-entry asset, objection replies. Manual send only.",
+    "Thawlo helps freelancers, coaches and consultants bring back a client who went silent. Paste the chat, see why they stopped replying, get your chance of a reply and 3 follow-up messages. You send every message yourself.",
   offers: [
     { "@type": "Offer", name: "7-day free trial", price: "0", priceCurrency: "USD" },
     { "@type": "Offer", name: "14-day sprint", price: "29", priceCurrency: "USD" },

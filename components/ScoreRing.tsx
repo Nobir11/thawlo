@@ -3,7 +3,7 @@ export default function ScoreRing({ score, size = 76 }: { score: number; size?: 
   const circumference = 2 * Math.PI * r;
   const filled = (Math.max(0, Math.min(100, score)) / 100) * circumference;
   return (
-    <div className="score-ring" style={{ width: size, height: size }} role="img" aria-label={`Thaw score ${score} out of 100`}>
+    <div className="score-ring" style={{ width: size, height: size }} role="img" aria-label={`Chance of a reply: ${score} out of 100`}>
       <svg width={size} height={size} viewBox="0 0 100 100">
         <defs>
           <linearGradient id="thermal" x1="0" y1="0" x2="1" y2="1">
@@ -20,7 +20,7 @@ export default function ScoreRing({ score, size = 76 }: { score: number; size?: 
       </svg>
       <div className="score-num">
         <b>{score}</b>
-        <span>Thaw score</span>
+        <span>reply chance</span>
       </div>
     </div>
   );

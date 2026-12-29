@@ -38,11 +38,11 @@ export default function Demo() {
     setError(null);
     if (!file) return;
     if (!/\.(txt|md)$/i.test(file.name) && !file.type.startsWith("text/")) {
-      setError("Only .txt or .md thread files, please.");
+      setError("Only .txt or .md chat files, please.");
       return;
     }
     if (file.size > MAX_FILE) {
-      setError("File is over 200KB. Paste the relevant part instead.");
+      setError("File is too big (over 200KB). Paste the main part instead.");
       return;
     }
     file.text().then((text) => {
@@ -54,7 +54,7 @@ export default function Demo() {
   async function run(text: string, offerOverride?: string) {
     const value = text.trim();
     if (value.length < 40) {
-      setError("Paste a bit more of the thread first, or tap a sample below.");
+      setError("Paste a bit more of the chat first, or tap a sample below.");
       return;
     }
     setBusy(true);
@@ -62,7 +62,7 @@ export default function Demo() {
     if (staticExport) {
       setData({
         status: "complete", source: "deterministic", cached: false,
-        notice: "Demo mode: instant diagnosis in your browser. The full AI version runs on the server deployment.",
+        notice: "Demo mode: instant answer in your browser. The full AI answer runs on the live site.",
         result: deterministicDiagnosis(value.slice(-MAX)),
       });
       setBusy(false);
@@ -90,7 +90,7 @@ export default function Demo() {
         // Never a dead end: show instant result even if the API refused.
         setData({
           status: "complete", source: "deterministic", cached: false, gated: true,
-          notice: json.error || "Instant diagnosis below. Sign in for the full version.",
+          notice: json.error || "Your answer is below. Sign in for the full version.",
           result: { ...deterministicDiagnosis(value.slice(-MAX)), touches: deterministicDiagnosis(value.slice(-MAX)).touches.slice(0, 1), objections: [] },
         });
         return;
@@ -100,7 +100,7 @@ export default function Demo() {
     } catch {
       setData({
         status: "complete", source: "deterministic", cached: false,
-        notice: "Instant diagnosis, computed in your browser. Nothing was sent anywhere.",
+        notice: "Instant answer, made in your browser. Nothing was sent anywhere.",
         result: deterministicDiagnosis(value.slice(-MAX)),
       });
     } finally { setBusy(false); }
@@ -129,25 +129,25 @@ export default function Demo() {
         ))}
       </div>
 
-      <label className="mono demo-label" htmlFor="thread">1 · The silent thread</label>
+      <label className="mono demo-label" htmlFor="thread">1 · Paste the chat where they stopped replying</label>
       <textarea id="thread" value={thread} maxLength={MAX}
         onChange={(e) => setThread(e.target.value)}
         placeholder={"Sarah: Sounds good, let me check with my partner.\nYou: Of course, sending the summary now.\nSeen · 21 days ago"}
-        aria-label="Paste your silent lead thread" />
+        aria-label="Paste the chat where your client stopped replying" />
 
       <div className="demo-meta">
-        <p className="privacy-line"><b>Private:</b> used only for this diagnosis. Remove names if you prefer.</p>
+        <p className="privacy-line"><b>Private:</b> used only for this answer. Remove names if you like.</p>
         <span className="mono char-count">{thread.length.toLocaleString()} / {MAX.toLocaleString()}</span>
       </div>
 
       <div className="demo-tools">
         <button type="button" className="link-btn" onClick={() => fileRef.current?.click()}>
-          Upload thread file (.txt / .md)
+          Upload the chat file (.txt / .md)
         </button>
         <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden
           onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" className="link-btn" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
-          {showMore ? "Hide extra details" : "Add offer, voice, context (optional, sharper result)"}
+          {showMore ? "Hide extra details" : "Add your offer and voice (optional, better answer)"}
         </button>
       </div>
 
@@ -161,9 +161,9 @@ export default function Demo() {
             <textarea value={voice} maxLength={2000} rows={3} onChange={(e) => setVoice(e.target.value)}
               placeholder="Paste 2-3 messages you normally send. Thawlo matches your tone." />
           </label>
-          <label>4 · Extra context (optional)
+          <label>4 · Anything else? (optional)
             <textarea value={details} maxLength={1000} rows={2} onChange={(e) => setDetails(e.target.value)}
-              placeholder="How you met, what they cared about, any deadline." />
+              placeholder="How did you meet? What did they care about? Any deadline?" />
           </label>
         </div>
       )}
@@ -174,32 +174,32 @@ export default function Demo() {
 
       <div className="demo-actions">
         <button className="btn btn-primary" onClick={() => run(thread)} disabled={busy}>
-          {busy ? "Reading the thread…" : "Diagnose this thread →"}
+          {busy ? "Reading your chat…" : "Why did they stop replying? →"}
         </button>
       </div>
-      <p className="microcopy">1 full diagnosis free today · No sign-up · You send every message yourself.</p>
+      <p className="microcopy">1 full check free today · No sign-up · You send every message yourself.</p>
       {error ? <p className="demo-error" role="alert">{error}</p> : null}
 
       {result ? (
         <div className="result" id="demo-result" aria-live="polite">
           {data?.notice ? (
-            <div className="notice" role="status"><span className="mono">{gated ? "Free run used" : "Heads up"}</span>{data.notice}</div>
+            <div className="notice" role="status"><span className="mono">{gated ? "Free check used" : "Note"}</span>{data.notice}</div>
           ) : null}
           <div className="result-top">
             <ScoreRing score={result.score} size={104} />
             <div>
               <p className="verdict">{result.verdict}</p>
-              <p className="stall"><b>Why they went silent:</b> {result.stallReason}</p>
+              <p className="stall"><b>Why they stopped replying:</b> {result.stallReason}</p>
               <p className="mono" style={{ color: "var(--muted)", marginTop: 10 }}>
-                {data?.source === "llm" ? "Full AI diagnosis" : data?.source === "cache" ? "Instant · cached" : "Instant diagnosis"}
-                {data?.revivalId ? " · Saved to your dashboard" : ""}
+                {data?.source === "llm" ? "Full AI answer" : "Instant answer"}
+                {data?.revivalId ? " · Saved in your account" : ""}
               </p>
             </div>
           </div>
 
           <ul className="evidence">{result.evidence.map((line) => <li key={line}>{line}</li>)}</ul>
 
-          <h3>{gated ? "Your first revival message" : "Your 3-touch revival"}</h3>
+          <h3>{gated ? "Send this message today" : "Your 3 follow-up messages"}</h3>
           <div className="result-touches">
             {result.touches.map((touch, i) => (
               <div className="result-touch" key={touch.day}>
@@ -213,21 +213,21 @@ export default function Demo() {
             ))}
             {gated && (
               <div className="locked-touches">
-                <p><b>Touch 2 (Day 3)</b> and <b>Touch 3 (Day 8)</b>, the re-entry asset, and objection replies are ready for this thread.</p>
-                <p className="microcopy">Unlock all of it with the 7-day free trial. No card.</p>
+                <p><b>Message 2 (day 3)</b> and <b>message 3 (day 8)</b> are ready. So is the helpful note, and answers for "too much" or "later".</p>
+                <p className="microcopy">Get all of it with the 7-day free trial. No card.</p>
               </div>
             )}
           </div>
 
           {!gated && (
             <>
-              <h3>Re-entry asset</h3>
+              <h3>Helpful note to send</h3>
               <div className="asset"><div className="asset-card">
                 <b>{result.reentryAsset.title}</b>
                 <p style={{ color: "var(--muted)", marginTop: 4 }}>{result.reentryAsset.description}</p>
                 <ul>{result.reentryAsset.outline.map((item) => <li key={item}>{item}</li>)}</ul>
               </div></div>
-              <h3>If they push back</h3>
+              <h3>If they say "too much" or "later"</h3>
               <div className="objections">
                 {result.objections.map((o) => (
                   <div className="objection-card" key={o.objection}>
@@ -239,14 +239,14 @@ export default function Demo() {
           )}
 
           <div className="result-cta">
-            <p className="result-cta-title">Revive this one properly. Then the next 4, free.</p>
+            <p className="result-cta-title">Bring this client back. Then 4 more, free.</p>
             <a className="btn btn-primary" href="/login?tab=up&next=trial">Start 7-day free trial · no card</a>
             <a className="btn btn-ghost" href={foundingUrl} style={{ width: "100%", marginTop: 10 }}>
               Or founding lifetime · $49 once
             </a>
-            <p className="microcopy">Trial: 5 full revivals in 7 days · Founding: 10/day, 100/month · 14-day money-back guarantee</p>
+            <p className="microcopy">Trial: bring back 5 clients in 7 days · Founding: 10 a day, 100 a month · Money back in 14 days if you are not happy</p>
           </div>
-          <p className="manual-note">Manual send only. Edit in your voice, send from your own account, one lead at a time.</p>
+          <p className="manual-note">You send it yourself. Change it into your own words. One client at a time.</p>
         </div>
       ) : null}
     </div>

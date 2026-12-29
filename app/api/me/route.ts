@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   const ent = await getEntitlement(req);
   const usage = await usageCounts(user.id);
-  const quota = ent ? quotaFor(ent) : { daily: 3, period: 3, periodLabel: "free runs per day" };
+  const quota = ent ? quotaFor(ent) : { daily: 3, period: 3, periodLabel: "free checks today" };
   const periodUsed = ent && (ent.plan === "trial" || ent.expiresAt) ? usage.total : usage.month;
   return NextResponse.json({
     user: { id: user.id, email: user.email },

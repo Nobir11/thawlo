@@ -35,15 +35,15 @@ export default function Home() {
           <div className="wrap hero-grid">
             <div>
               <span className="mono eyebrow">For freelancers · coaches · consultants</span>
-              <h1>Your silent leads aren&rsquo;t dead. They&rsquo;re <span className="frozen">frozen.</span></h1>
+              <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>
               <p className="hero-sub">
-                Paste the thread. Get the diagnosis, score, and 3 messages that restart it.
+                Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back.
               </p>
               <div className="hero-ctas">
-                <a className="btn btn-primary" href="#demo">Run my free diagnosis →</a>
-                <a className="btn btn-ghost" href="#sample">See a sample revival</a>
+                <a className="btn btn-primary" href="#demo">Check my silent client, free →</a>
+                <a className="btn btn-ghost" href="#sample">See an example</a>
               </div>
-              <p className="microcopy">Free · No sign-up · 7-day trial, no card · About 40 seconds</p>
+              <p className="microcopy">Free · No sign-up · 7-day trial, no card · Takes 40 seconds</p>
             </div>
 
             <HeroAnimation />
@@ -54,8 +54,8 @@ export default function Home() {
         <div className="proof">
           <div className="wrap">
             <p>
-              Built by <b>Nobir Hossen</b>, a freelancer who lost warm deals to silence.
-              No fake logos. The free diagnosis is the proof.
+              Built by <b>Nobir Hossen</b>, a freelancer who lost clients to silence. Money stuck in silent chats.
+              No fake logos. Try the free check. That is the proof.
             </p>
           </div>
         </div>
@@ -64,8 +64,8 @@ export default function Home() {
         <section id="demo">
           <div className="wrap">
             <div className="section-head" style={{ marginInline: "auto", textAlign: "center" }}>
-              <h2>Try it on your ghost.</h2>
-              <p>One silent thread in. A revival plan out.</p>
+              <h2>Try it on your silent client.</h2>
+              <p>Paste one silent chat. Get the reason, and 3 messages to send.</p>
             </div>
             <Demo />
           </div>
@@ -79,33 +79,33 @@ export default function Home() {
             </div>
             <div className="bento">
               <div className="bento-card wide">
-                <span className="mono c-ice">01 · Diagnosis</span>
-                <h3>Why it actually stalled</h3>
-                <p>Evidence from your thread, not generic follow-up advice.</p>
+                <span className="mono c-ice">01 · Why silent</span>
+                <h3>Why they stopped replying</h3>
+                <p>Real reasons from your chat. Not general advice.</p>
               </div>
               <div className="bento-card">
-                <span className="mono c-thaw">02 · Thaw score</span>
-                <h3>0–100, honestly</h3>
-                <p>Know which leads deserve effort, and which to release.</p>
+                <span className="mono c-thaw">02 · Reply chance</span>
+                <h3>0 to 100, honestly</h3>
+                <p>Know who is worth your time. And who to let go.</p>
               </div>
               <div className="bento-card">
-                <span className="mono c-amber">03 · 3 touches</span>
+                <span className="mono c-amber">03 · 3 messages</span>
                 <h3>Ready to send</h3>
-                <p>Day 0, 3 and 8. Short, human, in your voice.</p>
+                <p>Send today, day 3, day 8. Short. Human. In your words.</p>
               </div>
               <div className="bento-card">
-                <span className="mono c-revive">04 · Re-entry asset</span>
+                <span className="mono c-revive">04 · Helpful note</span>
                 <h3>A reason to reply</h3>
-                <p>One useful page they can forward to a partner.</p>
+                <p>One helpful page they can share with a partner.</p>
               </div>
               <div className="bento-card">
-                <span className="mono c-obj">05 · Objections</span>
-                <h3>Replies ready</h3>
-                <p>Price, timing, partner. Answered before they ask.</p>
+                <span className="mono c-obj">05 · If they push back</span>
+                <h3>Answers ready</h3>
+                <p>Too much money. Bad time. Ask my partner. Answers ready before they ask.</p>
               </div>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
+              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
             </div>
           </div>
         </section>
@@ -114,12 +114,12 @@ export default function Home() {
         <section id="sample" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
-              <h2>Silence is not a no.</h2>
-              <p>A sample thread, thawed. Yours will differ.</p>
+              <h2>No reply is not a no.</h2>
+              <p>One example. A silent client who replied again.</p>
             </div>
             <div className="ba-grid">
               <div className="ba-card">
-                <span className="mono c-ice">Before · frozen</span>
+                <span className="mono c-ice">Before · no reply</span>
                 <div className="thread">
                   <div className="bubble them">How much do you charge?</div>
                   <div className="bubble you">90-day system is $1,500. Want the breakdown?</div>
@@ -128,16 +128,16 @@ export default function Home() {
                 </div>
               </div>
               <div className="ba-card after">
-                <span className="mono c-revive">After · thawed</span>
+                <span className="mono c-revive">After · reply came</span>
                 <div className="thread">
-                  <div className="bubble you">Quick one. I mapped where enquiries leak. Want the 3-line version?</div>
+                  <div className="bubble you">Quick one. I found where clients stop replying. Want it in 3 short lines?</div>
                   <div className="bubble them">Yes please. And send that summary again?</div>
                   <div className="bubble you">Done. 15 minutes Thursday to walk through it?</div>
                 </div>
               </div>
             </div>
             <p style={{ marginTop: 20 }}>
-              <a className="link-btn" href="#demo">See the full sample in the demo →</a>
+              <a className="link-btn" href="#demo">Try it yourself, free →</a>
             </p>
           </div>
         </section>
@@ -145,26 +145,26 @@ export default function Home() {
         {/* How it works */}
         <section style={{ paddingTop: 0 }}>
           <div className="wrap">
-            <div className="section-head"><h2>Paste. Diagnose. Send. That is all.</h2></div>
+            <div className="section-head"><h2>Paste. See why. Send. That is all.</h2></div>
             <div className="steps">
               <div className="step">
                 <span className="mono">Step 1</span>
                 <h3>Paste</h3>
-                <p>One silent thread. No sign-up, no form.</p>
+                <p>One silent chat. No sign-up. No long form.</p>
               </div>
               <div className="step">
                 <span className="mono">Step 2</span>
-                <h3>Diagnose</h3>
-                <p>Score, stall reason, 3 touches. Instantly.</p>
+                <h3>See why</h3>
+                <p>Reply chance, the reason, 3 messages. In seconds.</p>
               </div>
               <div className="step">
                 <span className="mono">Step 3</span>
                 <h3>Send it yourself</h3>
-                <p>Your account. Your voice. Manual send only.</p>
+                <p>You send it yourself, from your own account, in your own words.</p>
               </div>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
+              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
             </div>
           </div>
         </section>
@@ -173,7 +173,7 @@ export default function Home() {
         <section id="pricing" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
-              <h2>Revive one silent deal. It pays for Thawlo many times over.</h2>
+              <h2>Bring back one silent client. That one client pays for Thawlo.</h2>
             </div>
             <div className="pricing">
               <div className="price-card">
@@ -181,11 +181,11 @@ export default function Home() {
                 <p className="price">$0</p>
                 <p className="price-for">See it work on your own ghost first.</p>
                 <ul>
-                  <li>1 full diagnosis free today, no sign-up</li>
-                  <li>7-day trial: 5 full revivals</li>
-                  <li>Score, why they went silent, 3 touches</li>
-                  <li>Re-entry asset + objection replies</li>
-                  <li>Saved history and status tracking</li>
+                  <li>1 full check free today, no sign-up</li>
+                  <li>7-day trial: bring back 5 clients</li>
+                  <li>Reply chance, why silent, 3 messages</li>
+                  <li>Helpful note + answers if they push back</li>
+                  <li>Saved list, see who replied</li>
                   <li>No card upfront</li>
                 </ul>
                 <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>
@@ -193,12 +193,12 @@ export default function Home() {
               <div className="price-card">
                 <span className="mono c-amber">14-day sprint</span>
                 <p className="price">$29 <small>once</small></p>
-                <p className="price-for">Clear a backlog of silent leads, fast.</p>
+                <p className="price-for">Many silent clients? Clear them fast.</p>
                 <ul>
-                  <li>15 full revivals in 14 days</li>
-                  <li>Up to 5 revivals a day</li>
-                  <li>Full stack: asset, objections, voice match</li>
-                  <li>History, tracking, next-step guidance</li>
+                  <li>Bring back 15 clients in 14 days</li>
+                  <li>Up to 5 clients a day</li>
+                  <li>Everything: helpful note, answers, your voice</li>
+                  <li>Saved list, who replied, what to do next</li>
                   <li>$29 credited toward founding</li>
                   <li>14-day money-back guarantee</li>
                 </ul>
@@ -209,15 +209,15 @@ export default function Home() {
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
                 <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
-                <p className="price-for">Pay once. Revive deals for as long as Thawlo runs.</p>
+                <p className="price-for">Pay once. Bring clients back for as long as Thawlo runs.</p>
                 <ul>
-                  <li>10 revivals a day, 100 a month, for life</li>
-                  <li>Diagnosis, score, 3-touch sequence</li>
-                  <li>Re-entry asset builder</li>
-                  <li>Objection reply bank</li>
-                  <li>Past-client reactivation</li>
-                  <li>Voice-match profile, personalized results</li>
-                  <li>History, tracking, next-step guidance</li>
+                  <li>10 clients a day, 100 a month, for life</li>
+                  <li>Why silent, reply chance, 3 messages</li>
+                  <li>Helpful one-page note builder</li>
+                  <li>Answers for "too much" and "later"</li>
+                  <li>Bring back old clients too</li>
+                  <li>Messages in your own voice</li>
+                  <li>Saved list, who replied, what to do next</li>
                   <li>Founding updates, price locked forever</li>
                 </ul>
                 <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
@@ -225,12 +225,12 @@ export default function Home() {
               <div className="price-card">
                 <span className="mono c-revive">Monthly</span>
                 <p className="price">$19 <small>/month</small></p>
-                <p className="price-for">Steady pipeline, steady revivals.</p>
+                <p className="price-for">New silent clients every month? This is for you.</p>
                 <ul>
-                  <li>5 revivals a day, 50 a month</li>
-                  <li>Full stack: asset, objections, voice</li>
-                  <li>History, tracking, next-step guidance</li>
-                  <li>Quota resets daily and monthly</li>
+                  <li>5 clients a day, 50 a month</li>
+                  <li>Everything: helpful note, answers, your voice</li>
+                  <li>Saved list, who replied, what to do next</li>
+                  <li>Limit starts fresh every day and month</li>
                   <li>Cancel anytime</li>
                   <li>14-day money-back guarantee</li>
                 </ul>
@@ -252,27 +252,27 @@ export default function Home() {
             <div className="faq">
               <details>
                 <summary>Is my thread private?</summary>
-                <p>Your thread is used only to produce your diagnosis. We do not sell it or train models on it. You can remove names before pasting; the diagnosis still works. One honest caveat: some free AI providers may use submitted content under their own terms, which is why paid, no-training routes are preferred for real threads. See the README privacy notes in the repo.</p>
+                <p>Your chat is used only to make your answer. We do not sell it. You can remove names before you paste. It still works. One honest note: some free AI services may keep what you send, under their own rules. For real client chats, paid AI is safer. We will move to paid AI as customers grow.</p>
               </details>
               <details>
                 <summary>Will it sound like me?</summary>
-                <p>The messages are short drafts built from your thread, not scripts to blast. Edit them in your voice before sending. Thawlo never sends anything for you, so every message leaves from your account, written your way.</p>
+                <p>The messages are short and made from your chat. Change them into your own words before you send. Thawlo never sends anything for you. Every message goes from your account, your way.</p>
               </details>
               <details>
                 <summary>What does founding lifetime mean?</summary>
-                <p>Pay $49 once (regular $97), keep up to 10 revivals a day and 100 a month for as long as Thawlo runs, at no further cost. Only 25 founding spots exist at this price. Sign in with Google, email and password, or a magic link.</p>
+                <p>Pay $49 once (normal price $97). Bring back up to 10 clients a day and 100 a month for as long as Thawlo runs, at no further cost. Only 25 founding spots exist at this price. Sign in with Google, email and password, or a magic link.</p>
               </details>
               <details>
-                <summary>What if it revives nothing?</summary>
-                <p>Email within 14 days of purchase and you get a refund. No forms, no exit interview. A diagnosis that honestly tells you a lead is dead is also value: it frees your week.</p>
+                <summary>What if no client replies?</summary>
+                <p>Email us within 14 days. You get your money back. No forms. No questions. And if Thawlo honestly says a client is lost, that also saves your time.</p>
               </details>
               <details>
                 <summary>Who is this for?</summary>
-                <p>Freelancers, coaches and consultants whose warm leads go silent after price, a proposal, or a good call. If your pipeline is cold outreach volume, Thawlo is not your tool. It revives warm threads only.</p>
+                <p>Freelancers, coaches and consultants. Your client liked you, heard the price, then went silent. That is who Thawlo helps. It does not help with cold messages to strangers.</p>
               </details>
             </div>
             <div className="center-cta">
-              <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
+              <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
             </div>
           </div>
         </section>
@@ -280,10 +280,10 @@ export default function Home() {
         {/* Closer */}
         <section className="closer">
           <div className="wrap">
-            <h2>Thaw one lead today.</h2>
-            <p className="microcopy" style={{ fontSize: 16 }}>The thread you are thinking of right now. That one.</p>
-            <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
-            <p className="microcopy">Free · No sign-up · 7-day trial, no card · About 40 seconds</p>
+            <h2>Get one reply today.</h2>
+            <p className="microcopy" style={{ fontSize: 16 }}>The silent client in your head right now. That one.</p>
+            <a className="btn btn-primary" href="#demo">Check my silent client, free</a>
+            <p className="microcopy">Free · No sign-up · 7-day trial, no card · Takes 40 seconds</p>
           </div>
         </section>
       </main>

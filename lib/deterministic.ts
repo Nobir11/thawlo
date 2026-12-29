@@ -74,41 +74,41 @@ export function deterministicDiagnosis(raw: string): Diagnosis {
   score = clamp(score, 8, 94);
 
   const topic = TOPICS.find(([re]) => re.test(text))?.[1] ?? null;
-  const leakLine = topic ? `where ${topic} is leaking enquiries` : "where enquiries are leaking";
+  const leakLine = topic ? `where clients stop replying about ${topic}` : "where clients stop replying";
   const assetTopic = topic ?? "your offer";
   const nameMatch = text.match(/^([A-Z][a-z]+)\s*:/m);
   const name = nameMatch && !/^(You|Me)$/.test(nameMatch[1]) ? nameMatch[1] : null;
   const hi = name ? `${name}, ` : "";
 
   const evidence: string[] = [];
-  if (daysSilent !== null) evidence.push(`Silent for about ${daysSilent} days.`);
+  if (daysSilent !== null) evidence.push(`No reply for about ${daysSilent} days.`);
   evidence.push(
     lastSender === "you"
-      ? "The last real message was yours. The ball is visibly in their court, which raises the cost of replying."
+      ? "Your message was the last one. Now replying feels like work for them."
       : lastSender === "them"
-        ? "They sent the last real message. That is a warm signal, not a rejection."
-        : "Last sender is unclear from the paste. Treat the thread as stalled, not closed.",
+        ? "Their message was the last one. That is a good sign. It is not a no."
+        : "It is not clear who wrote last. Treat it as no reply yet, not a no.",
   );
-  if (unansweredQuestion) evidence.push("Your last message ended in a question they never answered.");
-  if (priceMentioned) evidence.push("Price entered the thread before the silence. Sticker pause is likely part of the stall.");
-  if (warmth > 0) evidence.push("Warmth language appears in the thread. Interest was real at some point.");
-  if (deferral > 0) evidence.push("A deferral phrase appears (check / later / busy). Timing, not fit, may be the blocker.");
-  if (evidence.length < 3) evidence.push("No explicit no. Silence here reads as drift, not a decision.");
+  if (unansweredQuestion) evidence.push("You asked a question. They never answered it.");
+  if (priceMentioned) evidence.push("You told the price. Then they went silent. The price may have scared them a little.");
+  if (warmth > 0) evidence.push("They sounded happy and interested at first. The interest was real.");
+  if (deferral > 0) evidence.push("They said things like \"let me check\" or \"later\". Time may be the problem, not your offer.");
+  if (evidence.length < 3) evidence.push("They never said no. Silence is not a no.");
 
   const stallReason =
     deferral > 0 && priceMentioned
-      ? "Price landed, then a deferral. They likely need an easier yes, not another pitch."
+      ? "You told the price. Then they said \"let me check\". They need an easy small yes, not more selling."
       : unansweredQuestion
-        ? "An open question made replying feel like homework. Lower the reply cost."
+        ? "Your question felt like homework. Make replying easy. One word should be enough."
         : daysSilent !== null && daysSilent > 30
-          ? "Long silence after real interest. They need a fresh reason, not a reminder."
-          : "Momentum faded without a no. A short, specific re-entry can restart it.";
+          ? "They were interested, then silent for long. They need a new reason to reply, not a reminder."
+          : "The chat went cold, but they never said no. One short, helpful message can start it again.";
 
   const verdict =
-    score >= 70 ? "Warm. Revive this week." :
-    score >= 45 ? "Frozen, not dead. Worth a sequence." :
-    score >= 25 ? "Cold. One honest attempt, then release." :
-    "Deep freeze. Send once, expect little.";
+    score >= 70 ? "Good chance. Message them this week." :
+    score >= 45 ? "Silent, not lost. Worth 3 messages." :
+    score >= 25 ? "Low chance. Try once, then let go." :
+    "Very low chance. Send once. Expect little.";
 
   return {
     score,
@@ -120,31 +120,31 @@ export function deterministicDiagnosis(raw: string): Diagnosis {
       {
         day: "Day 0",
         channel: "Same thread",
-        message: `${hi}quick one. I mapped ${leakLine}. Want the 3-line version here?`,
-        why: "Specific, tiny ask. Yes costs them one word.",
+        message: `${hi}quick one. I found ${leakLine}. Want me to show you in 3 short lines?`,
+        why: "Small and clear. They can reply with one word: yes.",
       },
       {
         day: "Day 3",
-        channel: "Same thread + asset",
-        message: `${hi}made you a one-page teardown of ${assetTopic}. No pitch attached. Want me to drop it here?`,
-        why: "A useful asset beats a follow-up. It gives them something to forward.",
+        channel: "Same chat + helpful note",
+        message: `${hi}I made a short one-page note about ${assetTopic}. No selling. Want me to send it here?`,
+        why: "Something helpful works better than \"just following up\". They can also share it with a partner.",
       },
       {
         day: "Day 8",
         channel: "Same thread",
-        message: `${hi}closing the loop on my side. If timing is off, reply "later" and I will check back next quarter. If it is a no, that helps too.`,
-        why: "A clean exit gets replies. Permission to say no revives more threads than pressure.",
+        message: `${hi}I will close this on my side. If now is not the time, reply "later" and I will ask again in a few months. If it is a no, tell me. That helps too.`,
+        why: "Giving them an easy way to say no gets more replies than pushing.",
       },
     ],
     reentryAsset: {
-      title: `One-page teardown: ${assetTopic}`,
-      description: "A single page naming the leak, the fix, and the first step. Built to be forwarded to a partner or team.",
-      outline: ["The leak, in one line", "What it is costing", "The 3-step fix", "One low-risk first step"],
+      title: `One-page helpful note: ${assetTopic}`,
+      description: "One short page: the problem, the fix, and the first small step. Easy to share with a partner.",
+      outline: ["The problem, in one line", "What it is costing you", "The fix, in 3 steps", "One small first step"],
     },
     objections: [
-      { objection: "Too expensive right now.", reply: "Fair. Want the smaller first step instead? We prove it on one piece, then decide." },
-      { objection: "Bad timing / too busy.", reply: "Understood. I will hold your spot and check back on the 1st. One word then: go or no." },
-      { objection: "Need to check with my partner/team.", reply: "Of course. Want a one-page summary you can forward? It answers the price and timeline questions for you." },
+      { objection: "Too expensive right now.", reply: "Fair enough. Want to start smaller? We do one small piece first. Then you decide." },
+      { objection: "Bad timing / too busy.", reply: "No problem. I will ask again on the 1st. One word then: go, or no." },
+      { objection: "Need to check with my partner/team.", reply: "Of course. Want a short one-page note you can share? It answers the price and time questions for you." },
     ],
   };
 }
