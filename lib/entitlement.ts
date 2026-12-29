@@ -14,7 +14,24 @@ export type Entitlement = {
   runsPerMonth: number;
   email: string;
   userId: string;
+  expiresAt: string | null;
 };
+
+/** Quota per plan. Daily + period caps, auto-reset by calendar (UTC). */
+export function quotaFor(ent: Entitlement): { daily: number; period: number; periodLabel: string } {
+  if (ent.plan === "trial") return { daily: 5, period: 5, periodLabel: "7-day trial total" };
+  // 14-day sprint is stored as monthly + expiry + 15 runs (no schema change needed)
+  if (ent.plan === "monthly" && ent.expiresAt) return { daily: 5, period: 15, periodLabel: "14-day sprint total" };
+  if (ent.plan === "monthly") return { daily: 5, period: 50, periodLabel: "per month" };
+  return { daily: 10, period: 100, periodLabel: "per month" }; // founding
+}
+export function planLabel(ent: Entitlement | null): string {
+  if (!ent) return "Free";
+  if (ent.plan === "trial") return "7-day free trial";
+  if (ent.plan === "monthly" && ent.expiresAt) return "14-day sprint · $29";
+  if (ent.plan === "monthly") return "Monthly · $19/mo";
+  return "Founding · $49 once";
+}
 
 function configured(): boolean {
   return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -51,12 +68,12 @@ export async function getEntitlement(req: Request): Promise<Entitlement | null> 
     const url =
       `${process.env.SUPABASE_URL}/rest/v1/entitlements` +
       `?status=eq.active&or=(expires_at.is.null,expires_at.gt.${new Date().toISOString()})&or=(user_id.eq.${user.id},email.ilike.${encodeURIComponent(user.email)})` +
-      `&select=plan,runs_per_month,email&order=created_at.desc&limit=1`;
+      `&select=plan,runs_per_month,email,expires_at&order=created_at.desc&limit=1`;
     const res = await fetch(url, { headers: headers(), cache: "no-store" });
     if (!res.ok) return null;
-    const rows = (await res.json()) as Array<{ plan: "founding" | "monthly" | "trial"; runs_per_month: number; email: string }>;
+    const rows = (await res.json()) as Array<{ plan: "founding" | "monthly" | "trial"; runs_per_month: number; email: string; expires_at: string | null }>;
     if (!rows[0]) return null;
-    return { plan: rows[0].plan, runsPerMonth: rows[0].runs_per_month, email: user.email, userId: user.id };
+    return { plan: rows[0].plan, runsPerMonth: rows[0].runs_per_month, email: user.email, userId: user.id, expiresAt: rows[0].expires_at };
   } catch {
     return null;
   }
@@ -71,7 +88,7 @@ export async function monthlyUsage(userId: string): Promise<number | null> {
   try {
     const url =
       `${process.env.SUPABASE_URL}/rest/v1/usage_events` +
-      `?user_id=eq.${userId}&created_at=gte.${start.toISOString()}&select=id`;
+      `?user_id=eq.${userId}&kind=eq.diagnosis&created_at=gte.${start.toISOString()}&select=id`;
     const res = await fetch(url, {
       headers: { ...headers(), Prefer: "count=exact", Range: "0-0" },
       cache: "no-store",
@@ -84,13 +101,13 @@ export async function monthlyUsage(userId: string): Promise<number | null> {
   }
 }
 
-export async function recordUsage(ent: Entitlement): Promise<void> {
+export async function recordUsage(ent: Entitlement, kind = "diagnosis"): Promise<void> {
   if (!configured()) return;
   try {
     await fetch(`${process.env.SUPABASE_URL}/rest/v1/usage_events`, {
       method: "POST",
       headers: headers(),
-      body: JSON.stringify({ user_id: ent.userId, email: ent.email, kind: "diagnosis" }),
+      body: JSON.stringify({ user_id: ent.userId, email: ent.email, kind }),
       cache: "no-store",
     });
   } catch { /* usage logging must never break a diagnosis */ }
@@ -103,6 +120,8 @@ export async function grantEntitlement(input: {
   provider: "gumroad" | "whop" | "paddle" | "manual" | "trial";
   providerSaleId: string;
   status?: "active" | "refunded" | "cancelled";
+  runsOverride?: number;
+  expiresDays?: number;
 }): Promise<boolean> {
   if (!configured()) return false;
   try {
@@ -115,8 +134,8 @@ export async function grantEntitlement(input: {
         provider: input.provider,
         provider_sale_id: input.providerSaleId,
         status: input.status || "active",
-        runs_per_month: input.plan === "trial" ? 5 : 25,
-        expires_at: input.plan === "trial" ? new Date(Date.now() + 7 * 864e5).toISOString() : null,
+        runs_per_month: input.runsOverride ?? (input.plan === "trial" ? 5 : input.plan === "monthly" ? 50 : 100),
+        expires_at: input.expiresDays ? new Date(Date.now() + input.expiresDays * 864e5).toISOString() : input.plan === "trial" ? new Date(Date.now() + 7 * 864e5).toISOString() : null,
         updated_at: new Date().toISOString(),
       }),
       cache: "no-store",
@@ -127,4 +146,94 @@ export async function grantEntitlement(input: {
     console.error("grantEntitlement error", e);
     return false;
   }
+}
+
+
+async function countUsage(userId: string, sinceIso: string, kind = "diagnosis"): Promise<number | null> {
+  if (!configured()) return null;
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/usage_events?user_id=eq.${userId}&kind=eq.${kind}&created_at=gte.${sinceIso}&select=id`;
+    const res = await fetch(url, { headers: { ...headers(), Prefer: "count=exact", Range: "0-0" }, cache: "no-store" });
+    const total = Number((res.headers.get("content-range") || "").split("/")[1]);
+    return Number.isFinite(total) ? total : null;
+  } catch { return null; }
+}
+
+export async function usageCounts(userId: string): Promise<{ today: number; month: number; total: number }> {
+  const now = new Date();
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const [today, month, total] = await Promise.all([
+    countUsage(userId, dayStart.toISOString()),
+    countUsage(userId, monthStart.toISOString()),
+    countUsage(userId, "1970-01-01T00:00:00.000Z"),
+  ]);
+  return { today: today ?? 0, month: month ?? 0, total: total ?? 0 };
+}
+
+export function nextUtcMidnight(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+}
+export function nextMonthStart(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
+}
+
+/** Save a diagnosis to the user's revival history (diagnosis only, no raw thread). */
+export async function saveRevival(userId: string, diagnosis: unknown, score: number, verdict: string): Promise<string | null> {
+  if (!configured()) return null;
+  try {
+    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/revivals`, {
+      method: "POST",
+      headers: { ...headers(), Prefer: "return=representation" },
+      body: JSON.stringify({ user_id: userId, diagnosis, score, verdict, status: "draft" }),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<{ id: string }>;
+    return rows[0]?.id ?? null;
+  } catch { return null; }
+}
+
+export async function listRevivals(userId: string): Promise<unknown[]> {
+  if (!configured()) return [];
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/revivals?user_id=eq.${userId}&select=id,score,verdict,status,diagnosis,created_at&order=created_at.desc&limit=50`;
+    const res = await fetch(url, { headers: headers(), cache: "no-store" });
+    return res.ok ? ((await res.json()) as unknown[]) : [];
+  } catch { return []; }
+}
+
+export async function updateRevivalStatus(userId: string, id: string, status: string): Promise<boolean> {
+  if (!configured()) return false;
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/revivals?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}`;
+    const res = await fetch(url, { method: "PATCH", headers: headers(), body: JSON.stringify({ status }), cache: "no-store" });
+    return res.ok;
+  } catch { return false; }
+}
+
+export async function getVoiceProfile(userId: string): Promise<Record<string, string>> {
+  if (!configured()) return {};
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=voice_profile,display_name`;
+    const res = await fetch(url, { headers: headers(), cache: "no-store" });
+    if (!res.ok) return {};
+    const rows = (await res.json()) as Array<{ voice_profile: Record<string, string> | null; display_name: string | null }>;
+    return { ...(rows[0]?.voice_profile ?? {}), displayName: rows[0]?.display_name ?? "" };
+  } catch { return {}; }
+}
+
+export async function saveVoiceProfile(userId: string, email: string, profile: Record<string, string>): Promise<boolean> {
+  if (!configured()) return false;
+  try {
+    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
+      method: "POST",
+      headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: userId, email, display_name: profile.displayName || null, voice_profile: profile }),
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch { return false; }
 }

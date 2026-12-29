@@ -67,8 +67,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth-wrap">
-      <a className="logo auth-logo" href="/"><span className="logo-mark" aria-hidden="true" />Thawlo</a>
+    <main className="auth-wrap auth-split">
+      <aside className="auth-side">
+        <a className="logo" href="/"><span className="logo-mark" aria-hidden="true" />Thawlo</a>
+        <h2>Silent leads aren&rsquo;t dead.<br /><span className="frozen">They&rsquo;re frozen.</span></h2>
+        <ul className="auth-points">
+          <li><b>7-day free trial</b> · 5 full revivals, no card</li>
+          <li><b>Diagnosis in seconds</b> · score, stall reason, 3 touches</li>
+          <li><b>Your voice</b> · personalized, manual send only</li>
+          <li><b>Tracked</b> · quota, history, next-step guidance</li>
+        </ul>
+        <p className="microcopy">Founding lifetime $49 once · 10/day, 100/month · 14-day money-back guarantee</p>
+      </aside>
       <div className="auth-card">
         <h1>{tab === "in" ? "Welcome back" : "Create your account"}</h1>
         <p className="auth-sub">{next === "trial" ? "One account. Your 7-day free trial starts right after." : "Sign in to your revivals, trial, and plan."}</p>

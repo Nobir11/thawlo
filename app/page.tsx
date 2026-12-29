@@ -1,6 +1,6 @@
 import Demo from "@/components/Demo";
 import MobileCTA from "@/components/MobileCTA";
-import ScoreRing from "@/components/ScoreRing";
+import HeroAnimation from "@/components/HeroAnimation";
 
 const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
@@ -46,38 +46,7 @@ export default function Home() {
               <p className="microcopy">Free · No sign-up · 7-day trial, no card · About 40 seconds</p>
             </div>
 
-            <div className="panel" aria-label="Example: a silent thread thawed">
-              <div className="panel-head">
-                <span className="mono"><span className="dot" />Live diagnosis</span>
-                <span className="mono">Thread · Instagram DM</span>
-              </div>
-              <div className="thread">
-                <div className="bubble them">That sounds good. Let me check with my partner this week.</div>
-                <div className="bubble you">Of course. Sending a one-page summary now.</div>
-                <span className="mono seen">Seen · 21 days ago</span>
-              </div>
-              <div className="temp-row">
-                <div className="temp-track" aria-hidden="true"><div className="temp-fill" /></div>
-                <ScoreRing score={66} />
-              </div>
-              <p className="mono" style={{ color: "var(--muted)" }}>
-                Stall: price landed, then a deferral. Easier yes needed.
-              </p>
-              <div className="touch-cards">
-                <div className="touch-card">
-                  <span className="mono">Touch 1 · Day 0</span>
-                  Quick one. I mapped where enquiries leak. Want the 3-line version?
-                </div>
-                <div className="touch-card">
-                  <span className="mono">Touch 2 · Day 3</span>
-                  Made you a one-page teardown. No pitch attached. Drop it here?
-                </div>
-                <div className="touch-card">
-                  <span className="mono">Touch 3 · Day 8</span>
-                  Closing the loop. Reply &ldquo;later&rdquo; and I check back next quarter.
-                </div>
-              </div>
-            </div>
+            <HeroAnimation />
           </div>
         </section>
 
@@ -208,58 +177,68 @@ export default function Home() {
             </div>
             <div className="pricing">
               <div className="price-card">
-                <span className="mono">Free diagnosis + 7-day trial</span>
+                <span className="mono c-ice">Free + 7-day trial</span>
                 <p className="price">$0</p>
+                <p className="price-for">See it work on your own ghost first.</p>
                 <ul>
-                  <li>Free diagnosis now, no sign-up</li>
+                  <li>1 full diagnosis free today, no sign-up</li>
                   <li>7-day trial: 5 full revivals</li>
-                  <li>No card upfront, magic-link sign-in</li>
-                  <li>First revival in under a minute, full stack unlocked</li>
+                  <li>Score, why they went silent, 3 touches</li>
+                  <li>Re-entry asset + objection replies</li>
+                  <li>Saved history and status tracking</li>
+                  <li>No card upfront</li>
                 </ul>
-                <a className="btn btn-ghost" href="#demo">Run free diagnosis</a>
+                <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>
+              </div>
+              <div className="price-card">
+                <span className="mono c-amber">14-day sprint</span>
+                <p className="price">$29 <small>once</small></p>
+                <p className="price-for">Clear a backlog of silent leads, fast.</p>
+                <ul>
+                  <li>15 full revivals in 14 days</li>
+                  <li>Up to 5 revivals a day</li>
+                  <li>Full stack: asset, objections, voice match</li>
+                  <li>History, tracking, next-step guidance</li>
+                  <li>$29 credited toward founding</li>
+                  <li>14-day money-back guarantee</li>
+                </ul>
+                <a className="btn btn-ghost" href={monthlyUrl}>Start 14-day sprint</a>
               </div>
               <div className="price-card featured">
                 <span className="mono">
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
                 <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
-                <ul className="stack">
-                  <li><span>Revival agent · 25 runs/month, for life</span><b>$228/yr value</b></li>
-                  <li><span>Re-entry asset builder</span><b>$97</b></li>
-                  <li><span>Objection reply bank</span><b>$49</b></li>
-                  <li><span>Past-client reactivation campaign</span><b>$97</b></li>
-                  <li><span>Voice-match profile</span><b>$49</b></li>
-                  <li><span>Founding updates, locked price</span><b>Included</b></li>
-                  <li className="total"><span>Total value</span><b>$520</b></li>
+                <p className="price-for">Pay once. Revive deals for as long as Thawlo runs.</p>
+                <ul>
+                  <li>10 revivals a day, 100 a month, for life</li>
+                  <li>Diagnosis, score, 3-touch sequence</li>
+                  <li>Re-entry asset builder</li>
+                  <li>Objection reply bank</li>
+                  <li>Past-client reactivation</li>
+                  <li>Voice-match profile, personalized results</li>
+                  <li>History, tracking, next-step guidance</li>
+                  <li>Founding updates, price locked forever</li>
                 </ul>
-                <a className="btn btn-primary" href={foundingUrl}>Get full revival · $49</a>
-                <p className="microcopy" style={{ textAlign: "center" }}>One click to checkout · Name + email + pay · No account first</p>
+                <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
               </div>
               <div className="price-card">
-                <span className="mono">Monthly</span>
+                <span className="mono c-revive">Monthly</span>
                 <p className="price">$19 <small>/month</small></p>
+                <p className="price-for">Steady pipeline, steady revivals.</p>
                 <ul>
-                  <li>25 diagnoses every month</li>
-                  <li>Re-entry asset + objection replies</li>
+                  <li>5 revivals a day, 50 a month</li>
+                  <li>Full stack: asset, objections, voice</li>
+                  <li>History, tracking, next-step guidance</li>
+                  <li>Quota resets daily and monthly</li>
                   <li>Cancel anytime</li>
-                  <li>Same full diagnosis</li>
+                  <li>14-day money-back guarantee</li>
                 </ul>
                 <a className="btn btn-ghost" href={monthlyUrl}>Start monthly</a>
               </div>
-              <div className="price-card">
-                <span className="mono">14-day sprint</span>
-                <p className="price">$29 <small>once</small></p>
-                <ul>
-                  <li>14 days, 15 full revivals</li>
-                  <li>Full stack: asset + objections + voice</li>
-                  <li>Upgrade to founding within 14 days, $29 credited</li>
-                  <li>14-day money-back guarantee</li>
-                </ul>
-                <a className="btn btn-ghost" href={monthlyUrl}>Start 14-day sprint</a>
-              </div>
             </div>
             <p className="guarantee">
-              14-day money-back guarantee, unconditional. Email within 14 days, full refund, no forms, no questions. Founding is capped at 25 spots and 25 runs a month so quality stays honest. Regular price $97 after the founding cohort.
+              14-day money-back guarantee, unconditional. Email within 14 days, full refund, no forms, no questions. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.
             </p>
           </div>
         </section>
@@ -281,7 +260,7 @@ export default function Home() {
               </details>
               <details>
                 <summary>What does founding lifetime mean?</summary>
-                <p>Pay $49 once (regular $97), keep 25 diagnoses a month for as long as Thawlo runs, at no further cost. It is capped at 25 runs a month so quality and costs stay honest. Only 25 founding spots exist at this price. After payment you sign in with Google or a magic link sent to your checkout email. No password to create.</p>
+                <p>Pay $49 once (regular $97), keep up to 10 revivals a day and 100 a month for as long as Thawlo runs, at no further cost. Only 25 founding spots exist at this price. Sign in with Google, email and password, or a magic link.</p>
               </details>
               <details>
                 <summary>What if it revives nothing?</summary>

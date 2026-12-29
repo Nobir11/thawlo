@@ -36,4 +36,6 @@ export interface DiagnoseResponse {
   notice?: string;
   result: Diagnosis;
   queue?: { position: number; etaMinutes: number };
+  gated?: boolean;
+  revivalId?: string | null;
 }

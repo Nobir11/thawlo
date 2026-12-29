@@ -43,13 +43,16 @@ export async function POST(req: Request) {
     }
   }
 
-  const plan = String(form.get("product_permalink") || "").includes("monthly") ? "monthly" : "founding";
+  const permalink = String(form.get("product_permalink") || "");
+  const isSprint = permalink.includes("sprint");
+  const plan = isSprint || permalink.includes("monthly") ? "monthly" : "founding";
   const granted = await grantEntitlement({
     email,
     plan,
     provider: "gumroad",
     providerSaleId: saleId,
     status: refunded ? "refunded" : "active",
+    ...(isSprint ? { runsOverride: 15, expiresDays: 14 } : {}),
   });
   return NextResponse.json({ ok: true, granted });
 }

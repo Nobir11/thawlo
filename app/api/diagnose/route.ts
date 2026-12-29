@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { deterministicDiagnosis } from "@/lib/deterministic";
 import { runDiagnosis, llmConfigured } from "@/lib/providers";
-import { checkRateLimit, cacheGet, cacheSet, incrementDailyRuns } from "@/lib/store";
-import type { DiagnoseResponse } from "@/lib/types";
-import { getEntitlement, monthlyUsage, recordUsage } from "@/lib/entitlement";
+import { checkRateLimit, checkDailyFree, cacheGet, cacheSet, incrementDailyRuns } from "@/lib/store";
+import type { DiagnoseResponse, Diagnosis } from "@/lib/types";
+import { verifyUser, getEntitlement, quotaFor, usageCounts, recordUsage, saveRevival } from "@/lib/entitlement";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ function clientIp(req: Request): string {
 
 async function verifyTurnstile(token: string | undefined, ip: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true; // env-gated: skipped when unset
+  if (!secret) return true;
   if (!token) return false;
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -31,116 +31,136 @@ async function verifyTurnstile(token: string | undefined, ip: string): Promise<b
     });
     const data = (await res.json()) as { success?: boolean };
     return Boolean(data.success);
-  } catch {
-    return false;
-  }
+  } catch { return false; }
+}
+
+function clean(v: unknown, max: number): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+/** Gate = still a real result, but only the first touch. Trial unlocks the rest. */
+function gatedResult(result: Diagnosis): Diagnosis {
+  return {
+    ...result,
+    touches: result.touches.slice(0, 1),
+    objections: [],
+    reentryAsset: { ...result.reentryAsset, outline: result.reentryAsset.outline.slice(0, 1) },
+  };
 }
 
 /**
- * Admission + diagnosis.
- * Order: validate -> Turnstile (if configured) -> per-IP rate limit ->
- * input-hash cache -> daily run cap -> LLM router / deterministic.
- * When the daily cap is hit we still return the instant deterministic
- * pre-diagnosis plus an honest queue/waitlist admission shape
- * ({ status, queue: { position, etaMinutes } }). With QStash configured
- * (QSTASH_TOKEN + APP_URL) a worker route can consume that same shape;
- * see README "Queue" — until that worker exists we never claim a job
- * was enqueued.
+ * Diagnosis admission. Rule #1: a result ALWAYS comes back.
+ * - Anonymous: 1 full free result per IP per day, then gated preview + trial CTA.
+ * - Signed-in free: 3 full per day, then gated.
+ * - Trial/sprint/monthly/founding: daily + period quota, server-enforced.
+ * - Rate/daily caps degrade to instant deterministic result, never a bare limit message.
  */
 export async function POST(req: Request) {
-  let body: { thread?: unknown; turnstileToken?: unknown };
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
-  }
+  let body: Record<string, unknown>;
+  try { body = (await req.json()) as Record<string, unknown>; }
+  catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
 
-  const thread = typeof body.thread === "string" ? body.thread.trim() : "";
+  const thread = clean(body.thread, MAX_CHARS * 2);
   if (thread.length < MIN_CHARS) {
-    return NextResponse.json(
-      { error: `Paste a bit more of the thread (at least ${MIN_CHARS} characters).` },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: `Paste a bit more of the thread (at least ${MIN_CHARS} characters), or tap a sample.` }, { status: 400 });
   }
+  const offer = clean(body.offer, 500);
+  const voice = clean(body.voice, 2000);
+  const details = clean(body.details, 1000);
   const trimmed = thread.slice(-MAX_CHARS);
+  const enriched = [
+    trimmed,
+    offer ? `\n[My offer: ${offer}]` : "",
+    details ? `\n[Extra context: ${details}]` : "",
+    voice ? `\n[My voice sample: ${voice}]` : "",
+  ].join("");
   const ip = clientIp(req);
 
-  const human = await verifyTurnstile(
-    typeof body.turnstileToken === "string" ? body.turnstileToken : undefined,
-    ip,
-  );
-  if (!human) {
-    return NextResponse.json({ error: "Bot check failed. Refresh and try again." }, { status: 403 });
-  }
+  const human = await verifyTurnstile(clean(body.turnstileToken, 4000) || undefined, ip);
+  if (!human) return NextResponse.json({ error: "Bot check failed. Refresh and try again." }, { status: 403 });
 
-  // Paid users (verified Supabase JWT + active entitlement) skip the free
-  // per-IP limit and are bounded by their monthly run cap instead.
-  // Unconfigured Supabase = everyone is on the free path, as before.
-  const entitlement = await getEntitlement(req);
+  // Abuse ceiling only (high). Hitting it still returns a deterministic result.
+  const rl = await checkRateLimit(ip, Number(process.env.RATE_LIMIT_PER_HOUR || 30));
+  const user = await verifyUser(req);
+  const entitlement = user ? await getEntitlement(req) : null;
+
+  let gated = false;
+  let gateNotice = "";
   if (entitlement) {
-    const used = await monthlyUsage(entitlement.userId);
-    if (used !== null && used >= entitlement.runsPerMonth) {
-      return NextResponse.json(
-        { error: `Monthly limit reached (${entitlement.runsPerMonth} runs). It resets on the 1st.` },
-        { status: 429 },
-      );
+    const quota = quotaFor(entitlement);
+    const usage = await usageCounts(entitlement.userId);
+    const periodUsed = entitlement.plan === "trial" || entitlement.expiresAt ? usage.total : usage.month;
+    if (usage.today >= quota.daily) {
+      gated = true;
+      gateNotice = `Daily limit reached (${quota.daily}/day on your plan). It resets at midnight UTC. Your instant diagnosis is below.`;
+    } else if (periodUsed >= quota.period) {
+      gated = true;
+      gateNotice = `Plan limit reached (${quota.period} ${quota.periodLabel}). Upgrade to keep reviving. Your instant diagnosis is below.`;
+    }
+  } else if (user) {
+    const within = await checkDailyFree(`user:${user.id}`, 3);
+    if (!within) {
+      gated = true;
+      gateNotice = "That was your free runs for today. Start the 7-day free trial (5 full revivals, no card) to unlock the full sequence.";
+    }
+  } else {
+    const within = await checkDailyFree(ip, 1);
+    if (!within) {
+      gated = true;
+      gateNotice = "That was today's free full diagnosis. Start the 7-day free trial (5 full revivals, no card) to unlock touches 2 and 3, the asset, and objection replies.";
     }
   }
-
-  const limit = Number(process.env.RATE_LIMIT_PER_HOUR || 3);
-  const rl = entitlement
-    ? { allowed: true }
-    : await checkRateLimit(ip, Number.isFinite(limit) && limit > 0 ? limit : 3);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Free limit reached for this hour. Try again later, or claim founding access for more runs." },
-      { status: 429, headers: { "Retry-After": "3600" } },
-    );
+  if (!rl.allowed && !entitlement) {
+    gated = true;
+    gateNotice = gateNotice || "Lots of runs from this connection. Instant diagnosis below. Sign in or start the free trial for the full version.";
   }
 
-  const hash = createHash("sha256")
-    .update(trimmed.toLowerCase().replace(/\s+/g, " "))
-    .digest("hex");
+  const hash = createHash("sha256").update(enriched.toLowerCase().replace(/\s+/g, " ")).digest("hex");
+  let result: Diagnosis | null = null;
+  let source: DiagnoseResponse["source"] = "deterministic";
+  let provider: string | undefined;
 
-  const cachedRaw = await cacheGet(hash);
-  if (cachedRaw) {
-    try {
-      const result = JSON.parse(cachedRaw);
-      const payload: DiagnoseResponse = { status: "complete", source: "cache", cached: true, result };
-      return NextResponse.json(payload);
-    } catch { /* corrupted cache entry: recompute */ }
+  if (!gated) {
+    const cachedRaw = await cacheGet(hash);
+    if (cachedRaw) {
+      try { result = JSON.parse(cachedRaw) as Diagnosis; source = "cache"; } catch { /* recompute */ }
+    }
+    if (!result) {
+      const cap = Number(process.env.DAILY_RUN_CAP || 2000);
+      const runsToday = await incrementDailyRuns();
+      if (Number.isFinite(cap) && cap > 0 && runsToday > cap) {
+        result = deterministicDiagnosis(trimmed);
+        source = "deterministic";
+      } else {
+        const run = await runDiagnosis(enriched);
+        result = run.result; source = run.source; provider = run.provider;
+        await cacheSet(hash, JSON.stringify(result));
+      }
+    }
+  } else {
+    result = deterministicDiagnosis(trimmed);
   }
 
-  const cap = Number(process.env.DAILY_RUN_CAP || 500);
-  const runsToday = await incrementDailyRuns();
-  if (Number.isFinite(cap) && cap > 0 && runsToday > cap) {
-    const overflow = runsToday - cap;
-    const payload: DiagnoseResponse = {
-      status: process.env.QSTASH_TOKEN ? "queued" : "waitlist",
-      source: "deterministic",
-      cached: false,
-      notice:
-        "Today's full diagnoses are capped to keep quality high. Your instant pre-diagnosis is below. Join the list and founding price stays locked.",
-      result: deterministicDiagnosis(trimmed),
-      queue: { position: overflow, etaMinutes: Math.max(2, Math.ceil(overflow / 10)) },
-    };
-    return NextResponse.json(payload, { status: 202 });
+  let revivalId: string | null = null;
+  if (user && !gated) {
+    revivalId = await saveRevival(user.id, result, result.score, result.verdict);
+    if (entitlement) await recordUsage(entitlement);
+    else await recordUsage({ plan: "trial", runsPerMonth: 0, email: user.email, userId: user.id, expiresAt: null }, "diagnosis_free");
   }
-
-  const { result, source, provider } = await runDiagnosis(trimmed);
-  await cacheSet(hash, JSON.stringify(result));
-  if (entitlement) await recordUsage(entitlement);
 
   const payload: DiagnoseResponse = {
     status: "complete",
     source,
-    cached: false,
+    cached: source === "cache",
     provider,
-    notice:
-      source === "deterministic" && llmConfigured()
-        ? "AI providers are busy, so this is the instant rule-based diagnosis. Run it again in a few minutes for the full version."
+    gated,
+    revivalId,
+    notice: gated
+      ? gateNotice
+      : source === "deterministic" && llmConfigured()
+        ? "AI providers are busy, so this is the instant diagnosis. Run it again in a few minutes for the full AI version."
         : undefined,
-    result,
+    result: gated ? gatedResult(result) : result,
   };
   return NextResponse.json(payload);
 }

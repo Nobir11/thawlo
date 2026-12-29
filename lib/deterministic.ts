@@ -148,3 +148,16 @@ export function deterministicDiagnosis(raw: string): Diagnosis {
     ],
   };
 }
+
+
+export const SAMPLES: Array<{ id: string; label: string; thread: string; offer: string }> = [
+  { id: "coach", label: "Coach sample", offer: "90-day coaching system, $1,500", thread: SAMPLE_THREAD },
+  {
+    id: "freelancer", label: "Freelancer sample", offer: "Landing page redesign, $900, 10 days",
+    thread: `Marcus: Hey, your portfolio looks strong. We need a new landing page before our launch.\nYou: Thanks Marcus. I can redesign it in 10 days, copy included. Want a quick plan?\nMarcus: Yes please. What will it cost?\nYou: $900 flat. Half to start, half on delivery. Here is the one-page plan.\nMarcus: Looks good. Let me run it past my co-founder.\nYou: Perfect, I will hold the slot this week.\nSeen · 12 days ago`,
+  },
+  {
+    id: "consultant", label: "Consultant sample", offer: "Ops audit + 30-day fix sprint, $2,400",
+    thread: `Priya: The audit findings were eye-opening. We definitely need to fix the onboarding leak.\nYou: Glad it landed. The 30-day sprint is $2,400 and I start with onboarding week one.\nPriya: That works for us. Send the agreement and we will sign.\nYou: Sent. Kickoff can be Monday if signed this week.\nPriya: Checking with finance today.\nSeen · 9 days ago`,
+  },
+];

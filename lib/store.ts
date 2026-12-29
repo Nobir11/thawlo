@@ -92,3 +92,25 @@ export async function incrementDailyRuns(): Promise<number> {
   memDayCount += 1;
   return memDayCount;
 }
+
+
+/** One full free result per IP per day (anonymous). Returns true if this is within the free allowance. */
+export async function checkDailyFree(ip: string, limit = 1): Promise<boolean> {
+  const day = new Date().toISOString().slice(0, 10);
+  const key = `thawlo:free:${day}:${ip}`;
+  if (upstashConfigured) {
+    try {
+      const count = Number(await redis(["INCR", key]));
+      if (count === 1) await redis(["EXPIRE", key, 90000]);
+      return count <= limit;
+    } catch { /* memory fallback */ }
+  }
+  const entry = memHits.get(key);
+  const now = Date.now();
+  if (!entry || entry.resetAt < now) {
+    memHits.set(key, { count: 1, resetAt: now + 86400_000 });
+    return true;
+  }
+  entry.count += 1;
+  return entry.count <= limit;
+}
