@@ -1,6 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
-import { signIn, signUp, magicLink, forgotPassword, googleUrl, loadSession } from "@/lib/auth-client";
+import {
+  signIn,
+  signUp,
+  magicLink,
+  forgotPassword,
+  googleUrl,
+  loadSession,
+  isValidEmail,
+  AuthError,
+  authErrorMessage,
+  FORGOT_GENERIC,
+  MAGIC_GENERIC,
+  SIGNUP_GENERIC,
+  SIGNIN_GENERIC,
+  RATE_LIMITED,
+  emailLinkWaitSec,
+  recordEmailLinkAttempt,
+} from "@/lib/auth-client";
+
+type Help = "signin" | "signup" | "email" | null;
+
+const MAX_FAILED_SIGNINS = 5;
+const SIGNIN_LOCK_SEC = 60;
 
 export default function LoginPage() {
   const [tab, setTab] = useState<"in" | "up">("in");
@@ -10,7 +32,14 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [help, setHelp] = useState<Help>(null);
   const [next, setNext] = useState("");
+  // Honeypot: real people never see or fill this. Bots that fill every
+  // field get a generic response and no API call is made.
+  const [honeypot, setHoneypot] = useState("");
+  const [failedSignins, setFailedSignins] = useState(0);
+  const [signinLockUntil, setSigninLockUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -18,6 +47,26 @@ export default function LoginPage() {
     if (q.get("tab") === "up") setTab("up");
     if (loadSession()?.access_token) window.location.href = "/dashboard";
   }, []);
+
+  // 1s tick so cooldown labels count down live.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const linkWaitSec = emailLinkWaitSec(now);
+  const signinWaitSec = Math.max(0, Math.ceil((signinLockUntil - now) / 1000));
+
+  function clearMessages() {
+    setError("");
+    setNotice("");
+    setHelp(null);
+  }
+
+  function switchTab(t: "in" | "up") {
+    setTab(t);
+    clearMessages();
+  }
 
   async function afterAuth(userEmail: string) {
     if (next === "trial") {
@@ -30,41 +79,102 @@ export default function LoginPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setError(""); setNotice("");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setError("Enter a valid email address."); return; }
+    clearMessages();
+    if (honeypot) {
+      // Silent bot trap: generic words, no request, nothing revealed.
+      if (tab === "up") { setNotice(SIGNUP_GENERIC); setHelp("signup"); }
+      else { setError(SIGNIN_GENERIC); setHelp("signin"); }
+      return;
+    }
+    if (!isValidEmail(email)) { setError("Enter a valid email address."); return; }
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+    if (tab === "in" && signinWaitSec > 0) {
+      setError(`Too many tries. Wait ${signinWaitSec} seconds, then try again. Or use Continue with Google, a magic link, or Forgot password.`);
+      setHelp("signin");
+      return;
+    }
     setBusy(true);
     try {
       if (tab === "up") {
         const s = await signUp(email.trim(), password);
-        if (!s) { setNotice("Account created. Check your email to confirm, then sign in."); setTab("in"); }
-        else await afterAuth(email.trim());
+        if (!s) {
+          // Same generic notice for a brand-new email and for one that
+          // already has an account. Never confirm which it was.
+          setNotice(SIGNUP_GENERIC);
+          setHelp("signup");
+          setTab("in");
+        } else await afterAuth(email.trim());
       } else {
         await signIn(email.trim(), password);
         await afterAuth(email.trim());
       }
-    } catch (err: any) {
-      setError(err.message || "Something went wrong.");
+    } catch (err) {
+      if (err instanceof AuthError && err.kind === "already_registered") {
+        setNotice(SIGNUP_GENERIC);
+        setHelp("signup");
+        setTab("in");
+      } else if (err instanceof AuthError && err.kind === "invalid_credentials") {
+        const fails = failedSignins + 1;
+        if (fails >= MAX_FAILED_SIGNINS) {
+          setFailedSignins(0);
+          setSigninLockUntil(Date.now() + SIGNIN_LOCK_SEC * 1000);
+          setError(`${SIGNIN_GENERIC} Too many tries, so password sign-in is paused for ${SIGNIN_LOCK_SEC} seconds.`);
+        } else {
+          setFailedSignins(fails);
+          setError(SIGNIN_GENERIC);
+        }
+        setHelp("signin");
+      } else {
+        setError(authErrorMessage(err));
+        if (tab === "in") setHelp("signin");
+      }
     } finally { setBusy(false); }
   }
 
-  async function magic() {
-    setError(""); setNotice("");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setError("Type your email first, then tap magic link."); return; }
+  async function sendEmailLink(kind: "magic" | "forgot") {
+    clearMessages();
+    const generic = kind === "forgot" ? FORGOT_GENERIC : MAGIC_GENERIC;
+    if (honeypot) {
+      setNotice(generic);
+      setHelp("email");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError(kind === "forgot"
+        ? "Type your email first, then tap Forgot password."
+        : "Type your email first, then tap magic link.");
+      return;
+    }
+    if (linkWaitSec > 0) {
+      setError(`Wait ${linkWaitSec} seconds before asking for another email link. Check your inbox and spam folder first.`);
+      setHelp("email");
+      return;
+    }
+    // Record before sending: a failed send still counts toward the cap.
+    recordEmailLinkAttempt();
+    setNow(Date.now());
     setBusy(true);
-    try { await magicLink(email.trim()); setNotice("Magic link sent. Check your email and tap the link."); }
-    catch (err: any) { setError(err.message); }
-    finally { setBusy(false); }
+    try {
+      if (kind === "forgot") await forgotPassword(email.trim());
+      else await magicLink(email.trim());
+      // Always the same generic success words, account or no account.
+      setNotice(`${generic} You can ask for another link in 60 seconds.`);
+      setHelp("email");
+    } catch (err) {
+      if (err instanceof AuthError && err.kind === "rate_limited") {
+        setError(RATE_LIMITED);
+        setHelp("email");
+      } else if (err instanceof AuthError && err.kind === "not_configured") {
+        setError(authErrorMessage(err));
+      } else {
+        setNotice(`${generic} You can ask for another link in 60 seconds.`);
+        setHelp("email");
+      }
+    } finally { setBusy(false); }
   }
 
-  async function forgot() {
-    setError(""); setNotice("");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setError("Type your email first, then tap forgot password."); return; }
-    setBusy(true);
-    try { await forgotPassword(email.trim()); setNotice("Password reset email sent. Check your inbox."); }
-    catch (err: any) { setError(err.message); }
-    finally { setBusy(false); }
-  }
+  const magic = () => sendEmailLink("magic");
+  const forgot = () => sendEmailLink("forgot");
 
   return (
     <main className="auth-wrap auth-split">
@@ -89,8 +199,8 @@ export default function LoginPage() {
         <div className="auth-or"><span>or with email</span></div>
 
         <div className="auth-tabs" role="tablist">
-          <button type="button" className={tab === "in" ? "on" : ""} onClick={() => setTab("in")}>Sign in</button>
-          <button type="button" className={tab === "up" ? "on" : ""} onClick={() => setTab("up")}>Create account</button>
+          <button type="button" className={tab === "in" ? "on" : ""} onClick={() => switchTab("in")}>Sign in</button>
+          <button type="button" className={tab === "up" ? "on" : ""} onClick={() => switchTab("up")}>Create account</button>
         </div>
 
         <form onSubmit={submit} className="auth-form">
@@ -103,17 +213,70 @@ export default function LoginPage() {
               <button type="button" className="pw-toggle" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
             </span>
           </label>
+          {/* Honeypot: hidden from people, tempting to bots. Leave empty. */}
+          <span aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden", opacity: 0 }}>
+            <label>Leave this field empty
+              <input
+                type="text"
+                name="thawlo_hp"
+                autoComplete="off"
+                tabIndex={-1}
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </span>
           {error && <p className="auth-error" role="alert">{error}</p>}
           {notice && <p className="auth-notice" role="status">{notice}</p>}
-          <button className="btn btn-primary auth-submit" disabled={busy}>
-            {busy ? "Please wait…" : tab === "in" ? "Sign in" : "Create account"}
+          {help && (
+            <div
+              style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px" }}
+              aria-label="Other ways to get in"
+            >
+              <a href={googleUrl()} style={{ color: "var(--ice)", fontSize: 14, fontWeight: 600, padding: "6px 0" }}>
+                Continue with Google
+              </a>
+              {help !== "email" && (
+                <button type="button" onClick={forgot} disabled={busy || linkWaitSec > 0}
+                  style={{ background: "none", border: 0, color: "var(--ice)", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "6px 0" }}>
+                  Forgot password?{linkWaitSec > 0 ? ` (${linkWaitSec}s)` : ""}
+                </button>
+              )}
+              {help === "signin" || help === "email" ? (
+                <button type="button" onClick={() => switchTab("up")}
+                  style={{ background: "none", border: 0, color: "var(--ice)", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "6px 0" }}>
+                  Create account
+                </button>
+              ) : (
+                <button type="button" onClick={() => switchTab("in")}
+                  style={{ background: "none", border: 0, color: "var(--ice)", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "6px 0" }}>
+                  Sign in
+                </button>
+              )}
+            </div>
+          )}
+          <button className="btn btn-primary auth-submit" disabled={busy || (tab === "in" && signinWaitSec > 0)}>
+            {busy
+              ? "Please wait…"
+              : tab === "in" && signinWaitSec > 0
+                ? `Wait ${signinWaitSec}s to try again`
+                : tab === "in" ? "Sign in" : "Create account"}
           </button>
         </form>
 
         <div className="auth-links">
-          <button type="button" onClick={magic} disabled={busy}>Email me a magic link</button>
-          <button type="button" onClick={forgot} disabled={busy}>Forgot password?</button>
+          <button type="button" onClick={magic} disabled={busy || linkWaitSec > 0}>
+            Email me a magic link{linkWaitSec > 0 ? ` (${linkWaitSec}s)` : ""}
+          </button>
+          <button type="button" onClick={forgot} disabled={busy || linkWaitSec > 0}>
+            Forgot password?{linkWaitSec > 0 ? ` (${linkWaitSec}s)` : ""}
+          </button>
         </div>
+        {linkWaitSec > 0 && (
+          <p className="microcopy auth-micro">
+            Another email link can be sent in {linkWaitSec} seconds. Check your spam folder before resending.
+          </p>
+        )}
         <p className="microcopy auth-micro">The first free check needs no account. An account saves your clients and your trial.</p>
       </div>
     </main>

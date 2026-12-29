@@ -18,7 +18,7 @@ export default function HeroAnimation() {
           </svg>
           <div className="ha-score-num"><b>66</b><span>reply chance</span></div>
         </div>
-        <p className="ha-verdict ha-s2">Silent, not lost. Price first. Then "let me check".</p>
+        <p className="ha-verdict ha-s2"><strong>Not lost. Just stuck.</strong><span>Now you know why, and what to send.</span></p>
 
         <div className="ha-bubble ha-you ha-s3">
           Quick one. I found where clients stop replying. Want it in 3 short lines?

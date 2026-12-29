@@ -1,12 +1,46 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
+import ExportTools from "@/components/ExportTools";
+import Integrations from "@/components/Integrations";
 
 const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 
 type Revival = {
   id: string; score: number; verdict: string; status: string; created_at: string;
   diagnosis?: { stallReason?: string; touches?: Array<{ day: string; channel?: string; message: string; why?: string }> };
+};
+
+type Stage = "silent" | "following" | "replied" | "won" | "lost";
+type Client = {
+  id: string; name: string; company: string | null; email: string | null; phone: string | null;
+  linkedin_url: string | null; social_url: string | null; stage: Stage;
+  deal_value: number | string | null; notes: string | null;
+  last_contact_at: string | null; next_followup_at: string | null;
+  created_at: string; updated_at: string;
+};
+type Followup = {
+  id: string; client_id: string | null; title: string; message: string | null;
+  due_at: string; status: "pending" | "done" | "skipped"; channel: string;
+  completed_at: string | null; created_at: string;
+};
+
+const STAGES: Array<{ id: Stage; label: string }> = [
+  { id: "silent", label: "Silent" },
+  { id: "following", label: "Following up" },
+  { id: "replied", label: "Replied" },
+  { id: "won", label: "Won" },
+  { id: "lost", label: "Lost" },
+];
+const CHANNELS = ["email", "linkedin", "instagram", "whatsapp", "x", "call", "other"];
+
+const emptyProfile = {
+  displayName: "", offer: "", voice: "", niche: "",
+  linkedinUrl: "", website: "", instagramUrl: "", xUrl: "", headline: "", goal: "",
+};
+const emptyClientForm = {
+  name: "", company: "", email: "", phone: "", linkedinUrl: "", socialUrl: "",
+  stage: "silent" as Stage, dealValue: "", notes: "", lastContactAt: "", nextFollowupAt: "",
 };
 
 function nextStep(r: Revival): string {
@@ -57,33 +91,95 @@ function checksThisWeek(revivals: Revival[]): number {
   return revivals.filter((r) => new Date(r.created_at) >= monday).length;
 }
 
+function money(v: number | string | null | undefined): string {
+  const n = Number(v ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  return "$" + n.toLocaleString(undefined, { maximumFractionDigits: n % 1 ? 2 : 0 });
+}
+function fmtDate(iso?: string | null): string {
+  return iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+}
+function daysBetween(fromIso: string, to = new Date()): number {
+  return Math.floor((to.getTime() - new Date(fromIso).getTime()) / 864e5);
+}
+function dueLabel(iso: string): { text: string; overdue: boolean } {
+  const due = new Date(iso);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const dueDay = new Date(due); dueDay.setHours(0, 0, 0, 0);
+  const diff = Math.round((dueDay.getTime() - today.getTime()) / 864e5);
+  if (diff < 0) return { text: `${-diff} ${diff === -1 ? "day" : "days"} overdue`, overdue: true };
+  if (diff === 0) return { text: "Due today", overdue: false };
+  if (diff === 1) return { text: "Due tomorrow", overdue: false };
+  return { text: `Due ${fmtDate(iso)}`, overdue: false };
+}
+function dateInputValue(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function datetimeInputValue(d: Date): string {
+  return `${dateInputValue(d.toISOString())}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+/** Honest starter line when no message was saved — labelled as a suggestion in the UI. */
+function suggestedMessage(c: Client): string {
+  const first = c.name.trim().split(/\s+/)[0];
+  if (c.stage === "replied") return `Hi ${first}, thanks for getting back to me. Want me to send the next step here, or is a short call easier?`;
+  if (c.stage === "following") return `Hi ${first}, quick one — should I close this out, or is it still on your list? Either answer is fine.`;
+  return `Hi ${first}, noticed we never finished this. I put together one small idea for ${c.company || "you"} — want me to send it here?`;
+}
+
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [profile, setProfile] = useState({ displayName: "", offer: "", voice: "", niche: "" });
+  const [clients, setClients] = useState<Client[]>([]);
+  const [followups, setFollowups] = useState<Followup[]>([]);
+  const [setupNeeded, setSetupNeeded] = useState(false);
+  const [profile, setProfile] = useState(emptyProfile);
   const [busy, setBusy] = useState(false);
+  const [crmBusy, setCrmBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [token, setToken] = useState("");
   const [copiedTemplate, setCopiedTemplate] = useState<number | null>(null);
+  const [clientForm, setClientForm] = useState(emptyClientForm);
+  const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [stageFilter, setStageFilter] = useState<"all" | Stage>("all");
+  const [followForm, setFollowForm] = useState({ clientId: "", title: "", message: "", dueAt: "", channel: "email" });
+
+  const loadCrm = useCallback(async (tok: string) => {
+    const res = await fetch("/api/clients", { headers: { Authorization: `Bearer ${tok}` } }).catch(() => null);
+    if (!res) return;
+    const data = await res.json().catch(() => ({}));
+    setClients(data.clients ?? []);
+    setFollowups(data.followups ?? []);
+    setSetupNeeded(Boolean(data.setupNeeded));
+  }, []);
 
   const load = useCallback(async (tok: string) => {
     const headers = { Authorization: `Bearer ${tok}` };
     const [meRes, revRes, profRes] = await Promise.all([
       fetch("/api/me", { headers }), fetch("/api/revivals", { headers }), fetch("/api/profile", { headers }),
+      loadCrm(tok),
     ]);
     if (meRes.status === 401) { clearSession(); window.location.href = "/login"; return; }
     setMe(await meRes.json());
     const rev = await revRes.json().catch(() => ({}));
     setRevivals(rev.revivals ?? []);
     const prof = await profRes.json().catch(() => ({}));
-    if (prof.profile) setProfile({ displayName: "", offer: "", voice: "", niche: "", ...prof.profile });
-  }, []);
+    if (prof.profile) setProfile({ ...emptyProfile, ...prof.profile });
+  }, [loadCrm]);
 
   useEffect(() => {
     (async () => {
       const s = await refreshSession();
       if (!s?.access_token) { window.location.href = "/login"; return; }
       setToken(s.access_token);
+      setFollowForm((f) => ({ ...f, dueAt: datetimeInputValue(new Date(Date.now() + 864e5)) }));
       await load(s.access_token);
     })();
   }, [load]);
@@ -117,9 +213,97 @@ export default function DashboardPage() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(profile),
       });
-      setNotice(res.ok ? "Saved. Your next messages will sound more like you." : "Could not save. Try again.");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.profile) setProfile({ ...emptyProfile, ...data.profile });
+      setNotice(res.ok ? "Saved. Your next messages will sound more like you." : data.error || "Could not save. Try again.");
     } catch { setNotice("Could not save. Try again."); }
     finally { setBusy(false); }
+  }
+
+  /** CRM write helper: returns parsed body on success, shows the server's honest error otherwise. */
+  async function crmWrite(path: string, method: string, body?: unknown): Promise<any | null> {
+    setCrmBusy(true);
+    try {
+      const res = await fetch(path, {
+        method,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNotice(data.error || "Could not save. Try again.");
+        if (data.setupNeeded) setSetupNeeded(true);
+        return null;
+      }
+      await loadCrm(token);
+      return data;
+    } catch {
+      setNotice("Could not save. Check your connection and try again.");
+      return null;
+    } finally { setCrmBusy(false); }
+  }
+
+  async function saveClient() {
+    const payload = {
+      ...clientForm,
+      dealValue: clientForm.dealValue === "" ? null : Number(clientForm.dealValue),
+      lastContactAt: clientForm.lastContactAt || null,
+      nextFollowupAt: clientForm.nextFollowupAt || null,
+    };
+    const data = editingClientId
+      ? await crmWrite("/api/clients", "PATCH", { id: editingClientId, ...payload })
+      : await crmWrite("/api/clients", "POST", payload);
+    if (data) {
+      setNotice(editingClientId ? "Client updated." : `${clientForm.name} added to your list.`);
+      setClientForm(emptyClientForm);
+      setEditingClientId(null);
+    }
+  }
+
+  function editClient(c: Client) {
+    setEditingClientId(c.id);
+    setClientForm({
+      name: c.name, company: c.company ?? "", email: c.email ?? "", phone: c.phone ?? "",
+      linkedinUrl: c.linkedin_url ?? "", socialUrl: c.social_url ?? "", stage: c.stage,
+      dealValue: c.deal_value === null ? "" : String(c.deal_value), notes: c.notes ?? "",
+      lastContactAt: dateInputValue(c.last_contact_at), nextFollowupAt: dateInputValue(c.next_followup_at),
+    });
+    document.getElementById("client-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function deleteClient(c: Client) {
+    if (!window.confirm(`Delete ${c.name} and their follow-ups? This cannot be undone.`)) return;
+    if (await crmWrite(`/api/clients?id=${c.id}`, "DELETE")) setNotice(`${c.name} deleted.`);
+  }
+
+  async function setClientStage(c: Client, stage: Stage) {
+    setClients((cs) => cs.map((x) => (x.id === c.id ? { ...x, stage } : x)));
+    await crmWrite("/api/clients", "PATCH", { id: c.id, stage });
+  }
+
+  async function saveFollowup() {
+    const data = await crmWrite("/api/followups", "POST", {
+      clientId: followForm.clientId || null,
+      title: followForm.title,
+      message: followForm.message,
+      dueAt: followForm.dueAt ? new Date(followForm.dueAt).toISOString() : new Date().toISOString(),
+      channel: followForm.channel,
+    });
+    if (data) {
+      setNotice("Follow-up set. It will show in your Today plan when it is due.");
+      setFollowForm({ clientId: "", title: "", message: "", dueAt: datetimeInputValue(new Date(Date.now() + 864e5)), channel: "email" });
+    }
+  }
+
+  async function setFollowupStatus(f: Followup, status: Followup["status"]) {
+    if (await crmWrite("/api/followups", "PATCH", { id: f.id, status })) {
+      setNotice(status === "done" ? "Done. Nice — that is how replies happen." : status === "skipped" ? "Skipped. No guilt, move to the next one." : "Back on your list.");
+    }
+  }
+
+  async function deleteFollowup(f: Followup) {
+    if (!window.confirm(`Delete follow-up “${f.title}”?`)) return;
+    if (await crmWrite(`/api/followups?id=${f.id}`, "DELETE")) setNotice("Follow-up deleted.");
   }
 
   async function logout() { await signOut(); window.location.href = "/"; }
@@ -151,6 +335,98 @@ export default function DashboardPage() {
       setTimeout(() => setCopiedTemplate(null), 1600);
     } catch { /* clipboard unavailable */ }
   }
+  async function copyText(text: string) {
+    try { await navigator.clipboard.writeText(text); setNotice("Message copied. Paste it in the same chat, in your own words."); }
+    catch { /* clipboard unavailable */ }
+  }
+
+  // ---- Today plan, progress, drop list, activity (all from your own data) ----
+  const clientById = new Map(clients.map((c) => [c.id, c]));
+  const endToday = new Date(); endToday.setHours(23, 59, 59, 999);
+  const dueFollowups = followups
+    .filter((f) => f.status === "pending" && new Date(f.due_at) <= endToday)
+    .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
+  const clientsWithDueFollowup = new Set(dueFollowups.map((f) => f.client_id).filter(Boolean));
+  const dueClients = clients.filter((c) =>
+    (c.stage === "silent" || c.stage === "following" || c.stage === "replied") &&
+    c.next_followup_at && new Date(c.next_followup_at) <= endToday &&
+    !clientsWithDueFollowup.has(c.id));
+
+  type PlanItem = { key: string; who: string; title: string; message: string; suggested: boolean; why: string; overdue: boolean; followup?: Followup; client?: Client };
+  const planItems: PlanItem[] = [
+    ...dueFollowups.map((f): PlanItem => {
+      const c = f.client_id ? clientById.get(f.client_id) : undefined;
+      const d = dueLabel(f.due_at);
+      return {
+        key: `f-${f.id}`, who: c ? c.name : "General", title: f.title,
+        message: f.message || (c ? suggestedMessage(c) : ""), suggested: !f.message && Boolean(c),
+        why: `${d.text} · via ${f.channel}${c?.deal_value ? ` · ${money(c.deal_value)} deal` : ""}${c?.last_contact_at ? ` · last contact ${daysBetween(c.last_contact_at)} days ago` : ""}`,
+        overdue: d.overdue, followup: f, client: c,
+      };
+    }),
+    ...dueClients.map((c): PlanItem => {
+      const d = dueLabel(c.next_followup_at as string);
+      return {
+        key: `c-${c.id}`, who: c.name, title: `Follow up with ${c.name}`,
+        message: suggestedMessage(c), suggested: true,
+        why: `${d.text} · stage: ${STAGES.find((s) => s.id === c.stage)?.label}${c.deal_value ? ` · ${money(c.deal_value)} deal` : ""}${c.last_contact_at ? ` · last contact ${daysBetween(c.last_contact_at)} days ago` : " · no contact logged yet"}`,
+        overdue: d.overdue, client: c,
+      };
+    }),
+  ].slice(0, 8);
+
+  const activeClients = clients.filter((c) => c.stage !== "won" && c.stage !== "lost");
+  const pipelineValue = activeClients.reduce((sum, c) => sum + (Number(c.deal_value) || 0), 0);
+  const wonClients = clients.filter((c) => c.stage === "won");
+  const wonValue = wonClients.reduce((sum, c) => sum + (Number(c.deal_value) || 0), 0);
+  const dueTodayCount = dueFollowups.length + dueClients.length;
+
+  type DropItem = { key: string; who: string; reason: string; client?: Client; revival?: Revival };
+  const dropItems: DropItem[] = [
+    ...clients.filter((c) => c.stage === "lost").map((c): DropItem => ({
+      key: `lost-${c.id}`, who: c.name, reason: "Marked lost. Delete to clean your list, or move the stage back if things changed.", client: c,
+    })),
+    ...clients.filter((c) => c.stage === "silent" &&
+      daysBetween(c.last_contact_at || c.created_at) >= 45).map((c): DropItem => ({
+      key: `stale-${c.id}`, who: c.name,
+      reason: `Silent for ${daysBetween(c.last_contact_at || c.created_at)} days with no reply logged. One last message, then let go.`, client: c,
+    })),
+    ...revivals.filter((r) => r.score < 30 && (r.status === "draft" || r.status === "sent")).map((r): DropItem => ({
+      key: `rev-${r.id}`, who: r.verdict, reason: `Thaw score ${r.score} — low chance. Send once if you have not, then close it and save your time.`, revival: r,
+    })),
+  ].slice(0, 6);
+
+  type Activity = { key: string; at: string; label: string; text: string };
+  const activity: Activity[] = [
+    ...revivals.map((r): Activity => ({
+      key: `a-rev-${r.id}`, at: r.created_at, label: "Checked",
+      text: `Silent client checked · score ${r.score} · ${r.verdict} · ${r.status}`,
+    })),
+    ...clients.map((c): Activity => ({
+      key: `a-cli-${c.id}`, at: c.created_at, label: "Client",
+      text: `Added ${c.name}${c.company ? ` (${c.company})` : ""} · stage ${c.stage}${c.deal_value ? ` · ${money(c.deal_value)}` : ""}`,
+    })),
+    ...clients.filter((c) => (c.stage === "won" || c.stage === "lost") && c.updated_at !== c.created_at)
+      .map((c): Activity => ({
+        key: `a-stage-${c.id}`, at: c.updated_at, label: c.stage === "won" ? "Won" : "Lost",
+        text: `${c.name} marked ${c.stage}${c.deal_value ? ` · ${money(c.deal_value)}` : ""}`,
+      })),
+    ...followups.map((f): Activity => ({
+      key: `a-fu-${f.id}`, at: f.created_at, label: "Follow-up",
+      text: `Set “${f.title}”${f.client_id && clientById.get(f.client_id) ? ` for ${clientById.get(f.client_id)!.name}` : ""} · due ${fmtDate(f.due_at)}`,
+    })),
+    ...followups.filter((f) => f.completed_at).map((f): Activity => ({
+      key: `a-fud-${f.id}`, at: f.completed_at as string, label: f.status === "done" ? "Done" : "Skipped",
+      text: `Follow-up ${f.status}: “${f.title}”`,
+    })),
+  ].sort((a, b) => +new Date(b.at) - +new Date(a.at)).slice(0, 25);
+
+  const shownClients = stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter);
+  const pendingFollowups = followups.filter((f) => f.status === "pending")
+    .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
+  const finishedFollowups = followups.filter((f) => f.status !== "pending")
+    .sort((a, b) => +new Date(b.completed_at || b.created_at) - +new Date(a.completed_at || a.created_at)).slice(0, 10);
+  const firstName = (profile.displayName || me.user.email.split("@")[0]).trim().split(/\s+/)[0];
 
   return (
     <main className="dash-wrap">
@@ -163,12 +439,300 @@ export default function DashboardPage() {
       </div></header>
 
       <section className="wrap dash">
-        <span className="mono eyebrow">Your silent clients</span>
-        <h1>{profile.displayName || me.user.email}</h1>
-        <p className="dash-sub">{me.user.email} · {me.planLabel}{me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}</p>
+        <span className="mono eyebrow">Your personal system</span>
+        <h1>{greeting()}, {firstName}</h1>
+        <p className="dash-sub">
+          {profile.headline ? `${profile.headline} · ` : ""}{me.user.email} · {me.planLabel}
+          {me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}
+          {profile.goal ? <><br />Goal: {profile.goal}</> : null}
+        </p>
+        <div className="greeting-edit">
+          <label>Your name
+            <input value={profile.displayName} maxLength={80}
+              onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
+              placeholder="How should Thawlo greet you?" />
+          </label>
+          <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
+        </div>
+        <nav className="dash-jump" aria-label="Dashboard sections">
+          <a href="#today">Today</a><a href="#clients">Clients</a><a href="#followups">Follow-ups</a>
+          <a href="#revivals">Silent clients</a><a href="#activity">Activity</a><a href="#profile">Profile</a>
+          <a href="#exports">Exports</a><a href="#tools">Tools</a>
+        </nav>
 
         {notice && <p className="auth-notice" role="status">{notice}</p>}
 
+        {setupNeeded && (
+          <div className="dash-card setup-card">
+            <span className="mono">One setup step left</span>
+            <p>Your client list and follow-ups need one database update before they can save.
+              Run <code>supabase/migrations/20261230000006_crm.sql</code> in the Supabase SQL editor
+              for this project, then refresh this page. Everything else here already works,
+              and your profile links are saved safely in the meantime.</p>
+          </div>
+        )}
+
+        <div className="dash-grid stats-grid">
+          <div className="dash-card stat-card">
+            <span className="mono">Due today</span>
+            <strong>{dueTodayCount}</strong>
+            <p>{dueTodayCount === 0 ? "Nothing due. Add a follow-up below so tomorrow has a plan." : "Follow-ups waiting in your Today plan below."}</p>
+          </div>
+          <div className="dash-card stat-card">
+            <span className="mono">Pipeline</span>
+            <strong>{pipelineValue > 0 ? money(pipelineValue) : `${activeClients.length} active`}</strong>
+            <p>{activeClients.length} active {activeClients.length === 1 ? "client" : "clients"} not yet won or lost.</p>
+          </div>
+          <div className="dash-card stat-card">
+            <span className="mono">Won</span>
+            <strong>{wonClients.length}{wonValue > 0 ? ` · ${money(wonValue)}` : ""}</strong>
+            <p>{wonClients.length === 0 ? "Your first win will land here. Keep following up." : "Clients you brought back and closed."}</p>
+          </div>
+          <div className="dash-card stat-card">
+            <span className="mono">Replies</span>
+            <strong>{clients.filter((c) => c.stage === "replied").length + repliedCount}</strong>
+            <p>Clients marked replied, plus silent-client checks that got a reply.</p>
+          </div>
+        </div>
+
+        <h2 className="dash-h2" id="today">Today plan</h2>
+        {planItems.length === 0 ? (
+          <div className="dash-card">
+            <p>Nothing due today. {clients.length === 0
+              ? "Add your first client below, set a follow-up date, and this plan builds itself."
+              : "Set a next follow-up date on a client, or add a follow-up below, and it will appear here when due."}</p>
+          </div>
+        ) : (
+          <div className="plan-list">
+            {planItems.map((item) => (
+              <article className={`plan-card${item.overdue ? " overdue" : ""}`} key={item.key}>
+                <div className="plan-head">
+                  <b>{item.who}</b>
+                  <span className={`status-chip${item.overdue ? " st-overdue" : " st-sent"}`}>{item.overdue ? "Overdue" : "Today"}</span>
+                </div>
+                <p className="plan-title">{item.title}</p>
+                {item.message && (
+                  <p className="revival-touch">“{item.message}”
+                    {item.suggested && <span className="suggested-tag">suggested opener — make it yours</span>}
+                  </p>
+                )}
+                <p className="next-step"><b>Why now:</b> {item.why}</p>
+                <div className="crm-actions">
+                  {item.message && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(item.message)}>Copy message</button>}
+                  {item.followup && <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup!, "done")}>Mark done</button>}
+                  {item.followup && <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup!, "skipped")}>Skip</button>}
+                  {!item.followup && item.client && (
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy}
+                      onClick={() => crmWrite("/api/clients", "PATCH", { id: item.client!.id, stage: "following", lastContactAt: new Date().toISOString(), nextFollowupAt: new Date(Date.now() + 3 * 864e5).toISOString() })}>
+                      Sent it — remind me in 3 days
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {dropItems.length > 0 && (
+          <>
+            <h3 className="dash-h3">Who to let go</h3>
+            <div className="plan-list">
+              {dropItems.map((item) => (
+                <article className="plan-card drop-card" key={item.key}>
+                  <div className="plan-head"><b>{item.who}</b><span className="status-chip">Let go</span></div>
+                  <p className="next-step">{item.reason}</p>
+                  <div className="crm-actions">
+                    {item.client && item.client.stage !== "lost" && (
+                      <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setClientStage(item.client!, "lost")}>Mark lost</button>
+                    )}
+                    {item.client && item.client.stage === "lost" && (
+                      <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(item.client!)}>Delete</button>
+                    )}
+                    {item.revival && (
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatus(item.revival!.id, "closed")}>Close this check</button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+
+        <h2 className="dash-h2" id="clients">Your clients</h2>
+        <div className="dash-card crm-form-card" id="client-form">
+          <span className="mono">{editingClientId ? "Edit client" : "Add a client"}</span>
+          <div className="crm-form">
+            <label>Name *
+              <input value={clientForm.name} maxLength={120} placeholder="Sarah Ahmed"
+                onChange={(e) => setClientForm({ ...clientForm, name: e.target.value })} /></label>
+            <label>Company
+              <input value={clientForm.company} maxLength={160} placeholder="Bright Coaching"
+                onChange={(e) => setClientForm({ ...clientForm, company: e.target.value })} /></label>
+            <label>Email
+              <input type="email" value={clientForm.email} maxLength={200} placeholder="sarah@company.com"
+                onChange={(e) => setClientForm({ ...clientForm, email: e.target.value })} /></label>
+            <label>Phone
+              <input value={clientForm.phone} maxLength={40} placeholder="+880…"
+                onChange={(e) => setClientForm({ ...clientForm, phone: e.target.value })} /></label>
+            <label>LinkedIn link
+              <input value={clientForm.linkedinUrl} maxLength={500} placeholder="linkedin.com/in/…"
+                onChange={(e) => setClientForm({ ...clientForm, linkedinUrl: e.target.value })} /></label>
+            <label>Other social link
+              <input value={clientForm.socialUrl} maxLength={500} placeholder="instagram.com/…"
+                onChange={(e) => setClientForm({ ...clientForm, socialUrl: e.target.value })} /></label>
+            <label>Stage
+              <select value={clientForm.stage} onChange={(e) => setClientForm({ ...clientForm, stage: e.target.value as Stage })}>
+                {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select></label>
+            <label>Deal value ($)
+              <input type="number" min={0} max={10000000} step="any" value={clientForm.dealValue} placeholder="1500"
+                onChange={(e) => setClientForm({ ...clientForm, dealValue: e.target.value })} /></label>
+            <label>Last contact
+              <input type="date" value={clientForm.lastContactAt}
+                onChange={(e) => setClientForm({ ...clientForm, lastContactAt: e.target.value })} /></label>
+            <label>Next follow-up
+              <input type="date" value={clientForm.nextFollowupAt}
+                onChange={(e) => setClientForm({ ...clientForm, nextFollowupAt: e.target.value })} /></label>
+            <label className="wide">Notes
+              <textarea value={clientForm.notes} maxLength={2000} rows={2}
+                placeholder="What did they want? Why did they go silent? What did you last send?"
+                onChange={(e) => setClientForm({ ...clientForm, notes: e.target.value })} /></label>
+          </div>
+          <div className="crm-actions">
+            <button className="btn btn-primary btn-sm" onClick={saveClient} disabled={crmBusy || !clientForm.name.trim()}>
+              {crmBusy ? "Saving…" : editingClientId ? "Save changes" : "Add client"}
+            </button>
+            {editingClientId && (
+              <button className="btn btn-ghost btn-sm" onClick={() => { setEditingClientId(null); setClientForm(emptyClientForm); }}>Cancel edit</button>
+            )}
+          </div>
+        </div>
+
+        <div className="status-row stage-filter" role="group" aria-label="Filter clients by stage">
+          <button type="button" className={stageFilter === "all" ? "on" : ""} onClick={() => setStageFilter("all")}>All ({clients.length})</button>
+          {STAGES.map((s) => (
+            <button key={s.id} type="button" className={stageFilter === s.id ? "on" : ""} onClick={() => setStageFilter(s.id)}>
+              {s.label} ({clients.filter((c) => c.stage === s.id).length})
+            </button>
+          ))}
+        </div>
+
+        {shownClients.length === 0 ? (
+          <div className="dash-card"><p>{clients.length === 0
+            ? "No clients yet. Add the people who went silent on you — name, deal value, and a follow-up date is enough to start."
+            : "No clients in this stage right now."}</p></div>
+        ) : (
+          <div className="revival-list">
+            {shownClients.map((c) => (
+              <article className="revival-card" key={c.id}>
+                <div className="revival-head">
+                  <div>
+                    <b>{c.name}{c.company ? ` · ${c.company}` : ""}</b>
+                    <p>
+                      {c.deal_value ? `${money(c.deal_value)} deal · ` : ""}
+                      {c.last_contact_at ? `last contact ${fmtDate(c.last_contact_at)} · ` : ""}
+                      {c.next_followup_at ? dueLabel(c.next_followup_at).text.toLowerCase() : "no follow-up date set"}
+                    </p>
+                  </div>
+                  <span className={`status-chip stage-${c.stage}`}>{STAGES.find((s) => s.id === c.stage)?.label}</span>
+                </div>
+                {c.notes && <p className="client-notes">{c.notes}</p>}
+                <p className="client-links">
+                  {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
+                  {c.phone && <a href={`tel:${c.phone}`}>{c.phone}</a>}
+                  {c.linkedin_url && <a href={c.linkedin_url} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
+                  {c.social_url && <a href={c.social_url} target="_blank" rel="noreferrer">Social ↗</a>}
+                </p>
+                <div className="status-row" role="group" aria-label={`Stage for ${c.name}`}>
+                  {STAGES.map((s) => (
+                    <button key={s.id} type="button" className={c.stage === s.id ? "on" : ""} disabled={crmBusy}
+                      onClick={() => setClientStage(c, s.id)}>{s.label}</button>
+                  ))}
+                </div>
+                <div className="crm-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => editClient(c)}>Edit</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(c)}>Delete</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <h2 className="dash-h2" id="followups">Follow-ups</h2>
+        <div className="dash-card crm-form-card">
+          <span className="mono">Add a follow-up</span>
+          <div className="crm-form">
+            <label>Client (optional)
+              <select value={followForm.clientId} onChange={(e) => setFollowForm({ ...followForm, clientId: e.target.value })}>
+                <option value="">No client — general</option>
+                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.company ? ` · ${c.company}` : ""}</option>)}
+              </select></label>
+            <label>Channel
+              <select value={followForm.channel} onChange={(e) => setFollowForm({ ...followForm, channel: e.target.value })}>
+                {CHANNELS.map((ch) => <option key={ch} value={ch}>{ch === "x" ? "X" : ch[0].toUpperCase() + ch.slice(1)}</option>)}
+              </select></label>
+            <label className="wide">Title *
+              <input value={followForm.title} maxLength={160} placeholder="Send message 2 with the helpful note"
+                onChange={(e) => setFollowForm({ ...followForm, title: e.target.value })} /></label>
+            <label>Due
+              <input type="datetime-local" value={followForm.dueAt}
+                onChange={(e) => setFollowForm({ ...followForm, dueAt: e.target.value })} /></label>
+            <label className="wide">Message to send
+              <textarea value={followForm.message} maxLength={2000} rows={2}
+                placeholder="Paste the exact message here. It will be waiting in your Today plan."
+                onChange={(e) => setFollowForm({ ...followForm, message: e.target.value })} /></label>
+          </div>
+          <div className="crm-actions">
+            <button className="btn btn-primary btn-sm" onClick={saveFollowup} disabled={crmBusy || !followForm.title.trim()}>
+              {crmBusy ? "Saving…" : "Set follow-up"}
+            </button>
+          </div>
+        </div>
+
+        {pendingFollowups.length === 0 && finishedFollowups.length === 0 ? (
+          <div className="dash-card"><p>No follow-ups yet. Set one above — future you will thank present you.</p></div>
+        ) : (
+          <div className="plan-list">
+            {pendingFollowups.map((f) => {
+              const c = f.client_id ? clientById.get(f.client_id) : undefined;
+              const d = dueLabel(f.due_at);
+              return (
+                <article className={`plan-card${d.overdue ? " overdue" : ""}`} key={f.id}>
+                  <div className="plan-head">
+                    <b>{f.title}</b>
+                    <span className={`status-chip${d.overdue ? " st-overdue" : ""}`}>{d.text}</span>
+                  </div>
+                  <p className="next-step">{c ? `${c.name} · ` : ""}via {f.channel} · {fmt(f.due_at)}</p>
+                  {f.message && <p className="revival-touch">“{f.message}”</p>}
+                  <div className="crm-actions">
+                    {f.message && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(f.message as string)}>Copy message</button>}
+                    <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(f, "done")}>Done</button>
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(f, "skipped")}>Skip</button>
+                    <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteFollowup(f)}>Delete</button>
+                  </div>
+                </article>
+              );
+            })}
+            {finishedFollowups.map((f) => (
+              <article className="plan-card finished" key={f.id}>
+                <div className="plan-head">
+                  <b>{f.title}</b>
+                  <span className={`status-chip${f.status === "done" ? " st-replied" : ""}`}>{f.status}</span>
+                </div>
+                <p className="next-step">
+                  {f.client_id && clientById.get(f.client_id) ? `${clientById.get(f.client_id)!.name} · ` : ""}
+                  {f.completed_at ? fmtDate(f.completed_at) : fmtDate(f.due_at)}
+                </p>
+                <div className="crm-actions">
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(f, "pending")}>Reopen</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteFollowup(f)}>Delete</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <h2 className="dash-h2">Your plan and limit</h2>
         <div className="dash-grid">
           <div className="dash-card quota-card">
             <span className="mono">Your limit</span>
@@ -228,7 +792,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <h2 className="dash-h2">Your silent clients</h2>
+        <h2 className="dash-h2" id="revivals">Your silent clients</h2>
         {revivals.length === 0 ? (
           <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
           <a className="btn btn-primary" href="/#demo" style={{ marginTop: 14 }}>Bring back my first client</a></div>
@@ -274,17 +838,61 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2">Your voice</h2>
+        <h2 className="dash-h2" id="activity">Activity</h2>
+        {activity.length === 0 ? (
+          <div className="dash-card"><p>Nothing yet. Add a client, set a follow-up, or check a silent client — your timeline builds itself here.</p></div>
+        ) : (
+          <ol className="activity-list">
+            {activity.map((a) => (
+              <li key={a.key}>
+                <span className="activity-dot" aria-hidden="true" />
+                <div>
+                  <p>{a.text}</p>
+                  <p className="activity-meta"><span className="mono">{a.label}</span> · {fmtDate(a.at)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <h2 className="dash-h2" id="profile">Your profile and voice</h2>
         <div className="dash-card profile-card">
-          <p>Tell Thawlo how you talk. Your messages will sound like you, not like a robot.</p>
-          <div className="profile-grid">
+          <p>Tell Thawlo who you are and how you talk. Your messages will sound like you, not like a robot.</p>
+          <div className="profile-grid crm-profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
+            <label>Headline<input value={profile.headline} maxLength={160} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} placeholder="Social Media Marketing Strategist" /></label>
+            <label className="wide">Your goal<input value={profile.goal} maxLength={300} onChange={(e) => setProfile({ ...profile, goal: e.target.value })} placeholder="Win 2 clients this month from people who went silent" /></label>
+            <label>LinkedIn link<input value={profile.linkedinUrl} maxLength={500} onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })} placeholder="linkedin.com/in/you" /></label>
+            <label>Website<input value={profile.website} maxLength={500} onChange={(e) => setProfile({ ...profile, website: e.target.value })} placeholder="yoursite.com" /></label>
+            <label>Instagram link<input value={profile.instagramUrl} maxLength={500} onChange={(e) => setProfile({ ...profile, instagramUrl: e.target.value })} placeholder="instagram.com/you" /></label>
+            <label>X link<input value={profile.xUrl} maxLength={500} onChange={(e) => setProfile({ ...profile, xUrl: e.target.value })} placeholder="x.com/you" /></label>
             <label>Your niche<input value={profile.niche} maxLength={120} onChange={(e) => setProfile({ ...profile, niche: e.target.value })} placeholder="Coaching, design, consulting..." /></label>
-            <label>Your offer and price<input value={profile.offer} maxLength={500} onChange={(e) => setProfile({ ...profile, offer: e.target.value })} placeholder="90-day system, $1,500" /></label>
-            <label>Voice sample<textarea value={profile.voice} maxLength={2000} rows={3} onChange={(e) => setProfile({ ...profile, voice: e.target.value })} placeholder="Paste 2-3 messages in your normal tone." /></label>
+            <label className="wide">Your offer and price<input value={profile.offer} maxLength={500} onChange={(e) => setProfile({ ...profile, offer: e.target.value })} placeholder="90-day system, $1,500" /></label>
+            <label className="wide">Voice sample<textarea value={profile.voice} maxLength={2000} rows={3} onChange={(e) => setProfile({ ...profile, voice: e.target.value })} placeholder="Paste 2-3 messages in your normal tone." /></label>
           </div>
-          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my voice"}</button>
+          <p className="profile-note">
+            Honest note: Thawlo cannot auto-import your LinkedIn profile yet — that needs
+            LinkedIn&apos;s permission (their OAuth sign-in), which is not connected. For now,
+            paste your LinkedIn link and write your headline by hand above. It takes 20 seconds
+            and works the same for your messages.
+          </p>
+          {(profile.linkedinUrl || profile.website || profile.instagramUrl || profile.xUrl) && (
+            <p className="client-links">
+              {profile.linkedinUrl && <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
+              {profile.website && <a href={profile.website} target="_blank" rel="noreferrer">Website ↗</a>}
+              {profile.instagramUrl && <a href={profile.instagramUrl} target="_blank" rel="noreferrer">Instagram ↗</a>}
+              {profile.xUrl && <a href={profile.xUrl} target="_blank" rel="noreferrer">X ↗</a>}
+            </p>
+          )}
+          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button>
         </div>
+
+        <h2 className="dash-h2" id="exports">Exports and report</h2>
+        <ExportTools clients={clients} followups={followups} revivals={revivals}
+          ownerLabel={profile.displayName || me.user.email} />
+
+        <h2 className="dash-h2" id="tools">Integrations</h2>
+        <Integrations />
 
         <p className="microcopy">You send every message yourself. Thawlo writes, you decide. Your limit starts fresh on its own.</p>
       </section>

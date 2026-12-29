@@ -15,5 +15,7 @@ alter table public.feedback enable row level security;
 -- No client policies: service role (server API only) reads/writes.
 grant select, insert, update, delete on public.site_settings, public.feedback to service_role;
 insert into public.site_settings (key, value) values
-  ('announcement',''), ('founding_spots',''), ('maintenance','')
+  ('announcement',''), ('founding_spots',''), ('maintenance',''),
+  ('popup_on','on'), ('popup_title',''), ('popup_text',''),
+  ('popup_cta',''), ('popup_delay_sec','45')
 on conflict (key) do nothing;

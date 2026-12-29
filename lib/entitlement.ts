@@ -211,26 +211,63 @@ export async function updateRevivalStatus(userId: string, id: string, status: st
   } catch { return false; }
 }
 
+/**
+ * Profile fields beyond voice (20261230000006_crm.sql adds real columns:
+ * linkedin_url, website, instagram_url, x_url, headline, goal).
+ * Graceful before that migration runs: reads fall back to the copy kept
+ * inside voice_profile jsonb, writes keep the jsonb copy always and add
+ * the columns when they exist — so nothing typed is ever lost, and the
+ * columns take over as the source of truth once present.
+ */
+const PROFILE_COLUMNS: Record<string, string> = {
+  linkedinUrl: "linkedin_url",
+  website: "website",
+  instagramUrl: "instagram_url",
+  xUrl: "x_url",
+  headline: "headline",
+  goal: "goal",
+};
+
 export async function getVoiceProfile(userId: string): Promise<Record<string, string>> {
   if (!configured()) return {};
+  const base = `${process.env.SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`;
   try {
-    const url = `${process.env.SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=voice_profile,display_name`;
-    const res = await fetch(url, { headers: headers(), cache: "no-store" });
-    if (!res.ok) return {};
-    const rows = (await res.json()) as Array<{ voice_profile: Record<string, string> | null; display_name: string | null }>;
-    return { ...(rows[0]?.voice_profile ?? {}), displayName: rows[0]?.display_name ?? "" };
+    let res = await fetch(
+      `${base}&select=voice_profile,display_name,${Object.values(PROFILE_COLUMNS).join(",")}`,
+      { headers: headers(), cache: "no-store" },
+    );
+    if (!res.ok) {
+      // Columns not there yet (migration pending): read the jsonb copy.
+      res = await fetch(`${base}&select=voice_profile,display_name`, { headers: headers(), cache: "no-store" });
+      if (!res.ok) return {};
+    }
+    const rows = (await res.json()) as Array<Record<string, any>>;
+    const row = rows[0] ?? {};
+    const merged: Record<string, string> = { ...(row.voice_profile ?? {}), displayName: row.display_name ?? "" };
+    for (const [key, col] of Object.entries(PROFILE_COLUMNS)) {
+      if (typeof row[col] === "string" && row[col]) merged[key] = row[col];
+      else if (typeof merged[key] !== "string") merged[key] = "";
+    }
+    return merged;
   } catch { return {}; }
 }
 
 export async function saveVoiceProfile(userId: string, email: string, profile: Record<string, string>): Promise<boolean> {
   if (!configured()) return false;
-  try {
-    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
+  const upsert = (extra: Record<string, unknown>) =>
+    fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
       method: "POST",
       headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ id: userId, email, display_name: profile.displayName || null, voice_profile: profile }),
+      body: JSON.stringify({
+        id: userId, email, display_name: profile.displayName || null, voice_profile: profile, ...extra,
+      }),
       cache: "no-store",
     });
+  try {
+    const columns: Record<string, string | null> = {};
+    for (const [key, col] of Object.entries(PROFILE_COLUMNS)) columns[col] = profile[key] || null;
+    let res = await upsert(columns);
+    if (!res.ok) res = await upsert({}); // columns missing pre-migration; jsonb copy still saved
     return res.ok;
   } catch { return false; }
 }

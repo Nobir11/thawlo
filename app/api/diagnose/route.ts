@@ -5,6 +5,7 @@ import { runDiagnosis, llmConfigured } from "@/lib/providers";
 import { checkRateLimit, checkDailyFree, cacheGet, cacheSet, incrementDailyRuns } from "@/lib/store";
 import type { DiagnoseResponse, Diagnosis } from "@/lib/types";
 import { verifyUser, getEntitlement, quotaFor, usageCounts, recordUsage, saveRevival } from "@/lib/entitlement";
+import { fetchUserCalibration, applyCalibration } from "@/lib/outcome-learning";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -141,9 +142,20 @@ export async function POST(req: Request) {
     result = deterministicDiagnosis(trimmed);
   }
 
+  // Feedback learning: nudge the score by this user's own reply history
+  // (bounded +/-10, lib/outcome-learning.ts). Applied AFTER the shared
+  // cache read/write so the cache stays user-neutral; anonymous = no nudge.
+  // Any failure inside returns adjustment 0, never a broken result.
+  const baseScore = result.score;
+  if (user) {
+    result = applyCalibration(result, await fetchUserCalibration(user.id));
+  }
+
   let revivalId: string | null = null;
   if (user && !gated) {
-    revivalId = await saveRevival(user.id, result, result.score, result.verdict);
+    // _meta keeps the saved row trainable: what predicted, from where.
+    const saved = { ...result, _meta: { source, provider: provider ?? null, baseScore } };
+    revivalId = await saveRevival(user.id, saved, result.score, result.verdict);
     if (entitlement) await recordUsage(entitlement);
     else await recordUsage({ plan: "trial", runsPerMonth: 0, email: user.email, userId: user.id, expiresAt: null }, "diagnosis_free");
   }

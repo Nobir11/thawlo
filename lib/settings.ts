@@ -32,6 +32,14 @@ export type SiteSettings = {
   heroHeadline: string;
   heroSub: string;
   heroCta: string;
+  /** Exit popup: "on" (default) or "off". */
+  popupOn: string;
+  /** Exit popup copy. Empty = current built-in (trial-aware) defaults. */
+  popupTitle: string;
+  popupText: string;
+  popupCta: string;
+  /** Seconds on page before exit intent arms. Empty/invalid = 45. */
+  popupDelaySec: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -44,6 +52,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   heroHeadline: "",
   heroSub: "",
   heroCta: "",
+  popupOn: "on",
+  popupTitle: "",
+  popupText: "",
+  popupCta: "",
+  popupDelaySec: "",
 };
 
 /** A toggle is on unless it is explicitly set to "off" (or false/0/no). */
@@ -68,7 +81,24 @@ const KEY_MAP: Record<string, { field: keyof SiteSettings; max: number }> = {
   heroSub: { field: "heroSub", max: 300 },
   hero_cta: { field: "heroCta", max: 80 },
   heroCta: { field: "heroCta", max: 80 },
+  popup_on: { field: "popupOn", max: 10 },
+  popupOn: { field: "popupOn", max: 10 },
+  popup_title: { field: "popupTitle", max: 120 },
+  popupTitle: { field: "popupTitle", max: 120 },
+  popup_text: { field: "popupText", max: 300 },
+  popupText: { field: "popupText", max: 300 },
+  popup_cta: { field: "popupCta", max: 80 },
+  popupCta: { field: "popupCta", max: 80 },
+  popup_delay_sec: { field: "popupDelaySec", max: 6 },
+  popupDelaySec: { field: "popupDelaySec", max: 6 },
 };
+
+/** Popup arm delay in seconds: default 45, clamped 0-600. */
+export function popupDelaySeconds(value: string | undefined): number {
+  const n = Number(String(value ?? "").trim());
+  if (!Number.isFinite(n) || String(value ?? "").trim() === "") return 45;
+  return Math.min(600, Math.max(0, Math.round(n)));
+}
 
 let settingsCache: { at: number; value: SiteSettings } | null = null;
 export async function getSettings(): Promise<SiteSettings> {

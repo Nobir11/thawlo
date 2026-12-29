@@ -1,13 +1,24 @@
-import Demo from "@/components/Demo";
+import dynamic from "next/dynamic";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
 import PromoBox from "@/components/PromoBox";
-import { getSettings, settingOn } from "@/lib/settings";
+import { getSettings, settingOn, popupDelaySeconds } from "@/lib/settings";
 
-const foundingUrl =
-  process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
-const monthlyUrl =
-  process.env.NEXT_PUBLIC_MONTHLY_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20monthly";
+// Demo sits below the fold: lazy-load its JS so the hero paints first.
+const Demo = dynamic(() => import("@/components/Demo"), {
+  loading: () => (
+    <div className="panel demo-panel demo-loading" role="status" aria-label="Loading the silent-client check">
+      <span className="mono">Loading your check…</span>
+      <div className="demo-loading-bar" aria-hidden="true"><span /></div>
+    </div>
+  ),
+});
+
+// Homepage is mostly static; refresh settings/pricing copy once a minute.
+export const revalidate = 60;
+
+const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "/login";
+const monthlyUrl = process.env.NEXT_PUBLIC_MONTHLY_URL || "/login";
 export default async function Home() {
   const settings = await getSettings();
   const foundingRemaining = settings.foundingSpots || process.env.FOUNDING_REMAINING;
@@ -25,15 +36,16 @@ export default async function Home() {
     <>
       {settings.maintenance && <div className="site-banner" role="status">{settings.maintenance}</div>}
       {settings.announcement && <div className="site-banner">{settings.announcement}</div>}
-      <header className="nav">
+      <header className="nav nav-home">
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />
-            Thawlo
+            <img className="logo-img" src="/thawlo-logo.webp" alt="" width={34} height={34} fetchPriority="high" decoding="async" />
+            <span className="logo-word">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
-            <a href="#demo">Sample</a>
+            <a href="#demo">Try it</a>
+            <a href="#sample">Example</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
           </nav>
@@ -77,8 +89,8 @@ export default async function Home() {
         <div className="proof">
           <div className="wrap">
             <p>
-              Built by <b>Nobir Hossen</b>, a freelancer who lost clients to silence. Money stuck in silent chats.
-              No fake logos. {freeCheckOn ? "Try the free check." : "Try a check."} That is the proof.
+              Built for one painful moment: <b>a good client who stopped replying.</b> No fake logos,
+              no invented results. {freeCheckOn ? "Run the free check on your own chat." : "Run a check on your own chat."} That is the proof.
             </p>
           </div>
         </div>
@@ -87,10 +99,19 @@ export default async function Home() {
         <section id="demo">
           <div className="wrap">
             <div className="section-head" style={{ marginInline: "auto", textAlign: "center" }}>
-              <h2>Try it on your silent client.</h2>
-              <p>Paste one silent chat. Get the reason, and 3 messages to send.</p>
+              <span className="mono eyebrow demo-eyebrow">The 40-second check</span>
+              <h2>That silent client? Bring them back.</h2>
+              <p>Paste the last chat. See why they went quiet, how likely a reply is, and exactly what to send next.</p>
             </div>
-            <Demo trialOn={trialOn} freeCheckOn={freeCheckOn} />
+            <Demo
+              trialOn={trialOn}
+              freeCheckOn={freeCheckOn}
+              popupOn={settingOn(settings.popupOn)}
+              popupTitle={settings.popupTitle}
+              popupText={settings.popupText}
+              popupCta={settings.popupCta}
+              popupDelaySec={popupDelaySeconds(settings.popupDelaySec)}
+            />
           </div>
         </section>
 
@@ -125,6 +146,19 @@ export default async function Home() {
                 <span className="mono c-obj">05 · If they push back</span>
                 <h3>Answers ready</h3>
                 <p>Too much money. Bad time. Ask my partner. Answers ready before they ask.</p>
+              </div>
+              <div className="bento-card crm-card">
+                <div>
+                  <span className="mono c-ice">06 · Client list + reminders</span>
+                  <h3>Every silent client, in one calm list</h3>
+                  <p>Your built-in client system: who went quiet, who replied, what to send next, and a gentle nudge on day 3 and day 8 so no warm lead slips away again.</p>
+                </div>
+                <ul className="crm-pills" aria-label="Client system includes">
+                  <li>Client list</li>
+                  <li>Follow-up reminders</li>
+                  <li>Reply tracking</li>
+                  <li>Your voice profile</li>
+                </ul>
               </div>
             </div>
             <div className="center-cta">
@@ -238,13 +272,14 @@ export default async function Home() {
               <div className="price-card">
                 <span className="mono c-revive">Monthly</span>
                 <p className="price">$9.99 <small>/month</small></p>
-                <p className="price-for">Start small. Cancel anytime.</p>
+                <p className="price-for">Start small. Cancel anytime. Your client list, reminders and voice profile included.</p>
                 <ul>
                   <li>5 clients a day, 50 a month</li>
                   <li>Why silent, reply chance, 3 messages</li>
                   <li>Helpful note + answers for "too much" and "later"</li>
-                  <li>Messages in your own voice</li>
-                  <li>Saved list, who replied, what to do next</li>
+                  <li>Client list with follow-up reminders, so no one slips away</li>
+                  <li>Your profile + voice, saved once, used in every message</li>
+                  <li>Who replied, who is still silent, what to do next</li>
                   <li>14-day money-back guarantee</li>
                 </ul>
                 <p className="price-note">5 months of monthly = $49.95. That is already more than founding.</p>
@@ -255,15 +290,17 @@ export default async function Home() {
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
                 <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
-                <p className="price-for">Pay once. Never pay again. The smart choice if you will use Thawlo for 5 months or more.</p>
+                <p className="price-for">Pay once. Never pay again. The full client system, yours for life. The smart choice if you will use Thawlo for 5 months or more.</p>
                 <ul>
                   <li>10 clients a day, 100 a month, for life</li>
                   <li>Why silent, reply chance, 3 messages</li>
                   <li>Helpful one-page note builder</li>
                   <li>Answers for "too much" and "later"</li>
+                  <li>Full client system for life: unlimited clients in your list</li>
+                  <li>Unlimited follow-up reminders + activity history</li>
+                  <li>Your profile + voice, saved once, used in every message</li>
+                  <li>Priority access to new tools as they launch</li>
                   <li>Bring back old clients too</li>
-                  <li>Messages in your own voice</li>
-                  <li>Saved list, who replied, what to do next</li>
                   <li>Founding updates, price locked forever</li>
                 </ul>
                 <p className="price-note">Less than 5 months of monthly. Then it is free, for life.</p>
@@ -274,8 +311,8 @@ export default async function Home() {
             <div className="guarantee-card">
               <span className="mono c-revive">14-day money-back guarantee</span>
               <h3>Not happy? You get your money back.</h3>
-              <p>Email within 14 days. Full refund. No forms, no questions, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
-              <a className="link-btn" href="mailto:nobir.contact@gmail.com?subject=Thawlo%20refund">nobir.contact@gmail.com</a>
+              <p>Full refund. No forms, no questions, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
+              <span className="guarantee-mail">Email us within 14 days</span>
             </div>
           </div>
         </section>
@@ -337,20 +374,50 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap footer-inner">
-          <span>Thawlo · Built by Nobir Hossen</span>
-          <span>
-            <a href="mailto:nobir.contact@gmail.com">nobir.contact@gmail.com</a>
-            {" · "}
-            <a href="#pricing">Pricing</a>
-            {" · "}
-            <a href="#faq">FAQ</a>
-            {" · "}
-            <a href="/privacy">Privacy</a>
-            {" · "}
-            <a href="/terms">Terms</a>
-          </span>
+      <footer className="site-footer">
+        <div className="wrap">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <a className="logo" href="#top" aria-label="Thawlo home">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="logo-img" src="/thawlo-logo.webp" alt="" width={38} height={38} loading="lazy" decoding="async" />
+                <span className="logo-word">Thawlo</span>
+              </a>
+              <p>Client went silent? Paste the chat, see why, and send the message that brings them back. You send every message yourself.</p>
+              <span className="footer-chip">14-day money-back guarantee</span>
+            </div>
+            <nav className="footer-col" aria-label="Product">
+              <h3>Product</h3>
+              <a href="#demo">{freeCheckOn ? "Free silent-client check" : "Silent-client check"}</a>
+              <a href="#sample">See an example</a>
+              <a href="#pricing">Pricing</a>
+              <a href="#faq">FAQ</a>
+            </nav>
+            <nav className="footer-col" aria-label="Account">
+              <h3>Account</h3>
+              <a href="/login">Sign in</a>
+              {trialOn ? (
+                <a href="/login?tab=up&next=trial">Start free trial</a>
+              ) : (
+                <a href={foundingUrl}>Get founding · $49</a>
+              )}
+              <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
+            </nav>
+            <div className="footer-col footer-promise">
+              <h3>The promise</h3>
+              <p>No fake logos. No invented results. An honest reply chance, even when it is low, and 3 short messages in your own voice.</p>
+              <a className="link-btn" href="#demo">{checkCta} →</a>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} Thawlo · Bring your silent client back.</span>
+            <span className="footer-bottom-links">
+              <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
+              <a href="#top">Back to top ↑</a>
+            </span>
+          </div>
         </div>
       </footer>
 

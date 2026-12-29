@@ -10,8 +10,7 @@ const MAX = 12_000;
 const MAX_FILE = 200_000;
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
-const foundingUrl =
-  process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
+const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "/login";
 const trialUrl = "/login?tab=up&next=trial";
 
 const EXTRA_OBJECTIONS = [
@@ -196,9 +195,20 @@ function riskWarning(result: Diagnosis): { title: string; body: string } | null 
 export default function Demo({
   trialOn = true,
   freeCheckOn = true,
+  popupOn = true,
+  popupTitle = "",
+  popupText = "",
+  popupCta = "",
+  popupDelaySec = 45,
 }: {
   trialOn?: boolean;
   freeCheckOn?: boolean;
+  /** Exit popup controls from site_settings (popup_* keys). Empty copy = built-in defaults. */
+  popupOn?: boolean;
+  popupTitle?: string;
+  popupText?: string;
+  popupCta?: string;
+  popupDelaySec?: number;
 }) {
   const [thread, setThread] = useState("");
   const [offer, setOffer] = useState("");
@@ -233,11 +243,14 @@ export default function Demo({
     if (match) setShared(decodeShare(match[1]));
   }, []);
 
-  // Exit intent: once per session, only after a result or 45 seconds on the page.
+  // Exit intent: once per session, only after a result or popupDelaySec
+  // seconds on the page (default 45). popup_on=off disables it entirely.
   useEffect(() => {
+    if (!popupOn) return;
+    const delayMs = Math.min(600, Math.max(0, popupDelaySec)) * 1000;
     const onLeave = (e: MouseEvent) => {
       if (e.clientY > 0) return;
-      const ready = Boolean(resultRef.current) || Date.now() - mountedAt.current >= 45_000;
+      const ready = Boolean(resultRef.current) || Date.now() - mountedAt.current >= delayMs;
       if (!ready) return;
       try {
         if (sessionStorage.getItem("thawlo-exit-shown")) return;
@@ -247,7 +260,7 @@ export default function Demo({
     };
     document.addEventListener("mouseleave", onLeave);
     return () => document.removeEventListener("mouseleave", onLeave);
-  }, []);
+  }, [popupOn, popupDelaySec]);
 
   useEffect(() => {
     if (!exitOpen) return;
@@ -409,27 +422,29 @@ export default function Demo({
       </div>
 
       <div className="demo-tools">
-        <button type="button" className="link-btn" onClick={() => fileRef.current?.click()}>
-          Upload the chat file (.txt / .md)
+        <button type="button" className="demo-tool-btn" onClick={() => fileRef.current?.click()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>Upload chat file<small>.txt or .md, read in your browser</small></span>
         </button>
         <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden
           onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-        <button type="button" className="link-btn" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
-          {showMore ? "Hide extra details" : "Add your offer and voice (optional, better answer)"}
+        <button type="button" className="demo-tool-btn" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          <span>{showMore ? "Hide offer + voice" : "Add offer + your voice"}<small>{showMore ? "Tap to collapse" : "Optional · sharper, more personal answer"}</small></span>
         </button>
       </div>
 
       {showMore && (
         <div className="demo-more">
-          <label>2 · Your offer and price
+          <label>2 · Your offer + price
             <input value={offer} maxLength={500} onChange={(e) => setOffer(e.target.value)}
               placeholder="90-day coaching system, $1,500" />
           </label>
-          <label>3 · Your voice sample (optional)
+          <label>3 · Your voice — paste 2-3 messages you normally send (optional)
             <textarea value={voice} maxLength={2000} rows={3} onChange={(e) => setVoice(e.target.value)}
               placeholder="Paste 2-3 messages you normally send. Thawlo matches your tone." />
           </label>
-          <label>4 · Anything else? (optional)
+          <label>4 · Anything else we should know? (optional)
             <textarea value={details} maxLength={1000} rows={2} onChange={(e) => setDetails(e.target.value)}
               placeholder="How did you meet? What did they care about? Any deadline?" />
           </label>
@@ -628,7 +643,7 @@ export default function Demo({
         </div>
       )}
 
-      {exitOpen && (
+      {popupOn && exitOpen && (
         <div className="exit-backdrop no-print" role="presentation" onClick={() => setExitOpen(false)}>
           <div className="exit-modal" role="dialog" aria-modal="true" aria-labelledby="exit-title"
             onClick={(e) => e.stopPropagation()}>
@@ -636,17 +651,17 @@ export default function Demo({
               onClick={() => setExitOpen(false)}>×</button>
             <span className="mono c-amber">Before you go</span>
             <h3 id="exit-title">
-              {trialOn ? "That silent client is still waiting." : "One reply can pay for founding."}
+              {popupTitle || (trialOn ? "That silent client is still waiting." : "One reply can pay for founding.")}
             </h3>
             <p>
-              {trialOn
+              {popupText || (trialOn
                 ? "Start the 7-day free trial. Bring back 5 silent clients. No card. You send every message yourself."
-                : "Founding is $49 once, for as long as Thawlo runs. Money back in 14 days if you are not happy."}
+                : "Founding is $49 once, for as long as Thawlo runs. Money back in 14 days if you are not happy.")}
             </p>
             {trialOn ? (
-              <a className="btn btn-primary" href={trialUrl}>Start 7-day free trial · no card</a>
+              <a className="btn btn-primary" href={trialUrl}>{popupCta || "Start 7-day free trial · no card"}</a>
             ) : (
-              <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
+              <a className="btn btn-primary" href={foundingUrl}>{popupCta || "Get founding · $49 once"}</a>
             )}
             <button type="button" className="link-btn" onClick={() => setExitOpen(false)}>
               No thanks, I will let them stay silent
