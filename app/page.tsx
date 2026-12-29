@@ -1,7 +1,7 @@
 import Demo from "@/components/Demo";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
-import { getSettings } from "@/lib/admin";
+import { getSettings } from "@/lib/settings";
 
 const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
