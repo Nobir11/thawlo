@@ -439,14 +439,14 @@ export default function DashboardPage() {
     .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
   const finishedFollowups = followups.filter((f) => f.status !== "pending")
     .sort((a, b) => +new Date(b.completed_at || b.created_at) - +new Date(a.completed_at || a.created_at)).slice(0, 10);
-  const firstName = (profile.displayName || me.user.email.split("@")[0]).trim().split(/\s+/)[0];
+  const rawName = (profile.displayName || me.user.email.split("@")[0]).trim(); const firstName = (rawName.split(/\s+/)[0].split(/[._-]/)[0] || "there").replace(/^./, (c: string) => c.toUpperCase());
 
   return (
     <main className="dash-wrap">
       <header className="nav"><div className="wrap nav-inner">
         <a className="logo" href="/"><img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />Thawlo</a>
         <div className="nav-cta">
-          <a className="btn btn-primary btn-pill" href="/#demo">New silent client</a>
+          <a className="btn btn-primary btn-pill nav-new" href="/#demo">+ New client</a>
           <button className="btn btn-ghost btn-pill" onClick={logout}>Sign out</button>
         </div>
       </div></header>
