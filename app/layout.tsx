@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   icons: {
-    icon: [{ url: "/thawlo-logo.png", type: "image/png", sizes: "512x512" }],
+    icon: [{ url: "/thawlo-logo.png", type: "image/png", sizes: "256x256" }],
     apple: [{ url: "/thawlo-logo.png", type: "image/png" }],
   },
   openGraph: {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Thawlo",
-    images: [{ url: "/thawlo-logo.png", width: 512, height: 512, alt: "Thawlo logo" }],
+    images: [{ url: "/thawlo-logo.png", width: 256, height: 256, alt: "Thawlo logo" }],
   },
   twitter: {
     card: "summary_large_image",
