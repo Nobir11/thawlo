@@ -1,0 +1,150 @@
+import type { Diagnosis } from "./types";
+
+export const SAMPLE_THREAD = `Sarah: Hi! Loved your post about content systems. We need help getting coaching clients from Instagram.
+You: Thanks Sarah. Happy to help. What does your current funnel look like?
+Sarah: Mostly referrals. I post 3x a week but enquiries are random. How much do you charge?
+You: For a 90-day system it's $1,500. Includes positioning, 12 posts/month and DM scripts. Want me to send the full breakdown?
+Sarah: That sounds good. Let me check with my partner this week.
+You: Of course. I'll send a one-page summary so it's easy to share.
+You: [sent summary.pdf]
+Seen · 21 days ago`;
+
+const TOPICS: Array<[RegExp, string]> = [
+  [/coach/i, "your coaching offer"],
+  [/website|landing page/i, "your website"],
+  [/brand/i, "your branding"],
+  [/ads?|advertis/i, "your ads"],
+  [/instagram|content|social/i, "your content"],
+  [/seo/i, "your SEO"],
+  [/email/i, "your email list"],
+  [/consult/i, "your consulting offer"],
+];
+
+function clamp(n: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, Math.round(n)));
+}
+
+/**
+ * Instant rule-based pre-diagnosis. Runs with no LLM key, and is also the
+ * graceful-degradation result when every provider is down or capped.
+ * Signals: days silent, last sender, unanswered question, price mention,
+ * warmth language, deferral language, thread depth.
+ */
+export function deterministicDiagnosis(raw: string): Diagnosis {
+  const text = raw.trim();
+  const lower = text.toLowerCase();
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+
+  const daysMatch = lower.match(/(\d{1,3})\s*(?:days?|d)\s*(?:ago|silent|since)/) ??
+    lower.match(/seen[^0-9]*(\d{1,3})\s*days?/);
+  const weeksMatch = lower.match(/(\d{1,2})\s*weeks?\s*(?:ago|silent)/);
+  const daysSilent = daysMatch
+    ? parseInt(daysMatch[1], 10)
+    : weeksMatch
+      ? parseInt(weeksMatch[1], 10) * 7
+      : /seen|read receipt|no reply|ghost/i.test(text)
+        ? 14
+        : null;
+
+  const lastMeaningful = [...lines].reverse().find(
+    (l) => !/^(seen|read|delivered)/i.test(l),
+  ) ?? "";
+  const lastSender: Diagnosis["signals"]["lastSender"] = /^(you|me|i)\s*:/i.test(lastMeaningful)
+    ? "you"
+    : /^[A-Za-z][\w .'-]{0,30}:/.test(lastMeaningful)
+      ? "them"
+      : "unknown";
+
+  const tail = lines.slice(-4).join(" ");
+  const unansweredQuestion = /\?/.test(tail) && lastSender === "you";
+  const priceMentioned = /[$£€]\s?\d|\b\d{3,}\s*(?:usd|dollars?|per month|\/mo)\b|price|pricing|cost|charge|budget|quote/i.test(text);
+
+  const warmth = (lower.match(/sounds good|loved|love it|great|perfect|interested|let's|lets|yes|exactly|helpful/g) ?? []).length;
+  const deferral = (lower.match(/let me check|think about it|not now|later|busy|next month|partner|team|budget is tight/g) ?? []).length;
+  const depth = lines.length;
+
+  let score = 80;
+  if (daysSilent !== null) score -= Math.min(34, daysSilent * 0.6);
+  if (lastSender === "them") score += 12;
+  if (unansweredQuestion) score -= 5;
+  if (priceMentioned) score -= 4;
+  score += Math.min(12, warmth * 4);
+  score -= Math.min(12, deferral * 4);
+  score += Math.min(10, depth);
+  score = clamp(score, 8, 94);
+
+  const topic = TOPICS.find(([re]) => re.test(text))?.[1] ?? null;
+  const leakLine = topic ? `where ${topic} is leaking enquiries` : "where enquiries are leaking";
+  const assetTopic = topic ?? "your offer";
+  const nameMatch = text.match(/^([A-Z][a-z]+)\s*:/m);
+  const name = nameMatch && !/^(You|Me)$/.test(nameMatch[1]) ? nameMatch[1] : null;
+  const hi = name ? `${name}, ` : "";
+
+  const evidence: string[] = [];
+  if (daysSilent !== null) evidence.push(`Silent for about ${daysSilent} days.`);
+  evidence.push(
+    lastSender === "you"
+      ? "The last real message was yours. The ball is visibly in their court, which raises the cost of replying."
+      : lastSender === "them"
+        ? "They sent the last real message. That is a warm signal, not a rejection."
+        : "Last sender is unclear from the paste. Treat the thread as stalled, not closed.",
+  );
+  if (unansweredQuestion) evidence.push("Your last message ended in a question they never answered.");
+  if (priceMentioned) evidence.push("Price entered the thread before the silence. Sticker pause is likely part of the stall.");
+  if (warmth > 0) evidence.push("Warmth language appears in the thread. Interest was real at some point.");
+  if (deferral > 0) evidence.push("A deferral phrase appears (check / later / busy). Timing, not fit, may be the blocker.");
+  if (evidence.length < 3) evidence.push("No explicit no. Silence here reads as drift, not a decision.");
+
+  const stallReason =
+    deferral > 0 && priceMentioned
+      ? "Price landed, then a deferral. They likely need an easier yes, not another pitch."
+      : unansweredQuestion
+        ? "An open question made replying feel like homework. Lower the reply cost."
+        : daysSilent !== null && daysSilent > 30
+          ? "Long silence after real interest. They need a fresh reason, not a reminder."
+          : "Momentum faded without a no. A short, specific re-entry can restart it.";
+
+  const verdict =
+    score >= 70 ? "Warm. Revive this week." :
+    score >= 45 ? "Frozen, not dead. Worth a sequence." :
+    score >= 25 ? "Cold. One honest attempt, then release." :
+    "Deep freeze. Send once, expect little.";
+
+  return {
+    score,
+    verdict,
+    stallReason,
+    evidence: evidence.slice(0, 4),
+    signals: { daysSilent, lastSender, unansweredQuestion, priceMentioned },
+    touches: [
+      {
+        day: "Day 0",
+        channel: "Same thread",
+        message: `${hi}quick one. I mapped ${leakLine}. Want the 3-line version here?`,
+        why: "Specific, tiny ask. Yes costs them one word.",
+      },
+      {
+        day: "Day 3",
+        channel: "Same thread + asset",
+        message: `${hi}made you a one-page teardown of ${assetTopic}. No pitch attached. Want me to drop it here?`,
+        why: "A useful asset beats a follow-up. It gives them something to forward.",
+      },
+      {
+        day: "Day 8",
+        channel: "Same thread",
+        message: `${hi}closing the loop on my side. If timing is off, reply "later" and I will check back next quarter. If it is a no, that helps too.`,
+        why: "A clean exit gets replies. Permission to say no revives more threads than pressure.",
+      },
+    ],
+    reentryAsset: {
+      title: `One-page teardown: ${assetTopic}`,
+      description: "A single page naming the leak, the fix, and the first step. Built to be forwarded to a partner or team.",
+      outline: ["The leak, in one line", "What it is costing", "The 3-step fix", "One low-risk first step"],
+    },
+    objections: [
+      { objection: "Too expensive right now.", reply: "Fair. Want the smaller first step instead? We prove it on one piece, then decide." },
+      { objection: "Bad timing / too busy.", reply: "Understood. I will hold your spot and check back on the 1st. One word then: go or no." },
+      { objection: "Need to check with my partner/team.", reply: "Of course. Want a one-page summary you can forward? It answers the price and timeline questions for you." },
+    ],
+  };
+}
