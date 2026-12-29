@@ -3,7 +3,7 @@
 AI agent that revives ghosted warm leads and stalled deals. Paste a silent DM/email thread, get a stall diagnosis with evidence, a thaw score (0–100), a 3-touch revival sequence, a re-entry asset, and objection replies. **Manual send only** — Thawlo never messages anyone for you.
 
 - Free diagnosis demo (no sign-up)
-- Founding lifetime: **$69 once**, 25 runs/month, 25 spots total
+- Founding lifetime: **$49 once** (regular $97), 25 runs/month, 25 spots total, 14-day money-back guarantee
 - Monthly: **$19/month**, 25 runs/month
 - Owner: Nobir Hossen · GitHub: Nobir11 · Sold via Instagram link
 
@@ -87,13 +87,28 @@ Paid math: at ~2,500 input / 600 output tokens per run, 10,000 runs cost roughly
 
 Suggested production add-ons before charging: Supabase Pro ($25/mo, entitlements + results), Upstash Redis/QStash pay-as-you-go with budget caps, Cloudflare DNS + Turnstile + one WAF rate rule on `/api/diagnose`, PostHog + Sentry free tiers (mask paste-box inputs; no session replay on the demo).
 
+## Funnel (zero friction)
+
+Paste thread → free diagnosis instantly (no sign-up, no fields) → one click
+"Get full revival" → Gumroad/Whop checkout (name + email + pay) → sign in
+after payment with Google or magic link. No account before value, no
+password ever, manual send only.
+
+## Backend / database / security
+
+See `docs/backend.md`. Short version: a database **is** needed before taking
+money (entitlement, 25/month cap, saved revivals). Supabase schema with RLS
+is in `supabase/migrations/`. Free diagnosis stores nothing. Note the free
+org limit: Nobir already has 2 free Supabase projects, so Thawlo needs a
+pause/second org/Pro decision before launch.
+
 ## Payments (Bangladesh)
 
 Stripe is unavailable for Bangladesh businesses. Options:
 
-- **Paddle** — merchant of record (handles VAT/tax), ~5% + 50¢, software review required, payouts via wire/Payoneer. Best primary for $19/mo + $69 lifetime. Apply early; review takes time.
-- **Gumroad** — fastest start, merchant of record, ~10% + 50¢ + processing, BDT local-bank payouts. Good launch bridge; set `NEXT_PUBLIC_FOUNDING_URL` / `NEXT_PUBLIC_MONTHLY_URL` to the product links.
-- **Whop** — optional marketplace route.
+- **Paddle** — merchant of record (handles VAT/tax), ~5% + 50¢, software review required, payouts via wire/Payoneer. Best primary for $19/mo + $49 lifetime later. Apply early; review takes time.
+- **Gumroad (recommended first)** — fastest start, merchant of record, ~10% + 50¢ + processing, BDT local-bank payouts. Webhook at `/api/webhooks/gumroad` verifies license keys. Full guide: `docs/payments.md`.
+- **Whop (second)** — optional marketplace route; webhook stub at `/api/webhooks/whop`, HMAC-verified when `WHOP_WEBHOOK_SECRET` is set. See `docs/payments.md`.
 
 Verify entitlements server-side from payment webhooks (into Supabase). Never trust a client-side "paid" flag.
 
@@ -111,3 +126,17 @@ Verify entitlements server-side from payment webhooks (into Supabase). Never tru
 ## CI
 
 `.github/workflows/ci.yml`: `npm ci` → typecheck → build on push/PR to `main`.
+
+## Trial + API brain plan
+
+- **7-day free trial:** 5 full revivals, no card upfront, magic-link sign-in
+  (`POST /api/trial`, env-gated on Supabase). Founding $49 once stays the main
+  offer; 14-day money-back guarantee stays. Trial expiry is honest: after
+  7 days or 5 revivals, paid access is required. Reminder copy (day 2 / day 5)
+  is in `docs/payments.md`. No fake trial stats anywhere.
+- **API is the brain:** diagnosis breakdown, reasoning, and writing quality
+  come from the model. Start on free APIs (router: Groq → Gemini →
+  OpenRouter → Cloudflare, deterministic fallback). When payments arrive
+  (after roughly 8–10 customers), swap in a stronger paid model by env only
+  (`GROQ_MODEL` / `GEMINI_MODEL` / `OPENROUTER_MODEL`) — no code change.
+  Paid math: ~$5–21 per 10,000 runs, so one $49 sale funds thousands of runs.
