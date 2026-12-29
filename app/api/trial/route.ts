@@ -35,6 +35,18 @@ export async function POST(req: Request) {
       { status: 501 },
     );
   }
+  // Send the magic sign-in link via Supabase Auth.
+  try {
+    await fetch(`${process.env.SUPABASE_URL}/auth/v1/otp`, {
+      method: "POST",
+      headers: {
+        apikey: process.env.SUPABASE_SERVICE_ROLE_KEY as string,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, create_user: true }),
+      cache: "no-store",
+    });
+  } catch { /* entitlement exists; user can request link again */ }
   return NextResponse.json({
     ok: true,
     trial: { days: 7, revivals: 5, cardRequired: false },
