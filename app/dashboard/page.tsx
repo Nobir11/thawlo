@@ -181,8 +181,7 @@ export default function DashboardPage() {
             <span className="mono">What each plan gives</span>
             <ul className="plan-limits">
               <li className={plan === "trial" ? "on" : ""}>Trial · 5 clients in 7 days</li>
-              <li className={me.planLabel.includes("sprint") ? "on" : ""}>Sprint $29 · 5 a day, 15 clients in 14 days</li>
-              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $19 · 5 a day, 50 clients a month</li>
+              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $9.99 · 5 a day, 50 clients a month</li>
               <li className={plan === "founding" ? "on" : ""}>Founding $49 · 10 a day, 100 clients a month, for life</li>
             </ul>
           </div>

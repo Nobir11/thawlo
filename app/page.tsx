@@ -7,8 +7,6 @@ const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 const monthlyUrl =
   process.env.NEXT_PUBLIC_MONTHLY_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20monthly";
-const sprintUrl =
-  process.env.NEXT_PUBLIC_SPRINT_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%2014-day%20sprint";
 export default async function Home() {
   const settings = await getSettings();
   const foundingRemaining = settings.foundingSpots || process.env.FOUNDING_REMAINING;
@@ -228,45 +226,35 @@ export default async function Home() {
               <h2>Bring back one silent client. That one client pays for Thawlo.</h2>
               {settings.priceText && <p className="price-text">{settings.priceText}</p>}
             </div>
-            <div className="pricing">
-              <div className="price-card">
-                <span className="mono c-ice">{trialOn ? "Free + 7-day trial" : freeCheckOn ? "Free check" : "Start here"}</span>
-                <p className="price">$0</p>
-                <p className="price-for">See it work on your own ghost first.</p>
-                <ul>
-                  {freeCheckOn && <li>1 full check free today, no sign-up</li>}
-                  {trialOn && <li>7-day trial: bring back 5 clients</li>}
-                  <li>Reply chance, why silent, 3 messages</li>
-                  <li>Helpful note + answers if they push back</li>
-                  <li>Saved list, see who replied</li>
-                  {trialOn && <li>No card upfront</li>}
-                </ul>
-                {trialOn ? (
-                  <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>
-                ) : (
-                  <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>
-                )}
+            <div className="trial-strip">
+              <div>
+                <span className="mono c-ice">{trialOn ? "Free first" : "Start here"}</span>
+                <p><strong>$0 to start.</strong> {freeCheckOn ? "1 full check free today, no sign-up. " : ""}{trialOn ? "7-day trial, bring back 5 clients, no card upfront." : ""}</p>
               </div>
+              {trialOn && <a className="btn btn-ghost" href="/login?tab=up&next=trial">Start free trial</a>}
+            </div>
+            <div className="pricing pricing-two">
               <div className="price-card">
-                <span className="mono c-amber">14-day sprint</span>
-                <p className="price">$29 <small>once</small></p>
-                <p className="price-for">Many silent clients? Clear them fast.</p>
+                <span className="mono c-revive">Monthly</span>
+                <p className="price">$9.99 <small>/month</small></p>
+                <p className="price-for">Start small. Cancel anytime.</p>
                 <ul>
-                  <li>Bring back 15 clients in 14 days</li>
-                  <li>Up to 5 clients a day</li>
-                  <li>Everything: helpful note, answers, your voice</li>
+                  <li>5 clients a day, 50 a month</li>
+                  <li>Why silent, reply chance, 3 messages</li>
+                  <li>Helpful note + answers for "too much" and "later"</li>
+                  <li>Messages in your own voice</li>
                   <li>Saved list, who replied, what to do next</li>
-                  <li>$29 credited toward founding</li>
                   <li>14-day money-back guarantee</li>
                 </ul>
-                <a className="btn btn-ghost" href={sprintUrl}>Start 14-day sprint</a>
+                <p className="price-note">5 months of monthly = $49.95. That is already more than founding.</p>
+                <a className="btn btn-ghost" href={monthlyUrl}>Start monthly · $9.99</a>
               </div>
               <div className="price-card featured">
                 <span className="mono">
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
                 <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
-                <p className="price-for">Pay once. Bring clients back for as long as Thawlo runs.</p>
+                <p className="price-for">Pay once. Never pay again. The smart choice if you will use Thawlo for 5 months or more.</p>
                 <ul>
                   <li>10 clients a day, 100 a month, for life</li>
                   <li>Why silent, reply chance, 3 messages</li>
@@ -277,21 +265,8 @@ export default async function Home() {
                   <li>Saved list, who replied, what to do next</li>
                   <li>Founding updates, price locked forever</li>
                 </ul>
+                <p className="price-note">Less than 5 months of monthly. Then it is free, for life.</p>
                 <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
-              </div>
-              <div className="price-card">
-                <span className="mono c-revive">Monthly</span>
-                <p className="price">$19 <small>/month</small></p>
-                <p className="price-for">New silent clients every month? This is for you.</p>
-                <ul>
-                  <li>5 clients a day, 50 a month</li>
-                  <li>Everything: helpful note, answers, your voice</li>
-                  <li>Saved list, who replied, what to do next</li>
-                  <li>Limit starts fresh every day and month</li>
-                  <li>Cancel anytime</li>
-                  <li>14-day money-back guarantee</li>
-                </ul>
-                <a className="btn btn-ghost" href={monthlyUrl}>Start monthly</a>
               </div>
             </div>
             <div className="guarantee-card">
@@ -328,7 +303,7 @@ export default async function Home() {
               </details>
               <details>
                 <summary>Is it too expensive?</summary>
-                <p>Founding is $49 once. Monthly is $19. One silent client who replies and pays is usually worth far more than that. And you do not have to guess: {freeCheckOn ? "run the free check first, " : ""}{trialOn ? "use the 7-day trial with no card, " : ""}and every paid plan has a 14-day money-back guarantee.</p>
+                <p>Monthly is $9.99. Founding is $49 once, less than 5 months of monthly, then free for life. One silent client who replies and pays is usually worth far more than that. And you do not have to guess: {freeCheckOn ? "run the free check first, " : ""}{trialOn ? "use the 7-day trial with no card, " : ""}and every paid plan has a 14-day money-back guarantee.</p>
               </details>
               <details>
                 <summary>Will it spam my clients?</summary>

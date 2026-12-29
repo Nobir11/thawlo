@@ -550,3 +550,10 @@ footer a:hover { color: var(--ink); }
   #demo-result .no-print,.no-print{display:none!important}
   #demo-result input[type="checkbox"]{accent-color:#111}
 }
+
+/* pricing two-card */
+.pricing-two{grid-template-columns:repeat(2,1fr);max-width:860px;margin-inline:auto}
+@media(max-width:900px){.pricing-two{grid-template-columns:1fr}}
+.trial-strip{max-width:860px;margin:0 auto 16px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid rgba(125,216,240,.4);border-radius:18px;padding:18px 22px;background:rgba(125,216,240,.06)}
+.trial-strip p{color:var(--muted);margin-top:6px}
+.price-note{color:var(--amber,#ffb020);font-size:14px;margin:0 0 16px;line-height:1.5}

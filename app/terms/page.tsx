@@ -14,8 +14,7 @@ export default function Terms() {
       <ul>
         <li>Free: 1 full check a day, no sign-up.</li>
         <li>7-day free trial: bring back 5 clients. No card.</li>
-        <li>14-day sprint: $29 once. 5 clients a day, 15 clients in 14 days.</li>
-        <li>Monthly: $19 a month. 5 clients a day, 50 clients a month. Cancel anytime.</li>
+        <li>Monthly: $9.99 a month. 5 clients a day, 50 clients a month. Cancel anytime.</li>
         <li>Founding: $49 once (normal price $97). 10 clients a day, 100 clients a month, for as long as Thawlo runs. Only 25 founding spots.</li>
         <li>Unused limits do not carry to the next day or month. Limits keep quality high and costs honest.</li>
       </ul>
