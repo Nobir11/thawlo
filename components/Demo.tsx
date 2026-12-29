@@ -8,6 +8,8 @@ import type { DiagnoseResponse } from "@/lib/types";
 const MAX = 12_000;
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+const foundingUrl =
+  process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 
 export default function Demo() {
   const [thread, setThread] = useState("");
@@ -222,6 +224,11 @@ export default function Demo() {
                 <p>{o.reply}</p>
               </div>
             ))}
+          </div>
+
+          <div className="result-cta">
+            <a className="btn btn-primary" href={foundingUrl}>Get full revival · $49 once</a>
+            <p className="microcopy">Regular $97 · 14-day money-back guarantee · Checkout is name + email + pay. Sign-in comes after, by magic link.</p>
           </div>
 
           <p className="manual-note">
