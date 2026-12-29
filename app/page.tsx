@@ -43,7 +43,7 @@ export default function Home() {
                 <a className="btn btn-primary" href="#demo">Run my free diagnosis →</a>
                 <a className="btn btn-ghost" href="#sample">See a sample revival</a>
               </div>
-              <p className="microcopy">Free · No sign-up · About 40 seconds</p>
+              <p className="microcopy">Free · No sign-up · 7-day trial, no card · About 40 seconds</p>
             </div>
 
             <div className="panel" aria-label="Example: a silent thread thawed">
@@ -176,22 +176,22 @@ export default function Home() {
         {/* How it works */}
         <section style={{ paddingTop: 0 }}>
           <div className="wrap">
-            <div className="section-head"><h2>Three steps. No automation.</h2></div>
+            <div className="section-head"><h2>Paste. Diagnose. Send. That is all.</h2></div>
             <div className="steps">
               <div className="step">
                 <span className="mono">Step 1</span>
                 <h3>Paste</h3>
-                <p>The silent DM or email thread.</p>
+                <p>One silent thread. No sign-up, no form.</p>
               </div>
               <div className="step">
                 <span className="mono">Step 2</span>
                 <h3>Diagnose</h3>
-                <p>Score, stall reason, 3 touches.</p>
+                <p>Score, stall reason, 3 touches. Instantly.</p>
               </div>
               <div className="step">
                 <span className="mono">Step 3</span>
                 <h3>Send it yourself</h3>
-                <p>Your account. Your voice. One lead at a time.</p>
+                <p>Your account. Your voice. Manual send only.</p>
               </div>
             </div>
             <div className="center-cta">
@@ -204,17 +204,17 @@ export default function Home() {
         <section id="pricing" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
-              <h2>One revived client pays for years of Thawlo.</h2>
+              <h2>Revive one silent deal. It pays for Thawlo many times over.</h2>
             </div>
             <div className="pricing">
               <div className="price-card">
-                <span className="mono">Free diagnosis</span>
+                <span className="mono">Free diagnosis + 7-day trial</span>
                 <p className="price">$0</p>
                 <ul>
-                  <li>1 full diagnosis</li>
-                  <li>Thaw score + stall reason</li>
-                  <li>3-touch revival sequence</li>
-                  <li>No sign-up</li>
+                  <li>Free diagnosis now, no sign-up</li>
+                  <li>7-day trial: 5 full revivals</li>
+                  <li>No card upfront, magic-link sign-in</li>
+                  <li>First revival in under a minute</li>
                 </ul>
                 <a className="btn btn-ghost" href="#demo">Run free diagnosis</a>
               </div>
@@ -222,14 +222,18 @@ export default function Home() {
                 <span className="mono">
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
-                <p className="price">$69 <small>once</small></p>
-                <ul>
-                  <li>25 diagnoses every month</li>
-                  <li>Re-entry asset + objection replies</li>
-                  <li>Founding price locked forever</li>
-                  <li>Direct founder support</li>
+                <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
+                <ul className="stack">
+                  <li><span>Revival agent · 25 runs/month, for life</span><b>$228/yr value</b></li>
+                  <li><span>Re-entry asset builder</span><b>$97</b></li>
+                  <li><span>Objection reply bank</span><b>$49</b></li>
+                  <li><span>Past-client reactivation campaign</span><b>$97</b></li>
+                  <li><span>Voice-match profile</span><b>$49</b></li>
+                  <li><span>Founding updates, locked price</span><b>Included</b></li>
+                  <li className="total"><span>Total value</span><b>$520</b></li>
                 </ul>
-                <a className="btn btn-primary" href={foundingUrl}>Claim founding access</a>
+                <a className="btn btn-primary" href={foundingUrl}>Get full revival · $49</a>
+                <p className="microcopy" style={{ textAlign: "center" }}>One click to checkout · Name + email + pay · No account first</p>
               </div>
               <div className="price-card">
                 <span className="mono">Monthly</span>
@@ -244,7 +248,7 @@ export default function Home() {
               </div>
             </div>
             <p className="guarantee">
-              $19 × 12 = $228 a year. Founding is $69 once. If Thawlo never revives a single thread for you, email us within 14 days for a refund.
+              14-day money-back guarantee, unconditional. Email within 14 days, full refund, no forms, no questions. Founding is capped at 25 spots and 25 runs a month so quality stays honest. Regular price $97 after the founding cohort.
             </p>
           </div>
         </section>
@@ -266,7 +270,7 @@ export default function Home() {
               </details>
               <details>
                 <summary>What does founding lifetime mean?</summary>
-                <p>Pay $69 once, keep 25 diagnoses a month for as long as Thawlo runs, at no further cost. It is capped at 25 runs a month so quality and costs stay honest. Only 25 founding spots exist at this price.</p>
+                <p>Pay $49 once (regular $97), keep 25 diagnoses a month for as long as Thawlo runs, at no further cost. It is capped at 25 runs a month so quality and costs stay honest. Only 25 founding spots exist at this price. After payment you sign in with Google or a magic link sent to your checkout email. No password to create.</p>
               </details>
               <details>
                 <summary>What if it revives nothing?</summary>
@@ -289,7 +293,7 @@ export default function Home() {
             <h2>Thaw one lead today.</h2>
             <p className="microcopy" style={{ fontSize: 16 }}>The thread you are thinking of right now. That one.</p>
             <a className="btn btn-primary" href="#demo">Run my free diagnosis</a>
-            <p className="microcopy">Free · No sign-up · About 40 seconds</p>
+            <p className="microcopy">Free · No sign-up · 7-day trial, no card · About 40 seconds</p>
           </div>
         </section>
       </main>
@@ -303,6 +307,10 @@ export default function Home() {
             <a href="#pricing">Pricing</a>
             {" · "}
             <a href="#faq">FAQ</a>
+            {" · "}
+            <a href="/privacy">Privacy</a>
+            {" · "}
+            <a href="/terms">Terms</a>
           </span>
         </div>
       </footer>
