@@ -150,6 +150,9 @@ export default function DashboardPage() {
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
   const [stageFilter, setStageFilter] = useState<"all" | Stage>("all");
   const [followForm, setFollowForm] = useState({ clientId: "", title: "", message: "", dueAt: "", channel: "email" });
+  const [refund, setRefund] = useState({ reason: "", detail: "" });
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [notif, setNotif] = useState(() => typeof window !== "undefined" && localStorage.getItem("thawlo-notif") !== "off");
 
   const loadCrm = useCallback(async (tok: string) => {
     const res = await fetch("/api/clients", { headers: { Authorization: `Bearer ${tok}` } }).catch(() => null);
@@ -306,6 +309,16 @@ export default function DashboardPage() {
     if (await crmWrite(`/api/followups?id=${f.id}`, "DELETE")) setNotice("Follow-up deleted.");
   }
 
+  async function accountAction(body: any) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      setNotice(data.message || data.error || "Done.");
+      if (res.ok && body.action === "delete-data") await load(token);
+    } catch { setNotice("Could not do that. Try again."); }
+    finally { setBusy(false); }
+  }
   async function logout() { await signOut(); window.location.href = "/"; }
 
   if (!me) return <main className="auth-wrap"><div className="auth-card"><h1>Thawlo</h1><p className="auth-sub">Loading your account…</p></div></main>;
@@ -446,6 +459,14 @@ export default function DashboardPage() {
           {me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}
           {profile.goal ? <><br />Goal: {profile.goal}</> : null}
         </p>
+        {plan && plan !== "trial" ? (
+          <div className="plan-badge" role="status">
+            <b>{plan === "founding" ? "Founding member" : "Monthly member"}</b>
+            <span>{plan === "founding" ? "Unlocked for life: 100 credits a month, full client system, exports, Google tools." : "Unlocked: 50 credits a month, client system, exports, Google tools. Cancel anytime on Gumroad."}</span>
+          </div>
+        ) : plan === "trial" ? (
+          <div className="plan-badge trial" role="status"><b>Free trial on</b><span>5 credits for 7 days. No card. Pick a plan below when it works.</span></div>
+        ) : null}
         <div className="greeting-edit">
           <label>Your name
             <input value={profile.displayName} maxLength={80}
@@ -455,11 +476,30 @@ export default function DashboardPage() {
           <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
         </div>
         <nav className="dash-jump" aria-label="Dashboard sections">
-          <a href="#today">Today</a><a href="#clients">Clients</a><a href="#followups">Follow-ups</a>
-          <a href="#revivals">Silent clients</a><a href="#activity">Activity</a><a href="#profile">Profile</a>
-          <a href="#exports">Exports</a><a href="#tools">Tools</a>
+          <a href="#today">Today</a><a href="#clients">Clients</a><a href="#credits">Credits</a>
+          <a href="#billing">Billing</a><a href="#settings">Settings</a>
         </nav>
 
+        {plan && plan !== "trial" && (
+          <div className="welcome-universe">
+            <span className="mono">Welcome to your Thawlo home</span>
+            <h2>{plan === "founding" ? "You are in for life, " + firstName + "." : "You are in, " + firstName + "."}</h2>
+            <p>Everything is open now: {me.credits?.balance ?? q.remainingPeriod} credits ready, your client system, follow-up plan, exports and Google tools. One next action: check your most valuable silent client.</p>
+            <div className="unlocked-row">
+              <span>✓ Credits</span><span>✓ Client CRM</span><span>✓ Follow-ups</span><span>✓ PDF / Sheet / Doc</span><span>✓ Google tools</span><span>✓ Billing</span>
+            </div>
+            <a className="btn btn-primary" href="/#demo">Check a silent client →</a>
+          </div>
+        )}
+        {(!plan || plan === "trial") && (
+          <div className="locked-preview">
+            <span className="mono">After payment, this home opens fully</span>
+            <div className="unlocked-row locked">
+              <span>🔒 50-100 credits a month</span><span>🔒 Full client CRM</span><span>🔒 Follow-up plan</span><span>🔒 PDF / Sheet / Doc</span><span>🔒 Google tools</span>
+            </div>
+            <p>Monthly $9.99 or founding $49 once. 7-day money-back promise with a real reason.</p>
+          </div>
+        )}
         {notice && <p className="auth-notice" role="status">{notice}</p>}
 
         {setupNeeded && (
@@ -744,9 +784,9 @@ export default function DashboardPage() {
           <div className="dash-card">
             <span className="mono">What each plan gives</span>
             <ul className="plan-limits">
-              <li className={plan === "trial" ? "on" : ""}>Trial · 5 clients in 7 days</li>
-              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $9.99 · 5 a day, 50 clients a month</li>
-              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 10 a day, 100 clients a month, for life</li>
+              <li className={plan === "trial" ? "on" : ""}>Trial · 5 credits in 7 days</li>
+              <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $9.99 · 50 credits a month, max 5 a day</li>
+              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 100 credits a month, max 10 a day, for life</li>
             </ul>
           </div>
         </div>
@@ -887,7 +927,73 @@ export default function DashboardPage() {
           <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button>
         </div>
 
-        <h2 className="dash-h2" id="exports">Exports and report</h2>
+        
+        <h2 className="dash-h2" id="credits">Credits</h2>
+        <div className="dash-grid">
+          <div className="dash-card quota-card">
+            <span className="mono">Credit balance</span>
+            <strong>{me.credits?.balance ?? q.remainingPeriod} credits left</strong>
+            <Bar used={me.credits?.used ?? q.usedPeriod} total={me.credits?.total ?? q.period} label="Used this period" />
+            <p>1 credit = 1 silent-client check. {me.credits?.dailyBalance ?? q.remainingToday} of {me.credits?.dailyTotal ?? q.daily} daily credits left today. Balance starts fresh {fmt(me.credits?.resetAt || q.periodResetAt)}. Unused credits do not carry over.</p>
+          </div>
+          <div className="dash-card">
+            <span className="mono">Recent credit use</span>
+            {(me.credits?.history ?? []).length === 0 ? <p>No checks yet. Your first check will show here, 1 credit at a time.</p> : (
+              <ul className="credit-history">{me.credits.history.slice(0, 8).map((h: any, i: number) => (
+                <li key={i}><span>Silent-client check</span><b>-1 credit</b><span className="mono">{fmtDate(h.at)}</span></li>))}
+              </ul>)}
+          </div>
+        </div>
+
+        <h2 className="dash-h2" id="billing">Billing and receipts</h2>
+        <div className="dash-card">
+          {(me.billing ?? []).length === 0 ? (
+            <p>No payment on this account yet. When you pay, your plan, amount, date and sale number show here. Gumroad also emails your receipt.</p>
+          ) : (
+            <ul className="billing-list">{me.billing.map((b: any, i: number) => (
+              <li key={i}>
+                <div><b>{b.plan === "founding" ? "Founding lifetime" : b.plan === "monthly" ? "Monthly" : "Free trial"}</b>
+                <span className={`status-chip st-${b.status === "active" ? "replied" : "closed"}`}>{b.status}</span></div>
+                <p>{b.amount} · {fmtDate(b.createdAt)} · Sale {String(b.saleId).slice(0, 18)} · via {b.provider}
+                {b.plan === "monthly" && b.status === "active" ? " · Renews monthly on Gumroad. Cancel anytime from your Gumroad receipt email." : ""}
+                {b.expiresAt ? ` · Ends ${fmtDate(b.expiresAt)}` : ""}</p>
+                <p><a className="link-btn" href="https://gumroad.com/library" target="_blank" rel="noreferrer">Receipt and cancel on Gumroad ↗</a></p>
+              </li>))}
+            </ul>)}
+          <p className="profile-note">7-day money-back: if Thawlo is not for you, ask within 7 days of payment with a real reason. Fair use applies, see <a className="link-btn" href="/terms">Terms</a>. We reply within 2 business days.</p>
+          <div className="crm-form">
+            <label>Refund reason
+              <select value={refund.reason} onChange={(e) => setRefund({ ...refund, reason: e.target.value })}>
+                <option value="">Pick a reason</option>
+                <option value="did-not-work-for-me">It did not work for me</option>
+                <option value="bought-by-mistake">Bought by mistake</option>
+                <option value="too-expensive">Too expensive right now</option>
+                <option value="missing-feature">A feature I need is missing</option>
+                <option value="other">Other</option>
+              </select></label>
+            <label className="wide">Tell us what happened
+              <textarea rows={3} maxLength={1000} value={refund.detail} onChange={(e) => setRefund({ ...refund, detail: e.target.value })} placeholder="What did you try? What went wrong?" /></label>
+          </div>
+          <button className="btn btn-ghost" disabled={busy} onClick={() => accountAction({ action: "refund-request", ...refund })}>Ask for a refund</button>
+        </div>
+
+        <h2 className="dash-h2" id="settings">Account settings</h2>
+        <div className="dash-card">
+          <ul className="settings-list">
+            <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
+            <li><div><b>Password</b><p>We email you a safe link to set a new password.</p></div>
+              <button className="btn btn-ghost btn-sm" onClick={async () => { const { forgotPassword } = await import("@/lib/auth-client"); await forgotPassword(me.user.email).catch(() => {}); setNotice("If this email has a password account, a reset link is on its way. Check spam too."); }}>Email me a reset link</button></li>
+            <li><div><b>Google</b><p>Connect Google in Integrations below for Sheets, Docs and Drive export.</p></div>
+              <a className="btn btn-ghost btn-sm" href="#tools">Open integrations</a></li>
+            <li><div><b>Follow-up reminders</b><p>Shown in your Today plan. Email reminders are not on yet, we will not pretend otherwise.</p></div>
+              <button className="btn btn-ghost btn-sm" onClick={() => { const v = !notif; setNotif(v); localStorage.setItem("thawlo-notif", v ? "on" : "off"); }}>{notif ? "On" : "Off"}</button></li>
+            <li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
+              <span className="delete-row"><input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} placeholder="Type DELETE" aria-label="Type DELETE to confirm" />
+              <button className="btn btn-ghost btn-sm danger" disabled={busy || deleteConfirm !== "DELETE"} onClick={() => accountAction({ action: "delete-data", confirm: deleteConfirm })}>Delete data</button></span></li>
+          </ul>
+        </div>
+
+<h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}
           ownerLabel={profile.displayName || me.user.email} />
 

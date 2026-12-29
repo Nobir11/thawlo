@@ -616,13 +616,13 @@ export default function Demo({
                 <a className="btn btn-ghost" href={foundingUrl} style={{ width: "100%", marginTop: 10 }}>
                   Or founding lifetime · $49 once
                 </a>
-                <p className="microcopy">Trial: bring back 5 clients in 7 days · Founding: 10 a day, 100 a month · Money back in 14 days if you are not happy</p>
+                <p className="microcopy">Trial: bring back 5 clients in 7 days · Founding: 10 a day, 100 a month · Money back in 7 days if you are not happy</p>
               </>
             ) : (
               <>
                 <p className="result-cta-title">Bring this client back. Then the next ones too.</p>
                 <a className="btn btn-primary" href={foundingUrl}>Get founding lifetime · $49 once</a>
-                <p className="microcopy">Founding: 10 a day, 100 a month, for as long as Thawlo runs · Money back in 14 days if you are not happy</p>
+                <p className="microcopy">Founding: 10 a day, 100 a month, for as long as Thawlo runs · Money back in 7 days if you are not happy</p>
               </>
             )}
           </div>
@@ -656,7 +656,7 @@ export default function Demo({
             <p>
               {popupText || (trialOn
                 ? "Start the 7-day free trial. Bring back 5 silent clients. No card. You send every message yourself."
-                : "Founding is $49 once, for as long as Thawlo runs. Money back in 14 days if you are not happy.")}
+                : "Founding is $49 once, for as long as Thawlo runs. Money back in 7 days if you are not happy.")}
             </p>
             {trialOn ? (
               <a className="btn btn-primary" href={trialUrl}>{popupCta || "Start 7-day free trial · no card"}</a>

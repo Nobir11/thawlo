@@ -280,7 +280,7 @@ export default async function Home() {
                   <li>Client list with follow-up reminders, so no one slips away</li>
                   <li>Your profile + voice, saved once, used in every message</li>
                   <li>Who replied, who is still silent, what to do next</li>
-                  <li>14-day money-back guarantee</li>
+                  <li>7-day money-back promise</li>
                 </ul>
                 <p className="price-note">5 months of monthly = $49.95. That is already more than founding.</p>
                 <a className="btn btn-ghost" href={monthlyUrl}>Start monthly · $9.99</a>
@@ -309,10 +309,10 @@ export default async function Home() {
             </div>
             <PromoBox foundingUrl={foundingUrl} monthlyUrl={monthlyUrl} />
             <div className="guarantee-card">
-              <span className="mono c-revive">14-day money-back guarantee</span>
+              <span className="mono c-revive">7-day money-back promise</span>
               <h3>Not happy? You get your money back.</h3>
-              <p>Full refund. No forms, no questions, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
-              <span className="guarantee-mail">Email us within 14 days</span>
+              <p>Full refund. Tell us the real reason, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
+              <span className="guarantee-mail">Email us within 7 days</span>
             </div>
           </div>
         </section>
@@ -338,11 +338,11 @@ export default async function Home() {
               </details>
               <details>
                 <summary>What if no client replies?</summary>
-                <p>Email us within 14 days. You get your money back. No forms. No questions. And if Thawlo honestly says a client is lost, that also saves your time.</p>
+                <p>Email us within 7 days. You get your money back. Tell us the real reason and we make it right. And if Thawlo honestly says a client is lost, that also saves your time.</p>
               </details>
               <details>
                 <summary>Is it too expensive?</summary>
-                <p>Monthly is $9.99. Founding is $49 once, less than 5 months of monthly, then free for life. One silent client who replies and pays is usually worth far more than that. And you do not have to guess: {freeCheckOn ? "run the free check first, " : ""}{trialOn ? "use the 7-day trial with no card, " : ""}and every paid plan has a 14-day money-back guarantee.</p>
+                <p>Monthly is $9.99. Founding is $49 once, less than 5 months of monthly, then free for life. One silent client who replies and pays is usually worth far more than that. And you do not have to guess: {freeCheckOn ? "run the free check first, " : ""}{trialOn ? "use the 7-day trial with no card, " : ""}and every paid plan has a 7-day money-back promise.</p>
               </details>
               <details>
                 <summary>Will it spam my clients?</summary>
@@ -384,7 +384,7 @@ export default async function Home() {
                 <span className="logo-word">Thawlo</span>
               </a>
               <p>Client went silent? Paste the chat, see why, and send the message that brings them back. You send every message yourself.</p>
-              <span className="footer-chip">14-day money-back guarantee</span>
+              <span className="footer-chip">7-day money-back promise</span>
             </div>
             <nav className="footer-col" aria-label="Product">
               <h3>Product</h3>

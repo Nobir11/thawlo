@@ -187,7 +187,7 @@ export default function LoginPage() {
           <li><b>Your voice</b> · sounds like you, you send it yourself</li>
           <li><b>Saved</b> · your limit, your list, what to do next</li>
         </ul>
-        <p className="microcopy">Founding $49 once, for life · 10 clients a day, 100 a month · Money back in 14 days</p>
+        <p className="microcopy">Founding $49 once, for life · 10 clients a day, 100 a month · Money back in 7 days</p>
       </aside>
       <div className="auth-card">
         <h1>{tab === "in" ? "Welcome back" : "Create your account"}</h1>

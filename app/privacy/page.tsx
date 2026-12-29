@@ -27,7 +27,7 @@ export default function Privacy() {
       <p>Payment runs through Gumroad or Whop. Your card never touches Thawlo. We only get your email, your plan, and a sale number, so we can open your access.</p>
 
       <h2>Delete everything</h2>
-      <p>Email nobir.contact@gmail.com from your account email. We delete your account, your plan, and your saved clients. Money back follows the 14-day promise in the Terms.</p>
+      <p>Email nobir.contact@gmail.com from your account email. We delete your account, your plan, and your saved clients. Money back follows the 7-day promise in the Terms.</p>
 
       <p style={{ marginTop: 36 }}><a className="link-btn" href="/">← Back to Thawlo</a></p>
     </main>

@@ -271,3 +271,60 @@ export async function saveVoiceProfile(userId: string, email: string, profile: R
     return res.ok;
   } catch { return false; }
 }
+
+/** Billing rows for the signed-in user: every plan/payment we know, any status. */
+export type BillingRow = {
+  plan: string; status: string; provider: string; saleId: string;
+  amount: string; createdAt: string; expiresAt: string | null;
+};
+const PLAN_AMOUNT: Record<string, string> = { founding: "$49.00 once", monthly: "$9.99 / month", trial: "$0 (free trial)" };
+export async function billingHistory(userId: string, email: string): Promise<BillingRow[]> {
+  if (!configured()) return [];
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/entitlements?or=(user_id.eq.${userId},email.ilike.${encodeURIComponent(email)})&select=plan,status,provider,provider_sale_id,created_at,expires_at&order=created_at.desc&limit=20`;
+    const res = await fetch(url, { headers: headers(), cache: "no-store" });
+    if (!res.ok) return [];
+    const rows = (await res.json()) as Array<any>;
+    return rows.map((r) => ({
+      plan: r.plan, status: r.status, provider: r.provider,
+      saleId: r.provider_sale_id, amount: PLAN_AMOUNT[r.plan] || "",
+      createdAt: r.created_at, expiresAt: r.expires_at,
+    }));
+  } catch { return []; }
+}
+/** Recent credit spends: 1 credit = 1 silent-client check. */
+export async function creditHistory(userId: string): Promise<Array<{ at: string; kind: string }>> {
+  if (!configured()) return [];
+  try {
+    const url = `${process.env.SUPABASE_URL}/rest/v1/usage_events?user_id=eq.${userId}&kind=eq.diagnosis&select=created_at,kind&order=created_at.desc&limit=20`;
+    const res = await fetch(url, { headers: headers(), cache: "no-store" });
+    if (!res.ok) return [];
+    return ((await res.json()) as Array<any>).map((r) => ({ at: r.created_at, kind: r.kind }));
+  } catch { return []; }
+}
+/** Refund request lands in feedback (admin reads it). Reason required. */
+export async function saveRefundRequest(email: string, reason: string, detail: string): Promise<boolean> {
+  if (!configured()) return false;
+  try {
+    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/feedback`, {
+      method: "POST", headers: headers(), cache: "no-store",
+      body: JSON.stringify({ email, message: `[REFUND REQUEST] Reason: ${reason}\n${detail}`.slice(0, 2000) }),
+    });
+    return res.ok;
+  } catch { return false; }
+}
+/** Delete the user's own saved data (not the auth account, not billing rows). */
+export async function deleteUserData(userId: string): Promise<boolean> {
+  if (!configured()) return false;
+  const tables = ["clients", "followups", "revivals", "usage_events", "google_connections", "outcome_events"];
+  let ok = true;
+  for (const t of tables) {
+    try {
+      const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${t}?user_id=eq.${userId}`, {
+        method: "DELETE", headers: headers(), cache: "no-store",
+      });
+      if (!res.ok && res.status !== 404) ok = false;
+    } catch { ok = false; }
+  }
+  return ok;
+}
