@@ -70,7 +70,9 @@ const KEY_MAP: Record<string, { field: keyof SiteSettings; max: number }> = {
   heroCta: { field: "heroCta", max: 80 },
 };
 
+let settingsCache: { at: number; value: SiteSettings } | null = null;
 export async function getSettings(): Promise<SiteSettings> {
+  if (settingsCache && Date.now() - settingsCache.at < 60_000) return settingsCache.value;
   const rows = await sbGet<{ key: string; value: string }>("site_settings?select=key,value");
   if (!rows) return { ...DEFAULT_SETTINGS };
   const out = { ...DEFAULT_SETTINGS };
@@ -78,5 +80,6 @@ export async function getSettings(): Promise<SiteSettings> {
     const spec = KEY_MAP[r.key];
     if (spec) out[spec.field] = String(r.value || "").slice(0, spec.max);
   }
+  settingsCache = { at: Date.now(), value: out };
   return out;
 }
