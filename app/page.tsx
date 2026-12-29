@@ -1,16 +1,19 @@
 import Demo from "@/components/Demo";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
+import { getSettings } from "@/lib/admin";
 
 const foundingUrl =
   process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 const monthlyUrl =
   process.env.NEXT_PUBLIC_MONTHLY_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20monthly";
-const foundingRemaining = process.env.FOUNDING_REMAINING;
-
-export default function Home() {
+export default async function Home() {
+  const settings = await getSettings();
+  const foundingRemaining = settings.foundingSpots || process.env.FOUNDING_REMAINING;
   return (
     <>
+      {settings.maintenance && <div className="site-banner" role="status">{settings.maintenance}</div>}
+      {settings.announcement && <div className="site-banner">{settings.announcement}</div>}
       <header className="nav">
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
