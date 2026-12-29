@@ -1,8 +1,11 @@
+import { createHash } from "crypto";
 /**
  * Promo codes. A promo NEVER grants access by itself.
  * Flow: validate here -> checkout on Gumroad with ?offer_code=CODE
- * (card still required at Gumroad, even at 100% off) -> access only
- * from the verified Gumroad webhook license check.
+ * -> access only from the verified Gumroad webhook license check.
+ * Card truth (verified 2026-12-29): at $0 total (100% off) Gumroad
+ * shows NO card field. Keep customer codes at 99% max so a small
+ * charge remains and a card is required; 100% is test-only.
  */
 export type PromoPlan = "monthly" | "founding" | "both";
 export type Promo = {
@@ -69,4 +72,30 @@ export async function claimPromoUse(code: string, saleId: string, email: string,
     if (!res.ok) return false;
     return (await res.json()) === true;
   } catch { return false; }
+}
+
+
+/** Log a validate attempt / checkout click. IP stored only as salted hash. Graceful pre-migration. */
+export async function logPromoAttempt(code: string, plan: string, kind: "validate" | "checkout_click", valid: boolean, ip: string): Promise<void> {
+  if (!configured()) return;
+  const clean = code.trim().toUpperCase().slice(0, 32);
+  if (!clean) return;
+  const ipHash = createHash("sha256").update(`${process.env.SUPABASE_SERVICE_ROLE_KEY}:${ip}`).digest("hex").slice(0, 32);
+  try {
+    await fetch(`${process.env.SUPABASE_URL}/rest/v1/promo_attempts`, {
+      method: "POST", headers: headers(), cache: "no-store",
+      body: JSON.stringify({ code: clean, plan, kind, valid, ip_hash: ipHash }),
+    });
+  } catch { /* tracking must never break checkout */ }
+}
+
+/** Attach sale amount/percent to a claimed promo use (revenue tracking). */
+export async function recordPromoAmount(saleId: string, amountCents: number | null, percentOff: number | null): Promise<void> {
+  if (!configured() || !saleId) return;
+  try {
+    await fetch(`${process.env.SUPABASE_URL}/rest/v1/promo_uses?sale_id=eq.${encodeURIComponent(saleId)}`, {
+      method: "PATCH", headers: headers(), cache: "no-store",
+      body: JSON.stringify({ amount_cents: amountCents, percent_off: percentOff }),
+    });
+  } catch { /* graceful pre-migration */ }
 }

@@ -61,10 +61,10 @@ export default function PromoBox({ foundingUrl, monthlyUrl }: { foundingUrl: str
         <div className="promo-msg promo-good" role="status">
           <p><strong>{result.percentOff}% off applied.</strong> ${result.priceBefore?.toFixed(2)} → <strong>${result.priceAfter?.toFixed(2)}</strong>{plan === "monthly" ? "/month" : " once"}</p>
           <p>{result.note}</p>
-          {checkout && <a className="btn btn-primary" href={checkout}>Continue to Gumroad checkout</a>}
+          {checkout && <a className="btn btn-primary" href={checkout} onClick={() => { try { navigator.sendBeacon("/api/promo", new Blob([JSON.stringify({ code: result.code, plan, action: "click" })], { type: "application/json" })); } catch { /* tracking only */ } }}>Continue to Gumroad checkout</a>}
         </div>
       )}
-      <p className="microcopy">A card is required at Gumroad checkout, even with a 100% code. No access is given by a code alone.</p>
+      <p className="microcopy">Checkout is on Gumroad. A card is required there while any amount is due. No access is given by a code alone.</p>
     </div>
   );
 }

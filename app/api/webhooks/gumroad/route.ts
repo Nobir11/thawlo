@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { grantEntitlement } from "@/lib/entitlement";
-import { claimPromoUse } from "@/lib/promo";
+import { claimPromoUse, lookupPromo, recordPromoAmount } from "@/lib/promo";
 import { clientIp, rateLimit, cleanEmail } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -76,6 +76,13 @@ export async function POST(req: Request) {
   if (!granted) return NextResponse.json({ error: "Could not save entitlement." }, { status: 502 });
   // Track promo use only after a verified, non-refunded sale.
   let promoClaimed = false;
-  if (!revoked && offerCode) promoClaimed = await claimPromoUse(offerCode, saleId, email, plan);
+  if (!revoked && offerCode) {
+    promoClaimed = await claimPromoUse(offerCode, saleId, email, plan);
+    if (promoClaimed) {
+      const priceCents = Number(form.get("price"));
+      const promo = await lookupPromo(offerCode);
+      await recordPromoAmount(saleId, Number.isFinite(priceCents) ? Math.round(priceCents) : null, promo?.percentOff ?? null);
+    }
+  }
   return NextResponse.json({ ok: true, granted, promoClaimed });
 }
