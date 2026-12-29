@@ -40,7 +40,7 @@ export default async function Home() {
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="logo-img" src="/thawlo-logo.webp" alt="" width={34} height={34} fetchPriority="high" decoding="async" />
+            <img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} fetchPriority="high" decoding="async" />
             <span className="logo-word">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
@@ -380,7 +380,7 @@ export default async function Home() {
             <div className="footer-brand">
               <a className="logo" href="#top" aria-label="Thawlo home">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="logo-img" src="/thawlo-logo.webp" alt="" width={38} height={38} loading="lazy" decoding="async" />
+                <img className="logo-img" src="/thawlo-logo.png" alt="" width={38} height={38} loading="lazy" decoding="async" />
                 <span className="logo-word">Thawlo</span>
               </a>
               <p>Client went silent? Paste the chat, see why, and send the message that brings them back. You send every message yourself.</p>
