@@ -21,12 +21,14 @@ export type Entitlement = {
 export function quotaFor(ent: Entitlement): { daily: number; period: number; periodLabel: string } {
   if (ent.plan === "trial") return { daily: 5, period: 5, periodLabel: "clients in your trial" };
   if (ent.plan === "monthly") return { daily: 5, period: ent.runsPerMonth || 50, periodLabel: "clients this month" };
+  if (ent.runsPerMonth >= 100000) return { daily: ent.runsPerMonth, period: ent.runsPerMonth, periodLabel: "clients this month" }; // owner unlimited
   return { daily: 10, period: 100, periodLabel: "clients this month" }; // founding
 }
 export function planLabel(ent: Entitlement | null): string {
   if (!ent) return "Free";
   if (ent.plan === "trial") return "7-day free trial";
   if (ent.plan === "monthly") return "Monthly · $9.99/mo";
+  if (ent.runsPerMonth >= 100000) return "Owner · Lifetime unlimited";
   return "Founding · $49 once";
 }
 
