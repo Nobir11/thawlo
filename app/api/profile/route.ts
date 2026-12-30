@@ -44,6 +44,8 @@ export async function POST(req: Request) {
     xUrl: xUrl as string,
     headline: clean(body.headline, 160),
     goal: clean(body.goal, 300),
+    timezone: clean(body.timezone, 64),
+    notifications: body.notifications === "off" ? "off" : "on",
   };
   const ok = await saveVoiceProfile(user.id, user.email, profile);
   return NextResponse.json({ ok, profile }, { status: ok ? 200 : 500 });

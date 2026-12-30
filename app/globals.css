@@ -805,3 +805,24 @@ section{padding-top:72px;padding-bottom:72px}
 .side-cta{margin-top:10px;padding:11px 12px;font-weight:700}
 .dash-main{min-width:0}
 @media(max-width:820px){.dash-layout{grid-template-columns:1fr}.dash-side{position:sticky;top:64px;z-index:20;flex-direction:row;overflow-x:auto;scrollbar-width:none}.dash-side::-webkit-scrollbar{display:none}.side-cta{display:none}}
+
+/* ===== SIDEBAR POLISH 2026-12-30: sticky full height, premium highlight ===== */
+.dash-layout{align-items:start}
+.dash-side{position:sticky;top:86px;height:calc(100vh - 106px);max-height:calc(100vh - 106px);overflow-y:auto;scrollbar-width:thin;
+ background:linear-gradient(180deg,rgba(255,92,28,.10),rgba(255,255,255,.035) 38%,rgba(125,216,240,.06));
+ border:1px solid rgba(255,176,32,.22);box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+.dash-side button{position:relative;transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.dash-side button:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
+.dash-side button:focus-visible{outline:2px solid #ffb020;outline-offset:2px}
+.dash-side button.side-on{background:linear-gradient(90deg,#ff5c1c,#ffb020);color:#160b02;font-weight:800;
+ box-shadow:0 8px 24px rgba(255,92,28,.42),inset 0 1px 0 rgba(255,255,255,.45)}
+.dash-side button.side-on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:99px;background:#ffb020;box-shadow:0 0 14px rgba(255,176,32,.9)}
+.side-cta{border-radius:12px;background:rgba(255,92,28,.14);border:1px solid rgba(255,176,32,.35)}
+.side-cta:hover{background:rgba(255,92,28,.24)}
+.profile-hero{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.profile-hero b{font-size:20px}.profile-hero p{margin:2px 0 0;opacity:.75}
+.profile-hero .status-chip{margin-left:auto}
+.avatar-initials{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:18px;font-weight:900;font-size:21px;color:#160b02;
+ background:linear-gradient(135deg,#7dd8f0,#ffb020 58%,#ff5c1c);box-shadow:0 12px 28px rgba(255,92,28,.35)}
+@media(max-width:820px){.dash-side{top:64px;height:auto;max-height:none;overflow-y:hidden;overflow-x:auto}
+ .dash-side button:hover{transform:none}.dash-side button.side-on::before{left:10px;right:10px;top:auto;bottom:-6px;width:auto;height:3px}}

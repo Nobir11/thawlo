@@ -37,7 +37,7 @@ const CHANNELS = ["email", "linkedin", "instagram", "whatsapp", "x", "call", "ot
 
 const emptyProfile = {
   displayName: "", offer: "", voice: "", niche: "",
-  linkedinUrl: "", website: "", instagramUrl: "", xUrl: "", headline: "", goal: "",
+  linkedinUrl: "", website: "", instagramUrl: "", xUrl: "", headline: "", goal: "", timezone: "", notifications: "on",
 };
 const emptyClientForm = {
   name: "", company: "", email: "", phone: "", linkedinUrl: "", socialUrl: "",
@@ -457,7 +457,7 @@ export default function DashboardPage() {
         <span className="mono eyebrow">Your personal system</span>
         <h1>{greeting()}, {firstName}</h1>
         <p className="dash-sub">
-          {profile.headline ? `${profile.headline} · ` : ""}{me.user.email} · {me.planLabel}
+          {profile.headline ? `${profile.headline} · ` : ""}{me.planLabel}
           {me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}
           {profile.goal ? <><br />Goal: {profile.goal}</> : null}
         </p>
@@ -904,6 +904,11 @@ export default function DashboardPage() {
         </div>
 <div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
         <div className="dash-card profile-card">
+          <div className="profile-hero">
+            <span className="avatar-initials" aria-hidden="true">{(profile.displayName || firstName).trim().split(/\s+/).slice(0,2).map((w: string) => w[0]?.toUpperCase()).join("") || "T"}</span>
+            <div><b>{profile.displayName || firstName}</b><p>{profile.headline || me.planLabel}{profile.timezone ? ` · ${profile.timezone}` : ""}</p></div>
+            <span className="status-chip st-replied">{me.planLabel}</span>
+          </div>
           <p>Tell Thawlo who you are and how you talk. Your messages will sound like you, not like a robot.</p>
           <div className="profile-grid crm-profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
@@ -915,6 +920,14 @@ export default function DashboardPage() {
             <label>X link<input value={profile.xUrl} maxLength={500} onChange={(e) => setProfile({ ...profile, xUrl: e.target.value })} placeholder="x.com/you" /></label>
             <label>Your niche<input value={profile.niche} maxLength={120} onChange={(e) => setProfile({ ...profile, niche: e.target.value })} placeholder="Coaching, design, consulting..." /></label>
             <label className="wide">Your offer and price<input value={profile.offer} maxLength={500} onChange={(e) => setProfile({ ...profile, offer: e.target.value })} placeholder="90-day system, $1,500" /></label>
+            <label>Timezone<select value={profile.timezone} onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}>
+              <option value="">Auto (your device)</option>
+              {["Asia/Dhaka","Asia/Kolkata","Asia/Dubai","Europe/London","Europe/Berlin","America/New_York","America/Chicago","America/Los_Angeles","Australia/Sydney","UTC"].map((tz) => <option key={tz} value={tz}>{tz}</option>)}
+            </select></label>
+            <label>Notifications<select value={profile.notifications} onChange={(e) => { setProfile({ ...profile, notifications: e.target.value }); const v = e.target.value !== "off"; setNotif(v); localStorage.setItem("thawlo-notif", v ? "on" : "off"); }}>
+              <option value="on">On — follow-up reminders in Today</option>
+              <option value="off">Off</option>
+            </select></label>
             <label className="wide">Voice sample<textarea value={profile.voice} maxLength={2000} rows={3} onChange={(e) => setProfile({ ...profile, voice: e.target.value })} placeholder="Paste 2-3 messages in your normal tone." /></label>
           </div>
           <p className="profile-note">
@@ -1006,7 +1019,7 @@ export default function DashboardPage() {
 </div>
 <div hidden={view!=="exports"}><h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}
-          ownerLabel={profile.displayName || me.user.email} />
+          ownerLabel={profile.displayName || "Thawlo user"} />
 
         </div>
 <div hidden={view!=="tools"}><h2 className="dash-h2" id="tools">Integrations</h2>
