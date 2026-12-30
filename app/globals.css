@@ -1102,3 +1102,73 @@ h1,h2{letter-spacing:-.02em}
 @media(max-width:900px){.nav-home{top:10px;padding:0 10px}.nav-home .nav-inner{padding:8px 8px 8px 18px;gap:10px}.nav-home .nav-links{display:none}.nav-home .logo-word{font-size:22px}.nav-home .btn-pill{min-height:44px;padding:0 18px;font-size:14.5px}}
 @media(max-width:520px){.nav-home .nav-login{display:inline-block;font-size:14px}.nav-home .btn-pill{padding:0 14px;font-size:13.5px}.nav-home .logo-word{font-size:20px}.nav-home .nav-inner{padding-left:16px}}
 @media(max-width:380px){.nav-home .nav-login{display:none}}
+
+/* Header shadow seamless to top + premium first-visitor cards (2026-12-31) */
+body{background:linear-gradient(180deg,#eef2ff 0,#f5f8ff 180px,#fff 560px)}
+.nav-home{height:auto;top:0;padding:14px 18px 10px;background:linear-gradient(180deg,rgba(238,242,255,.96) 0%,rgba(238,242,255,.72) 62%,rgba(238,242,255,0) 100%)}
+.nav-home .nav-inner{box-shadow:0 18px 44px -22px rgba(79,70,229,.38),0 2px 10px rgba(17,24,39,.04),inset 0 1px 0 #fff}
+.hero-clean{margin-top:-8px;padding-top:72px;background:linear-gradient(180deg,rgba(238,242,255,0) 0,#ecfeff 58%,#fff 100%)}
+.motion-cards{padding:44px 0 14px}
+.motion-card{position:relative;overflow:hidden;padding:26px 24px;border-radius:24px;border:1px solid rgba(199,210,254,.75);background:linear-gradient(160deg,#fff 0%,#fbfcff 55%,#eef2ff 130%);box-shadow:0 20px 44px -28px rgba(79,70,229,.45),inset 0 1px 0 #fff}
+.motion-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#4f46e5,#14b8a6,#38bdf8);opacity:.85}
+.motion-card::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-70px;top:-80px;background:radial-gradient(circle,rgba(99,102,241,.16),transparent 68%)}
+.motion-card span{width:52px;height:52px;border-radius:16px;font-size:24px;background:linear-gradient(135deg,#4f46e5,#0d9488);color:#fff;box-shadow:0 12px 24px -10px rgba(79,70,229,.65);position:relative;z-index:1}
+.motion-card b{font-size:19px;letter-spacing:-.02em;position:relative;z-index:1}
+.motion-card small{font-size:14.5px;line-height:1.55;position:relative;z-index:1}
+.motion-card:hover{transform:translateY(-6px);border-color:#a5b4fc;box-shadow:0 32px 58px -30px rgba(79,70,229,.55),inset 0 1px 0 #fff}
+.bento-card{border-radius:24px;background:linear-gradient(160deg,#fff,#fbfcff 60%,#f0fdfa 140%);border-color:rgba(199,210,254,.7);box-shadow:0 20px 44px -30px rgba(17,24,39,.4),inset 0 1px 0 #fff;padding:30px}
+.bento-card:hover{transform:translateY(-4px);border-color:#a5b4fc;box-shadow:0 30px 56px -32px rgba(79,70,229,.5)}
+.hero-flow span{box-shadow:0 12px 28px -18px rgba(79,70,229,.5);padding:11px 18px}
+@media(max-width:900px){.nav-home{padding:10px 10px 8px}.hero-clean{padding-top:48px}}
+@media(max-width:560px){.motion-grid{grid-template-columns:1fr}.motion-card{padding:22px}}
+/* Screenshot fix: pill edges inset, hero gradient flows behind header to very top, no white band/shadow cut */
+.nav-home{background:transparent;padding:14px 32px 0}
+.nav-home .nav-inner{max-width:min(1240px,calc(100vw - 64px))}
+.hero-clean{margin-top:-92px;padding-top:164px;background:linear-gradient(180deg,#eef2ff 0,#ecfeff 55%,#fff 100%)}
+@media(max-width:900px){.nav-home{padding:10px 16px 0}.nav-home .nav-inner{max-width:calc(100vw - 32px)}.hero-clean{margin-top:-84px;padding-top:140px}}
+
+/* Premium sign-in (2026-12-31) */
+.auth-wrap{background:radial-gradient(900px 520px at 88% -10%,rgba(79,70,229,.14),transparent 60%),radial-gradient(800px 520px at -5% 110%,rgba(13,148,136,.14),transparent 60%),#fff}
+.auth-card{border-radius:28px;padding:38px 34px;box-shadow:0 30px 80px -28px rgba(79,70,229,.28),0 4px 18px rgba(17,24,39,.06);border-color:#e5e7eb}
+.auth-card h1{font-family:var(--font-display,Georgia),serif;letter-spacing:-.02em}
+.auth-google{border-radius:999px;padding:14px 20px;font-weight:700;box-shadow:0 6px 20px rgba(17,24,39,.07);transition:transform .18s ease,box-shadow .18s ease}
+.auth-google:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(17,24,39,.11)}
+.auth-tabs{border-radius:999px;padding:5px}
+.auth-tabs button{border-radius:999px;transition:all .18s ease}
+.auth-form input{border-radius:16px;padding:16px 18px;transition:border-color .18s ease,box-shadow .18s ease}
+.auth-form input:focus{border-color:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+.auth-submit{border-radius:999px;padding:16px 22px;font-size:16px;box-shadow:0 14px 32px -12px rgba(79,70,229,.55)}
+.auth-links{justify-content:center}
+.auth-side .auth-points li{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:14px 18px;box-shadow:0 10px 28px rgba(17,24,39,.05)}
+@media(max-width:700px){.auth-card{padding:30px 22px;border-radius:24px}}
+
+/* Dashboard Plus/Create truly visible + floating topbar spacing (2026-12-31) */
+.icon-rail{overflow:visible!important}
+.rail-icons{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px}
+.rail-icons::-webkit-scrollbar{display:none}
+.rail-bottom{flex:none;padding-top:10px}
+.plus-pop{position:fixed;left:76px;top:14px;z-index:120;width:320px;max-height:calc(100svh - 28px)}
+.rail-wide~.plus-pop{left:208px}
+.avatar-menu{position:fixed;left:76px;bottom:14px;z-index:120}
+.plus-pop button:disabled,.ws-invite button:disabled{opacity:.45;cursor:not-allowed}
+.app-body{padding-top:14px}
+.app-topbar{top:14px;border:1px solid var(--line2);border-radius:20px;margin:0 0 14px;padding:12px 16px;box-shadow:0 18px 44px -24px rgba(79,70,229,.35)}
+.dash-side{top:102px!important;height:calc(100svh - 118px);max-height:calc(100svh - 118px)}
+.credits-pill{background:#fff;cursor:pointer;font:inherit}
+.credits-pill:hover{border-color:#a5b4fc;color:#4338ca}
+.search-clear{border:0;background:#f1f5f9;width:26px;height:26px;border-radius:50%;cursor:pointer;flex:none;font-size:16px;line-height:1}
+@media(max-width:900px){
+ .app-topbar{flex-wrap:wrap;gap:10px}
+ .app-title{flex:1}
+ .app-search{display:flex;order:4;flex:1 1 100%;min-width:0;margin-left:0}
+ .credits-pill{display:inline-flex}
+ .dash-side{top:auto!important}
+}
+@media(max-width:700px){
+ .plus-pop{left:66px;width:min(320px,calc(100vw - 80px))}
+ .avatar-menu{left:66px}
+ .app-body{padding-top:10px}
+ .app-topbar{top:10px;border-radius:18px;padding:10px 12px}
+ .app-topbar .btn-pill{padding:0 14px;min-height:40px;font-size:14px}
+ .credits-pill{padding:8px 11px;font-size:13px}
+}
