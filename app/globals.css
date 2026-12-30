@@ -1055,3 +1055,21 @@ html,body{overflow-x:clip}
 .dash-side{position:sticky!important;top:16px;height:calc(100svh - 32px);max-height:calc(100svh - 32px)}
 .plus-pop,.avatar-menu{animation:popIn .18s ease}
 @media(max-width:700px){.dash-side{position:static!important;height:auto;max-height:none}}
+
+/* Unified agency theme: homepage = dashboard (white, indigo/teal, curved) */
+:root{--brand:#4f46e5;--brand2:#0d9488;--ink2:#111827;--line2:#e5e7eb;--radius:20px;--shadow:0 18px 44px -18px rgba(79,70,229,.28)}
+body{background:#fff;color:var(--ink2)}
+.nav-home .nav-inner{background:rgba(255,255,255,.92);border:1px solid var(--line2);border-top:0;border-radius:0 0 28px 28px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.nav-home .nav-links{background:#f8fafc;border:1px solid var(--line2)}
+.nav-home .nav-links a{color:#334155}.nav-home .nav-links a:hover{background:#eef2ff;color:var(--brand)}
+.nav-home .nav-login{color:#334155}
+.hero-clean{background:linear-gradient(180deg,#eef2ff 0%,#ecfeff 55%,#fff 100%);border-radius:0 0 36px 36px}
+.btn-primary{background:linear-gradient(120deg,var(--brand),var(--brand2));border:0;box-shadow:0 12px 26px -10px rgba(79,70,229,.55)}
+.dash-card,.visual-card,.motion-card,.bento-card,.plan-card,.recent-card{border-radius:var(--radius);border-color:var(--line2)}
+.dash-card,.bento-card{box-shadow:0 10px 30px -22px rgba(17,24,39,.35)}
+.app-topbar{position:sticky;top:0;z-index:35;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid var(--line2);border-top:0;border-radius:0 0 24px 24px;padding:14px 18px;box-shadow:var(--shadow);margin:0 -6px 6px}
+.app-title{font-family:var(--font-display),Georgia,serif}
+.icon-rail{background:linear-gradient(180deg,#eef2ff,#fff 45%,#ecfeff);border-right:1px solid var(--line2)}
+.dash-side{background:linear-gradient(180deg,#f8fafc,#fff);border-radius:var(--radius)}
+.today-hero{border-radius:24px}
+h1,h2{letter-spacing:-.02em}
