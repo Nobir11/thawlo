@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
 import ExportTools from "@/components/ExportTools";
 import Integrations from "@/components/Integrations";
+import { TERMS_VERSION } from "@/lib/terms";
 
 const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
 
@@ -149,6 +150,7 @@ export default function DashboardPage() {
   const [setupNeeded, setSetupNeeded] = useState(false);
   const [profile, setProfile] = useState(emptyProfile);
   const [busy, setBusy] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
   const [crmBusy, setCrmBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [token, setToken] = useState("");
@@ -204,9 +206,11 @@ export default function DashboardPage() {
 
   async function startTrial() {
     if (!me?.user?.email) return;
+    if (!termsOk) { setNotice("Please accept the Terms to start your trial."); return; }
+    try { await fetch("/api/terms-accept", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ termsAccepted: true, termsVersion: TERMS_VERSION, source: "dashboard-trial" }) }); } catch {}
     setBusy(true);
     try {
-      const res = await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: me.user.email }) });
+      const res = await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: me.user.email, termsAccepted: termsOk, termsVersion: TERMS_VERSION }) });
       const data = await res.json();
       setNotice(res.ok ? "Your 7-day free trial is on. Bring back 5 clients." : data.error || "Trial could not start.");
       if (res.ok) await load(token);
@@ -802,14 +806,20 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
             <ul className="plan-limits">
               <li className={plan === "trial" ? "on" : ""}>Trial · 5 credits in 7 days</li>
               <li className={plan === "monthly" && !me.entitlement?.expiresAt ? "on" : ""}>Monthly $9.99 · 50 credits a month, max 5 a day</li>
-              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 100 credits a month, max 10 a day, for life</li>
+              <li className={plan === "founding" ? "on" : ""}>Founding $49 · 100 credits a month, max 10 a day, product lifetime</li>
             </ul>
           </div>
         </div>
 
         <div className="dash-actions">
           <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Check a silent client →</button>
-          {!me.entitlement && <button className="btn btn-ghost" onClick={startTrial} disabled={busy}>{busy ? "Starting…" : "Start 7-day free trial"}</button>}
+          {!me.entitlement && (<>
+            <label style={{display:"flex",gap:10,alignItems:"flex-start",fontSize:14,lineHeight:1.45,maxWidth:420}}>
+              <input type="checkbox" checked={termsOk} onChange={e=>setTermsOk(e.target.checked)} required style={{marginTop:3,width:18,height:18,flexShrink:0}} />
+              <span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms</a>, including what "lifetime" means for founding.</span>
+            </label>
+            <button className="btn btn-ghost" onClick={startTrial} disabled={busy||!termsOk}>{busy ? "Starting…" : "Start 7-day free trial"}</button>
+          </>)}
           {plan !== "founding" && <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>}
         </div>
 

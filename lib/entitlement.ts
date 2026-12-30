@@ -338,3 +338,55 @@ export async function deleteUserData(userId: string): Promise<boolean> {
   }
   return ok;
 }
+
+/**
+ * Store Terms acceptance (timestamp + version + source) on the profile.
+ * Writes the dedicated columns when migration 000011 has run; always also
+ * merges into voice_profile.__terms so the record exists either way.
+ */
+export async function recordTermsAcceptance(
+  user: { id: string; email: string },
+  version: string,
+  source: string,
+): Promise<boolean> {
+  if (!configured()) return false;
+  const acceptedAt = new Date().toISOString();
+  try {
+    let voice: Record<string, unknown> = {};
+    try {
+      const cur = await fetch(
+        `${process.env.SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=voice_profile`,
+        { headers: headers(), cache: "no-store" },
+      );
+      const rows = (await cur.json()) as Array<any>;
+      if (rows[0]?.voice_profile && typeof rows[0].voice_profile === "object") voice = rows[0].voice_profile;
+    } catch {}
+    const body: Record<string, unknown> = {
+      id: user.id,
+      email: user.email,
+      voice_profile: { ...voice, __terms: { version, acceptedAt, source } },
+      terms_accepted_at: acceptedAt,
+      terms_version: version,
+    };
+    let res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
+      method: "POST",
+      headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      // Columns missing pre-migration: jsonb copy still records acceptance.
+      delete body.terms_accepted_at;
+      delete body.terms_version;
+      res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
+        method: "POST",
+        headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+    }
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

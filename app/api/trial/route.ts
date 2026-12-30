@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { grantEntitlement } from "@/lib/entitlement";
 import { clientIp, rateLimit, readJsonCapped, cleanEmail } from "@/lib/security";
+import { TERMS_VERSION } from "@/lib/terms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +21,9 @@ export async function POST(req: Request) {
   }
   const body = await readJsonCapped(req, 1024);
   if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if (body.termsAccepted !== true || body.termsVersion !== TERMS_VERSION) {
+    return NextResponse.json({ error: "Please accept the Terms to start your trial." }, { status: 400 });
+  }
   const email = cleanEmail(body.email);
   if (!email) return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
   if (!rateLimit(`trial-email:${email}`, 3, 86400_000)) {
@@ -47,6 +51,16 @@ export async function POST(req: Request) {
       next: "This email already had its trial. Sign in to see your plan, or pick monthly or founding.",
     });
   }
+  // Acceptance proof: timestamped usage event with the Terms version.
+  try {
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (key) await fetch(`${process.env.SUPABASE_URL}/rest/v1/usage_events`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, kind: `terms_accepted:${TERMS_VERSION}` }),
+      cache: "no-store",
+    });
+  } catch {}
   const granted = await grantEntitlement({
     email,
     plan: "trial",

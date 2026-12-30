@@ -19,6 +19,7 @@ import {
   emailLinkWaitSec,
   recordEmailLinkAttempt,
 } from "@/lib/auth-client";
+import { TERMS_VERSION, TERMS_ACCEPT_KEY } from "@/lib/terms";
 
 type Help = "signin" | "signup" | "email" | null;
 
@@ -41,6 +42,7 @@ export default function LoginPage() {
   const [failedSignins, setFailedSignins] = useState(0);
   const [signinLockUntil, setSigninLockUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
+  const [termsOk, setTermsOk] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -69,10 +71,21 @@ export default function LoginPage() {
     clearMessages();
   }
 
+  const termsRequired = tab === "up" || next === "trial";
+  function rememberTerms() {
+    try { localStorage.setItem(TERMS_ACCEPT_KEY, JSON.stringify({ version: TERMS_VERSION, at: new Date().toISOString(), source: next === "trial" ? "trial" : "signup" })); } catch {}
+  }
   async function afterAuth(userEmail: string) {
+    if (termsOk) {
+      rememberTerms();
+      try {
+        const token = loadSession()?.access_token;
+        if (token) await fetch("/api/terms-accept", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ termsAccepted: true, termsVersion: TERMS_VERSION, source: next === "trial" ? "trial" : "signup" }) });
+      } catch {}
+    }
     if (next === "trial") {
       try {
-        await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: userEmail }) });
+        await fetch("/api/trial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: userEmail, termsAccepted: termsOk, termsVersion: TERMS_VERSION }) });
       } catch {}
     }
     window.location.href = "/dashboard";
@@ -87,6 +100,7 @@ export default function LoginPage() {
       else { setError(SIGNIN_GENERIC); setHelp("signin"); }
       return;
     }
+    if (termsRequired && !termsOk) { setError("Please accept the Terms to continue."); return; }
     if (!isValidEmail(email)) { setError("Enter a valid email address."); return; }
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
     if (tab === "in" && signinWaitSec > 0) {
@@ -134,6 +148,8 @@ export default function LoginPage() {
 
   async function sendEmailLink(kind: "magic" | "forgot") {
     clearMessages();
+    if (kind === "magic" && termsRequired && !termsOk) { setError("Please accept the Terms to continue."); return; }
+    if (kind === "magic" && termsOk) rememberTerms();
     const generic = kind === "forgot" ? FORGOT_GENERIC : MAGIC_GENERIC;
     if (honeypot) {
       setNotice(generic);
@@ -188,13 +204,13 @@ export default function LoginPage() {
           <li><b>Your voice</b> · sounds like you, you send it yourself</li>
           <li><b>Saved</b> · your limit, your list, what to do next</li>
         </ul>
-        <p className="microcopy">Founding $49 once, for life · 10 clients a day, 100 a month · Money back in 7 days</p>
+        <p className="microcopy">Founding $49 once, product lifetime · 10 clients a day, 100 a month · Money back in 7 days</p>
       </aside>
       <div className="auth-card">
         <h1>{tab === "in" ? "Welcome back" : "Create your account"}</h1>
         <p className="auth-sub">{next === "trial" ? "Make your account. Your 7-day free trial starts right after." : "Sign in to see your clients, trial, and plan."}</p>
 
-        <a className="btn btn-ghost auth-google" href={googleUrl()}>
+        <a className="btn btn-ghost auth-google" href={googleUrl()} aria-disabled={termsRequired && !termsOk} onClick={(e) => { if (termsRequired && !termsOk) { e.preventDefault(); setError("Please accept the Terms to continue."); } else if (termsOk) rememberTerms(); }}>
           <svg className="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google
         </a>
         <div className="auth-or"><span>or with email</span></div>
@@ -256,7 +272,13 @@ export default function LoginPage() {
               )}
             </div>
           )}
-          <button className="btn btn-primary auth-submit" disabled={busy || (tab === "in" && signinWaitSec > 0)}>
+          {termsRequired && (
+            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, fontWeight: 500, lineHeight: 1.45 }}>
+              <input type="checkbox" checked={termsOk} onChange={(e) => setTermsOk(e.target.checked)} required style={{ marginTop: 3, width: 18, height: 18, accentColor: "var(--ice, #4f46e5)", flexShrink: 0 }} />
+              <span>I accept the <a href="/terms" target="_blank" rel="noreferrer" style={{ color: "var(--ice)", fontWeight: 700 }}>Terms</a>, including what "lifetime" means for founding, and the <a href="/privacy" target="_blank" rel="noreferrer" style={{ color: "var(--ice)", fontWeight: 700 }}>Privacy</a> page.</span>
+            </label>
+          )}
+          <button className="btn btn-primary auth-submit" disabled={busy || (termsRequired && !termsOk) || (tab === "in" && signinWaitSec > 0)}>
             {busy
               ? "Please wait…"
               : tab === "in" && signinWaitSec > 0
