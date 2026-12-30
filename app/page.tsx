@@ -43,10 +43,11 @@ export default async function Home() {
 <span className="logo-word wordmark">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
-            <a href="#demo">Try it</a>
             <a href="#sample">Example</a>
+            <a href="#how">How it works</a>
+            <a href="#demo">Features</a>
             <a href="#pricing">Pricing</a>
-            <a href="#faq">FAQ</a>
+            <a href="#compare">Compare</a>
           </nav>
           <div className="nav-cta">
             <a className="nav-login" href="/login">Sign in</a>
@@ -63,7 +64,7 @@ export default async function Home() {
         {/* Hero */}
         <section className="hero hero-clean">
           <div className="wrap hero-center">
-            <span className="mono eyebrow">For freelancers · coaches · consultants</span>
+            <span className="mono eyebrow">For freelancers, coaches, consultants, agencies and professionals who win clients by chat</span>
             {settings.heroHeadline ? <h1>{settings.heroHeadline}</h1> : <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>}
             <p className="hero-sub">{settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}</p>
             <a className="hero-prompt" href="#demo" aria-label="Start the silent client check">
@@ -110,7 +111,7 @@ export default async function Home() {
         </section>
 
         {/* Bento */}
-        <section style={{ paddingTop: 0 }}>
+        <section id="how" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
               <h2>What you get</h2>
@@ -194,7 +195,7 @@ export default async function Home() {
         </section>
 
         {/* How it works */}
-        <section style={{ paddingTop: 0 }}>
+        <section id="compare" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head"><h2>Paste. See why. Send. That is all.</h2></div>
             <div className="steps">
@@ -348,7 +349,7 @@ export default async function Home() {
               </details>
               <details>
                 <summary>Who is this for?</summary>
-                <p>Freelancers, coaches and consultants. Your client liked you, heard the price, then went silent. That is who Thawlo helps. It does not help with cold messages to strangers.</p>
+                <p>Freelancers, coaches, consultants, agencies and professionals. Your client liked you, heard the price, then went silent. That is who Thawlo helps. It does not help with cold messages to strangers.</p>
               </details>
             </div>
             <div className="center-cta">

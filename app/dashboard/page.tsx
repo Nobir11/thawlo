@@ -138,7 +138,10 @@ function suggestedMessage(c: Client): string {
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [plusOpen,setPlusOpen]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [workspace,setWorkspace]=useState(()=>typeof window!=="undefined"?(localStorage.getItem("thawlo-workspace")||"My workspace"):"My workspace"); const [wsList,setWsList]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("thawlo-workspaces")||'["My workspace"]')}catch{return["My workspace"]}});
+  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [plusOpen,setPlusOpen]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [wsState,setWsState]=useState<any>(null); const [inviteEmail,setInviteEmail]=useState(""); const [inviteRole,setInviteRole]=useState("member");
+  const workspaceObj=wsState?.workspaces?.find((w:any)=>w.id===wsState.activeId)||wsState?.workspaces?.[0];
+  const workspace=workspaceObj?.name||"My workspace";
+  async function wsAction(body:any){const r=await fetch("/api/workspaces",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify(body)}).catch(()=>null);const d=await r?.json().catch(()=>({}));if(r?.ok)setWsState(d);else setNotice(d?.error||"Workspace could not save.");}
   const [clients, setClients] = useState<Client[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [setupNeeded, setSetupNeeded] = useState(false);
@@ -169,7 +172,7 @@ export default function DashboardPage() {
     const headers = { Authorization: `Bearer ${tok}` };
     const [meRes, revRes, profRes] = await Promise.all([
       fetch("/api/me", { headers }), fetch("/api/revivals", { headers }), fetch("/api/profile", { headers }),
-      loadCrm(tok),
+      loadCrm(tok), fetch("/api/workspaces",{headers}).then(r=>r.json()).then(d=>{if(d.workspaces)setWsState(d);}).catch(()=>{}),
     ]);
     if (meRes.status === 401) { clearSession(); window.location.href = "/login"; return; }
     setMe(await meRes.json());
@@ -321,7 +324,7 @@ export default function DashboardPage() {
     } catch { setNotice("Could not do that. Try again."); }
     finally { setBusy(false); }
   }
-  async function logout() { await signOut(); window.location.href = "/"; }
+  async function logout() { await signOut(); try{Object.keys(localStorage).filter(k=>k.startsWith("thawlo")).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch{} window.location.replace("/login"); }
 
   if (!me) return <main className="app-shell" aria-busy="true"><div className="skeleton-rail" /><section className="app-body"><div className="skeleton skeleton-title" /><div className="skeleton-grid"><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /></div><div className="skeleton skeleton-wide" /></section></main>;
 
@@ -449,8 +452,15 @@ export default function DashboardPage() {
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
         <button type="button" className="rail-plus" aria-label="Create new" title="Create" onClick={()=>setPlusOpen(!plusOpen)}>＋{railWide&&<span>Create</span>}</button>
-        {plusOpen&&(<div className="plus-pop" role="menu"><b>All features</b>{[["check","＋ New check","Why silent · reply chance · 3 messages"],["clients","👥 Clients","Silent, replied, won, lost"],["followups","↻ Follow-ups","Due today, day 3, day 8"],["today","◉ Today plan","Who to message now"],["credits","◆ Credits","Balance, daily limit, history"],["billing","🧾 Billing","Plan, receipts, refund"],["tools","🔗 Google tools","Sheet, Doc, Drive"],["exports","⬇ Exports","PDF, Word, CSV"],["profile","👤 Voice profile","Messages sound like you"],["settings","⚙ Settings","Account, privacy, data"]].map(([id,t,d])=>(<button key={id} type="button" onClick={()=>{setView(id);setPlusOpen(false);setPanelOpen(true);}}><span>{t}</span><small>{d}</small></button>))}<small className="plus-note">Paid power: helpful note, pushback answers, full client system, Google export.</small></div>)}
-        <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
+        {plusOpen&&(<div className="plus-pop" role="menu"><b>Create</b>
+{[["check","✦ Check silent client","Why silent · reply chance"],["clients","＋ Add client","Save one person"],["followups","◷ Set follow-up","Day 3 · day 8"],["exports","⇩ Export report","PDF · Sheet · Doc"]].map(([id,t,d])=>(<button key={t} type="button" onClick={()=>{setView(id);setPlusOpen(false);setPanelOpen(true);}}><span>{t}</span><small>{d}</small></button>))}
+<div className="plus-ws"><b>🏢 {workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
+{(wsState?.workspaces||[]).filter((w:any)=>w.id!==wsState.activeId).map((w:any)=>(<button key={w.id} type="button" onClick={()=>{wsAction({action:"switch",id:w.id});setPlusOpen(false);}}>⇄ {w.name}</button>))}
+<button type="button" onClick={()=>{const n=window.prompt("Workspace name");if(n?.trim())wsAction({action:"create",name:n.trim()});setPlusOpen(false);}}>＋ Add workspace</button>
+{workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" onClick={()=>{wsAction({action:"invite",id:workspaceObj.id,email:inviteEmail,role:inviteRole});setInviteEmail("");setNotice("Invite saved. Seat opens when they sign in with that email.");}}>Invite</button></div>)}
+{workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
+</div></div>)}
+<div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
           <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
           <button type="button" className="rail-logout" title="Log out" aria-label="Log out" onClick={logout}>⎋{railWide&&<span className="rail-label">Log out</span>}</button>
@@ -468,32 +478,22 @@ export default function DashboardPage() {
       </nav>
       <section className={"app-body"+(panelOpen?"":" panel-closed")}>
         <div className="app-topbar">
-          <button type="button" className="panel-toggle" aria-label="Toggle sidebar" onClick={()=>setPanelOpen(!panelOpen)}>☰</button>
-          <h1 className="app-title">{viewTitle}</h1>
+          <h1 className="app-title">{view==="today"?"Thawlo":viewTitle}</h1>
           <label className="app-search"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search clients…" onKeyDown={e=>{if(e.key==="Enter")setView("clients");}} /></label>
           <span className="credits-pill">● Credits: {me.credits?.balance ?? q.remainingPeriod}</span>
           <a className="btn btn-primary btn-pill" href={foundingUrl}>{plan&&plan!=="trial"?"Founding":"Get all features"}</a>
         </div>
-        {view==="today"&&(<><div className="app-greeting"><h2>{greeting()}, {firstName}</h2><p>{profile.headline?profile.headline+" · ":""}{me.planLabel}{me.entitlement?.expiresAt?` · ends ${fmt(me.entitlement.expiresAt)}`:""}{profile.goal?` · Goal: ${profile.goal}`:""}</p></div>
-        {plan && plan !== "trial" ? (
-          <div className="plan-badge" role="status">
-            <b>{plan === "founding" ? "Founding member" : "Monthly member"}</b>
-            <span>{plan === "founding" ? "Unlocked for life: 100 credits a month, full client system, exports, Google tools." : "Unlocked: 50 credits a month, client system, exports, Google tools. Cancel anytime on Gumroad."}</span>
-          </div>
-        ) : plan === "trial" ? (
-          <div className="plan-badge trial" role="status"><b>Free trial on</b><span>5 credits for 7 days. No card. Pick a plan below when it works.</span></div>
-        ) : null}
-        <div className="greeting-edit">
-          <label>Your name
-            <input value={profile.displayName} maxLength={80}
-              onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
-              placeholder="How should Thawlo greet you?" />
-          </label>
-          <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
-        </div></>)}
+        {view==="today"&&(<div className="today-hero">
+          <div className="today-hero-main"><h2>{greeting()}, {firstName}</h2>
+          <div className="hero-chips">
+            <span className="hchip">{plan==="founding"?"★ Founding":plan==="monthly"?"★ Monthly":"◷ 7-day trial"}{me.entitlement?.expiresAt?` · ${fmt(me.entitlement.expiresAt)}`:""}</span>
+            <span className="hchip">◆ {me.credits?.balance ?? q.remainingPeriod} credits</span>
+            {streak>0&&<span className="hchip">🔥 {streak}-day streak</span>}
+            {replyRate!==null&&<span className="hchip">💬 {replyRate}% reply rate</span>}
+          </div></div>
+          <button type="button" className="hero-cta" onClick={()=>setView("check")}><span>＋</span><b>Check silent client</b><small>40 seconds</small></button>
+        </div>)}
 <div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label={railWide?"Minimize menu":"Expand menu with names"} title={railWide?"Minimize":"Expand"} onClick={()=>setRailWide(!railWide)}>{railWide?"‹":"›"}</button></div>
-<div className="ws-switch"><button type="button" className="ws-btn" aria-haspopup="menu" aria-expanded={wsOpen} onClick={()=>setWsOpen(!wsOpen)}><span className="ws-avatar">{workspace.slice(0,1).toUpperCase()}</span><span className="ws-meta"><b>{workspace}</b><small>My organization</small></span><span aria-hidden="true">⌄</span></button>
-{wsOpen&&(<div className="ws-pop" role="menu"><b>My organization</b>{wsList.map(w=>(<button key={w} type="button" onClick={()=>{setWorkspace(w);localStorage.setItem("thawlo-workspace",w);setWsOpen(false);}}>{w===workspace?"✓ ":""}{w}</button>))}<button type="button" onClick={()=>{const n=window.prompt("Workspace name");if(n?.trim()){const list=[...new Set([...wsList,n.trim()])];setWsList(list);localStorage.setItem("thawlo-workspaces",JSON.stringify(list));setWorkspace(n.trim());localStorage.setItem("thawlo-workspace",n.trim());}setWsOpen(false);}}>＋ Add workspace</button><small>Same account and data. Team seats come later.</small></div>)}</div>
 <p className="side-sub">{viewTitle}</p>{({
 today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","👥 Clients"]],
 check:[["check","＋ New check"],["clients","👥 Add as client"],["followups","↻ Set follow-up"]],
@@ -507,27 +507,11 @@ profile:[["profile","👤 Name and voice"],["profile","✎ Headline and goal"],[
 settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾 Billing"],["tools","🔗 Integrations"]],
 } as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}>{label}</button>))}</aside><div className="dash-main">
 
-        {view==="today" && plan && plan !== "trial" && (
-          <div className="welcome-universe">
-            <span className="mono">Welcome to your Thawlo home</span>
-            <h2>{plan === "founding" ? "You are in for life, " + firstName + "." : "You are in, " + firstName + "."}</h2>
-            <p>Everything is open now: {me.credits?.balance ?? q.remainingPeriod} credits ready, your client system, follow-up plan, exports and Google tools. One next action: check your most valuable silent client.</p>
-            <div className="unlocked-row">
-              <span>✓ Credits</span><span>✓ Client CRM</span><span>✓ Follow-ups</span><span>✓ PDF / Sheet / Doc</span><span>✓ Google tools</span><span>✓ Billing</span>
-            </div>
-            <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Check a silent client →</button>
-          </div>
-        )}
-        {view==="today" && (!plan || plan === "trial") && (
-          <div className="locked-preview">
-            <span className="mono">After payment, this home opens fully</span>
-            <div className="unlocked-row locked">
-              <span>🔒 50-100 credits a month</span><span>🔒 Full client CRM</span><span>🔒 Follow-up plan</span><span>🔒 PDF / Sheet / Doc</span><span>🔒 Google tools</span>
-            </div>
-            <p>Monthly $9.99 or founding $49 once. 7-day money-back promise with a real reason.</p>
-          </div>
-        )}
-        {notice && <p className="auth-notice" role="status">{notice}</p>}
+        {view==="today"&&(<div className="unlock-strip">
+          {[["◆","Credits"],["👥","Client CRM"],["↻","Follow-ups"],["⬇","PDF · Sheet · Doc"],["🔗","Google tools"],["🧾","Billing"]].map(([i,t])=>(<span key={t} className={plan&&plan!=="trial"?"unlock-on":""}><i>{plan&&plan!=="trial"?"✓":i}</i>{t}</span>))}
+          {(!plan||plan==="trial")&&<a className="unlock-price" href={foundingUrl}>$9.99/mo · $49 once →</a>}
+        </div>)}
+{notice && <p className="auth-notice" role="status">{notice}</p>}
 
         {setupNeeded && (
           <div className="dash-card setup-card">
@@ -539,36 +523,29 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
           </div>
         )}
 
-        <div className="dash-grid stats-grid" hidden={view!=="today"}>
-          <div className="dash-card stat-card">
-            <span className="stat-icon" aria-hidden="true">↻</span><span className="mono">Due today</span>
-            <strong>{dueTodayCount}</strong>
-            <p>{dueTodayCount === 0 ? "Nothing due. Add a follow-up below so tomorrow has a plan." : "Follow-ups waiting in your Today plan below."}</p>
-          </div>
-          <div className="dash-card stat-card">
-            <span className="stat-icon" aria-hidden="true">◉</span><span className="mono">Pipeline</span>
-            <strong>{pipelineValue > 0 ? money(pipelineValue) : `${activeClients.length} active`}</strong>
-            <p>{activeClients.length} active {activeClients.length === 1 ? "client" : "clients"} not yet won or lost.</p>
-          </div>
-          <div className="dash-card stat-card">
-            <span className="stat-icon" aria-hidden="true">✓</span><span className="mono">Won</span>
-            <strong>{wonClients.length}{wonValue > 0 ? ` · ${money(wonValue)}` : ""}</strong>
-            <p>{wonClients.length === 0 ? "Your first win will land here. Keep following up." : "Clients you brought back and closed."}</p>
-          </div>
-          <div className="dash-card stat-card">
-            <span className="stat-icon" aria-hidden="true">💬</span><span className="mono">Replies</span>
-            <strong>{clients.filter((c) => c.stage === "replied").length + repliedCount}</strong>
-            <p>Clients marked replied, plus silent-client checks that got a reply.</p>
-          </div>
+        <div hidden={view!=="today"}>
+        <div className="visual-row today-stats">
+          <button type="button" className="visual-card vc-hot" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button>
+          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>◉</span><b>{pipelineValue>0?money(pipelineValue):activeClients.length}</b><small>Pipeline</small></button>
+          <button type="button" className="visual-card vc-win" onClick={()=>setView("clients")}><span>✓</span><b>{wonClients.length}{wonValue>0?` · ${money(wonValue)}`:""}</b><small>Won</small></button>
+          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>💬</span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
+          <div className="visual-card vc-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" className="ring-bg"/><circle cx="18" cy="18" r="15.5" className="ring-fg" strokeDasharray={`${(replyRate??0)*0.974} 97.4`}/></svg><b>{replyRate===null?"—":replyRate+"%"}</b><small>Reply rate</small></div>
         </div>
-
-        <div hidden={view!=="today"}><h2 className="dash-h2" id="today">Today plan</h2>
+        <div className="premium-row">
+          <div className="dash-card graph-card"><div className="graph-head"><b>Checks</b><small>last 7 days · {weekChecks} this week</small></div>
+            <div className="bar-graph">{Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const n=revivals.filter(r=>dayKey(new Date(r.created_at))===dayKey(d)).length;const max=Math.max(1,...Array.from({length:7},(_,j)=>{const dd=new Date();dd.setDate(dd.getDate()-(6-j));return revivals.filter(r=>dayKey(new Date(r.created_at))===dayKey(dd)).length;}));return(<span key={i} className="bar-col"><i style={{height:`${Math.max(8,n/max*100)}%`}} className={n?"":"bar-empty"} /><small>{["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()]}</small></span>);})}</div></div>
+          <div className="dash-card graph-card"><div className="graph-head"><b>Pipeline</b><small>{clients.length} clients</small></div>
+            <div className="funnel">{STAGES.map(st=>{const n=clients.filter(c=>c.stage===st.id).length;const pct=clients.length?Math.round(n/clients.length*100):0;return(<button key={st.id} type="button" className="funnel-row" onClick={()=>{setStageFilter(st.id);setView("clients");}}><small>{st.label}</small><span className="funnel-track"><i className={`f-${st.id}`} style={{width:`${Math.max(pct,n?8:0)}%`}}/></span><b>{n}</b></button>);})}</div></div>
+          <button type="button" className="dash-card graph-card next-card" onClick={()=>setView(planItems.length?"followups":"check")}>
+            <span className="next-icon">{planItems.length?"↻":"＋"}</span>
+            <b>{planItems.length?planItems[0].who:"No one waiting"}</b>
+            <small>{planItems.length?(planItems[0].overdue?"Overdue · message now":"Due today · message now"):"Check a silent client"}</small>
+            <span className="next-arrow">→</span></button>
+        </div>
+        </div>
+<div hidden={view!=="today"}><h2 className="dash-h2" id="today">Now <span className="h2-count">{planItems.length}</span></h2>
         {planItems.length === 0 ? (
-          <div className="dash-card">
-            <p>Nothing due today. {clients.length === 0
-              ? "Add your first client below, set a follow-up date, and this plan builds itself."
-              : "Set a next follow-up date on a client, or add a follow-up below, and it will appear here when due."}</p>
-          </div>
+          <button type="button" className="empty-now" onClick={()=>setView(clients.length?"followups":"clients")}><span>✓</span><b>All clear</b><small>{clients.length?"Set next follow-up":"Add first client"} →</small></button>
         ) : (
           <div className="plan-list">
             {planItems.map((item) => (
@@ -583,7 +560,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
                     {item.suggested && <span className="suggested-tag">suggested opener — make it yours</span>}
                   </p>
                 )}
-                <p className="next-step"><b>Why now:</b> {item.why}</p>
+                <p className="plan-why">{item.why}</p>
                 <div className="crm-actions">
                   {item.message && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(item.message)}>Copy message</button>}
                   {item.followup && <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup!, "done")}>Mark done</button>}
@@ -912,23 +889,9 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         )}
 
         </div>
-<div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Activity</h2>
-        {activity.length === 0 ? (
-          <div className="dash-card"><p>Nothing yet. Add a client, set a follow-up, or check a silent client — your timeline builds itself here.</p></div>
-        ) : (
-          <ol className="activity-list">
-            {activity.map((a) => (
-              <li key={a.key}>
-                <span className="activity-dot" aria-hidden="true" />
-                <div>
-                  <p>{a.text}</p>
-                  <p className="activity-meta"><span className="mono">{a.label}</span> · {fmtDate(a.at)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-
+<div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Recent</h2>
+        {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span>＋</span><b>First check</b><small>Start →</small></button>):(
+        <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"👥",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
         </div>
 <div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
         <div className="dash-card profile-card">
@@ -1034,12 +997,13 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
               <a className="btn btn-ghost btn-sm" href="#tools">Open integrations</a></li>
             <li><div><b>Follow-up reminders</b><p>Shown in your Today plan. Email reminders are not on yet, we will not pretend otherwise.</p></div>
               <button className="btn btn-ghost btn-sm" onClick={() => { const v = !notif; setNotif(v); localStorage.setItem("thawlo-notif", v ? "on" : "off"); }}>{notif ? "On" : "Off"}</button></li>
-            <li><div><b>Workspace</b><p>{workspace} · My organization. Switch it from the left panel.</p></div></li><li><div><b>Privacy</b><p>Your chats make your answer only. Thawlo never sends for you.</p></div><a className="btn btn-ghost btn-sm" href="/privacy">Privacy</a></li><li><div><b>Terms and refund</b><p>7-day money-back with a real reason.</p></div><span><a className="btn btn-ghost btn-sm" href="/terms">Terms</a> <a className="btn btn-ghost btn-sm" href="/refund">Refund</a></span></li><li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
+            <li><div><b>Workspace</b><p>{workspace} · {workspaceObj?.role||"owner"} · {workspaceObj?.members.length||1} seats. Switch or invite from the ＋ menu.</p></div><button type="button" className="btn btn-ghost btn-sm" onClick={()=>setPlusOpen(true)}>Open ＋</button></li><li><div><b>Privacy</b><p>Your chats make your answer only. Thawlo never sends for you.</p></div><a className="btn btn-ghost btn-sm" href="/privacy">Privacy</a></li><li><div><b>Terms and refund</b><p>7-day money-back with a real reason.</p></div><span><a className="btn btn-ghost btn-sm" href="/terms">Terms</a> <a className="btn btn-ghost btn-sm" href="/refund">Refund</a></span></li><li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
               <span className="delete-row"><input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} placeholder="Type DELETE" aria-label="Type DELETE to confirm" />
               <button className="btn btn-ghost btn-sm danger" disabled={busy || deleteConfirm !== "DELETE"} onClick={() => accountAction({ action: "delete-data", confirm: deleteConfirm })}>Delete data</button></span></li>
           </ul>
         </div>
 
+<div className="dash-card account-card"><b>Account</b><p>{me.user.email}</p><div className="crm-actions"><a className="btn btn-ghost btn-sm" href="/login">Sign in / switch account</a><button type="button" className="btn btn-ghost btn-sm" onClick={logout}>⎋ Log out everywhere here</button></div></div>
 <button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button></div>
 <div hidden={view!=="exports"}><h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}

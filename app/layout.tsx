@@ -62,7 +62,7 @@ const jsonLd = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
-    "Thawlo helps freelancers, coaches and consultants bring back a client who went silent. Paste the chat, see why they stopped replying, get your chance of a reply and 3 follow-up messages. You send every message yourself.",
+    "Thawlo helps freelancers, coaches, consultants, agencies and professionals bring back a client who went silent. Paste the chat, see why they stopped replying, get your chance of a reply and 3 follow-up messages. You send every message yourself.",
   offers: [
     { "@type": "Offer", name: "7-day free trial", price: "0", priceCurrency: "USD" },
     { "@type": "Offer", name: "Founding lifetime", price: "49", priceCurrency: "USD" },

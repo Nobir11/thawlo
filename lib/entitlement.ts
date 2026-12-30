@@ -254,12 +254,20 @@ export async function getVoiceProfile(userId: string): Promise<Record<string, st
 
 export async function saveVoiceProfile(userId: string, email: string, profile: Record<string, string>): Promise<boolean> {
   if (!configured()) return false;
+  // Preserve server keys (e.g. __workspaces) already in voice_profile.
+  let keep: Record<string, unknown> = {};
+  try {
+    const cur = await fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=voice_profile`, { headers: headers(), cache: "no-store" });
+    const rows = (await cur.json()) as Array<any>;
+    const vp = rows[0]?.voice_profile ?? {};
+    for (const k of Object.keys(vp)) if (k.startsWith("__")) keep[k] = vp[k];
+  } catch {}
   const upsert = (extra: Record<string, unknown>) =>
     fetch(`${process.env.SUPABASE_URL}/rest/v1/profiles?on_conflict=id`, {
       method: "POST",
       headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({
-        id: userId, email, display_name: profile.displayName || null, voice_profile: profile, ...extra,
+        id: userId, email, display_name: profile.displayName || null, voice_profile: { ...profile, ...keep }, ...extra,
       }),
       cache: "no-store",
     });
