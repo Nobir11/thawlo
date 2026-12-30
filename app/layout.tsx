@@ -35,8 +35,9 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   icons: {
-    icon: [{ url: "/thawlo-logo.png?v=3", type: "image/png", sizes: "256x256" }],
-    apple: [{ url: "/thawlo-logo.png?v=3", type: "image/png" }],
+    icon: [{ url: "/favicon.svg?v=4", type: "image/svg+xml" }, { url: "/thawlo-logo.png?v=4", type: "image/png", sizes: "256x256" }],
+    apple: [{ url: "/thawlo-logo.png?v=4", type: "image/png" }],
+    shortcut: ["/favicon.svg?v=4"],
   },
   openGraph: {
     title: "Thawlo — Client went silent? Get a reply.",
@@ -44,13 +45,13 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Thawlo",
-    images: [{ url: "/thawlo-logo.png?v=3", width: 256, height: 256, alt: "Thawlo logo" }],
+    images: [{ url: "/thawlo-logo.png?v=4", width: 256, height: 256, alt: "Thawlo logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Thawlo — Bring your silent client back",
     description: "Client went silent? Paste the chat, get 3 messages that get a reply. First check free, 7-day trial, no card.",
-    images: ["/thawlo-logo.png?v=3"],
+    images: ["/thawlo-logo.png?v=4"],
   },
   robots: { index: true, follow: true },
 };

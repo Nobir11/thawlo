@@ -1046,3 +1046,12 @@ section .bento-card:nth-child(2),section .step:nth-child(2){animation-delay:.08s
 @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @media(max-width:800px){.motion-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.motion-card,.login-pop{animation:none}}
+
+/* Sticky rail/side final: parent must not clip */
+html,body{overflow-x:clip}
+.app-shell{align-items:stretch}
+.icon-rail{position:sticky!important;top:0;height:100svh;overflow-y:auto;scrollbar-width:none}
+.icon-rail::-webkit-scrollbar{display:none}
+.dash-side{position:sticky!important;top:16px;height:calc(100svh - 32px);max-height:calc(100svh - 32px)}
+.plus-pop,.avatar-menu{animation:popIn .18s ease}
+@media(max-width:700px){.dash-side{position:static!important;height:auto;max-height:none}}

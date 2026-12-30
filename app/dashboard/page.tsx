@@ -183,6 +183,14 @@ export default function DashboardPage() {
   }, [loadCrm]);
 
   useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest(".plus-pop,.rail-plus,.avatar-menu,.rail-avatar")) { setPlusOpen(false); setMenuOpen(false); }
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setPlusOpen(false); setMenuOpen(false); } };
+    document.addEventListener("click", close); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", esc); };
+  }, []);
+  useEffect(() => {
     (async () => {
       const s = await refreshSession();
       if (!s?.access_token) { window.location.href = "/login"; return; }
@@ -451,7 +459,7 @@ export default function DashboardPage() {
   return (
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
-        <button type="button" className="rail-plus" aria-label="Create new" title="Create" onClick={()=>setPlusOpen(!plusOpen)}>＋{railWide&&<span>Create</span>}</button>
+        <button type="button" className="rail-plus" aria-label="Create new" title="Create" onClick={()=>{setPlusOpen(!plusOpen);setMenuOpen(false);}}>＋{railWide&&<span>Create</span>}</button>
         {plusOpen&&(<div className="plus-pop" role="menu"><b>Create</b>
 {[["check","✦ Check silent client","Why silent · reply chance"],["clients","＋ Add client","Save one person"],["followups","◷ Set follow-up","Day 3 · day 8"],["exports","⇩ Export report","PDF · Sheet · Doc"]].map(([id,t,d])=>(<button key={t} type="button" onClick={()=>{setView(id);setPlusOpen(false);setPanelOpen(true);}}><span>{t}</span><small>{d}</small></button>))}
 <div className="plus-ws"><b>🏢 {workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
@@ -460,11 +468,10 @@ export default function DashboardPage() {
 {workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" onClick={()=>{wsAction({action:"invite",id:workspaceObj.id,email:inviteEmail,role:inviteRole});setInviteEmail("");setNotice("Invite saved. Seat opens when they sign in with that email.");}}>Invite</button></div>)}
 {workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
 </div></div>)}
-<div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
+<div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);setPlusOpen(false);setMenuOpen(false);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
-          <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
-          <button type="button" className="rail-logout" title="Log out" aria-label="Log out" onClick={logout}>⎋{railWide&&<span className="rail-label">Log out</span>}</button>
-          <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>setMenuOpen(!menuOpen)}>{firstName.slice(0,1)}</button>
+          <button type="button" className="rail-bell" title="Notifications" onClick={()=>{setView("followups");setPlusOpen(false);setMenuOpen(false);}}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
+          <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>{setMenuOpen(!menuOpen);setPlusOpen(false);}}>{firstName.slice(0,1)}</button>
           {menuOpen&&(<div className="avatar-menu">
             <b>{profile.displayName||firstName}</b><small>{me.planLabel}</small>
             <button type="button" onClick={()=>{setView("profile");setMenuOpen(false);}}>Profile</button>
