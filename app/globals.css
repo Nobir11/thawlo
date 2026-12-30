@@ -1172,3 +1172,24 @@ body{background:linear-gradient(180deg,#eef2ff 0,#f5f8ff 180px,#fff 560px)}
  .app-topbar .btn-pill{padding:0 14px;min-height:40px;font-size:14px}
  .credits-pill{padding:8px 11px;font-size:13px}
 }
+
+/* Rail toggle/create/profile/logout (2026-12-31) */
+.rail-toggle{width:42px;height:42px;flex:none;border:1px solid var(--line2);border-radius:12px;background:#fff;color:#4338ca;font-size:19px;font-weight:800;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.rail-toggle:hover{background:#eef2ff}
+.rail-wide .rail-toggle{width:100%;padding:0 14px;justify-content:flex-start}
+.rail-toggle span{font-size:14px}
+.rail-create{flex:none}
+.rail-wide .plus-pop{left:208px}
+.rail-avatar{display:flex;align-items:center;justify-content:center;gap:10px}
+.rail-avatar-on{outline:3px solid #c7d2fe;outline-offset:2px}
+.rail-wide .rail-avatar,.rail-wide .rail-logout2{width:100%;padding:0 12px;justify-content:flex-start}
+.rail-logout2{width:42px;height:42px;border:1px solid #fecaca;border-radius:12px;background:#fef2f2;color:#b91c1c;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.rail-logout2:hover{background:#fee2e2}
+.rail-bottom{align-items:stretch;width:100%}
+.icon-rail:not(.rail-wide) .rail-bottom{align-items:center}
+@media(max-width:700px){
+ .icon-rail.rail-wide{position:fixed;left:0;top:0;width:224px;z-index:140;align-items:stretch;box-shadow:24px 0 60px rgba(17,24,39,.22)}
+ .icon-rail.rail-wide .rail-label,.icon-rail.rail-wide .rail-plus span{display:inline}
+ .icon-rail.rail-wide .rail-icons button,.icon-rail.rail-wide .rail-plus{width:100%;justify-content:flex-start;padding:0 14px}
+ .icon-rail.rail-wide .plus-pop{left:236px;width:min(320px,calc(100vw - 248px))}
+}

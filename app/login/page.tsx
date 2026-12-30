@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   signIn,
   signUp,
-  magicLink,
   forgotPassword,
   googleUrl,
   loadSession,
@@ -12,7 +11,6 @@ import {
   AuthError,
   authErrorMessage,
   FORGOT_GENERIC,
-  MAGIC_GENERIC,
   SIGNUP_GENERIC,
   SIGNIN_GENERIC,
   RATE_LIMITED,
@@ -104,7 +102,7 @@ export default function LoginPage() {
     if (!isValidEmail(email)) { setError("Enter a valid email address."); return; }
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
     if (tab === "in" && signinWaitSec > 0) {
-      setError(`Too many tries. Wait ${signinWaitSec} seconds, then try again. Or use Continue with Google, a magic link, or Forgot password.`);
+      setError(`Too many tries. Wait ${signinWaitSec} seconds, then try again. Or use Continue with Google or Forgot password.`);
       setHelp("signin");
       return;
     }
@@ -146,52 +144,22 @@ export default function LoginPage() {
     } finally { setBusy(false); }
   }
 
-  async function sendEmailLink(kind: "magic" | "forgot") {
+  async function forgot() {
     clearMessages();
-    if (kind === "magic" && termsRequired && !termsOk) { setError("Please accept the Terms to continue."); return; }
-    if (kind === "magic" && termsOk) rememberTerms();
-    const generic = kind === "forgot" ? FORGOT_GENERIC : MAGIC_GENERIC;
-    if (honeypot) {
-      setNotice(generic);
-      setHelp("email");
-      return;
-    }
-    if (!isValidEmail(email)) {
-      setError(kind === "forgot"
-        ? "Type your email first, then tap Forgot password."
-        : "Type your email first, then tap magic link.");
-      return;
-    }
-    if (linkWaitSec > 0) {
-      setError(`Wait ${linkWaitSec} seconds before asking for another email link. Check your inbox and spam folder first.`);
-      setHelp("email");
-      return;
-    }
-    // Record before sending: a failed send still counts toward the cap.
-    recordEmailLinkAttempt();
-    setNow(Date.now());
-    setBusy(true);
+    if (honeypot) { setNotice(FORGOT_GENERIC); setHelp("email"); return; }
+    if (!isValidEmail(email)) { setError("Type your email first, then tap Forgot password."); return; }
+    if (linkWaitSec > 0) { setError(`Wait ${linkWaitSec} seconds before asking for another reset link. Check your inbox and spam folder first.`); setHelp("email"); return; }
+    recordEmailLinkAttempt(); setNow(Date.now()); setBusy(true);
     try {
-      if (kind === "forgot") await forgotPassword(email.trim());
-      else await magicLink(email.trim());
-      // Always the same generic success words, account or no account.
-      setNotice(`${generic} You can ask for another link in 60 seconds.`);
+      await forgotPassword(email.trim());
+      setNotice(`${FORGOT_GENERIC} You can ask for another link in 60 seconds.`);
       setHelp("email");
     } catch (err) {
-      if (err instanceof AuthError && err.kind === "rate_limited") {
-        setError(RATE_LIMITED);
-        setHelp("email");
-      } else if (err instanceof AuthError && err.kind === "not_configured") {
-        setError(authErrorMessage(err));
-      } else {
-        setNotice(`${generic} You can ask for another link in 60 seconds.`);
-        setHelp("email");
-      }
+      if (err instanceof AuthError && (err.kind === "rate_limited" || err.kind === "not_configured")) { setError(authErrorMessage(err)); setHelp("email"); }
+      else { setNotice(`${FORGOT_GENERIC} You can ask for another link in 60 seconds.`); setHelp("email"); }
     } finally { setBusy(false); }
   }
 
-  const magic = () => sendEmailLink("magic");
-  const forgot = () => sendEmailLink("forgot");
 
   return (
     <main className="auth-wrap auth-split">
@@ -288,16 +256,13 @@ export default function LoginPage() {
         </form>
 
         <div className="auth-links">
-          <button type="button" onClick={magic} disabled={busy || linkWaitSec > 0}>
-            Email me a magic link{linkWaitSec > 0 ? ` (${linkWaitSec}s)` : ""}
-          </button>
           <button type="button" onClick={forgot} disabled={busy || linkWaitSec > 0}>
             Forgot password?{linkWaitSec > 0 ? ` (${linkWaitSec}s)` : ""}
           </button>
         </div>
         {linkWaitSec > 0 && (
           <p className="microcopy auth-micro">
-            Another email link can be sent in {linkWaitSec} seconds. Check your spam folder before resending.
+            Another reset link can be sent in {linkWaitSec} seconds. Check your spam folder before resending.
           </p>
         )}
         <p className="microcopy auth-micro">The first free check needs no account. An account saves your clients and your trial.</p>

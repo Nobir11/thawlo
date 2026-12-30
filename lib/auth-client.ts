@@ -193,6 +193,14 @@ export async function forgotPassword(email: string) {
     if (err instanceof AuthError && err.kind === "not_configured") throw err;
   }
 }
+export async function updatePassword(accessToken: string, password: string) {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new AuthError("not_configured", KIND_MESSAGE.not_configured);
+  let res: Response;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { method: "PUT", headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify({ password }) });
+  } catch { throw new AuthError("network", KIND_MESSAGE.network); }
+  if (!res.ok) { const data = await res.json().catch(() => ({})); const kind = kindFromResponse(res.status, data); throw new AuthError(kind, KIND_MESSAGE[kind], res.status); }
+}
 export function googleUrl(): string {
   const redirect = typeof window !== "undefined" ? `${window.location.origin}/auth/callback` : "https://thawlo.vercel.app/auth/callback";
   return `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
