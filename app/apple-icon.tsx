@@ -1,0 +1,19 @@
+import { ImageResponse } from "next/og";
+
+export const size = { width: 180, height: 180 };
+export const contentType = "image/png";
+
+// Bold main logo only, readable at small size.
+export default function AppleIcon() {
+  return new ImageResponse(
+    (
+      <svg width="180" height="180" viewBox="0 0 64 64">
+        <rect width="64" height="64" fill="#4F46E5" />
+        <path d="M19 40v14l17-14z" fill="#ffffff" />
+        <rect x="9" y="8" width="46" height="35" rx="10" fill="#ffffff" />
+        <path d="M21 25.5h19m0 0-7.5-7.5M40 25.5l-7.5 7.5" fill="none" stroke="#4F46E5" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    { ...size },
+  );
+}

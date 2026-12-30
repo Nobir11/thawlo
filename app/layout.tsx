@@ -35,9 +35,12 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/" },
   icons: {
-    icon: [{ url: "/favicon.svg?v=4", type: "image/svg+xml" }, { url: "/thawlo-logo.png?v=4", type: "image/png", sizes: "256x256" }],
-    apple: [{ url: "/thawlo-logo.png?v=4", type: "image/png" }],
-    shortcut: ["/favicon.svg?v=4"],
+    icon: [
+      { url: "/favicon.svg?v=5", type: "image/svg+xml" },
+      { url: "/icon?v=5", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon?v=5", type: "image/png", sizes: "180x180" }],
+    shortcut: ["/favicon.svg?v=5"],
   },
   openGraph: {
     title: "Thawlo — Client went silent? Get a reply.",
