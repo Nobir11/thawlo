@@ -86,7 +86,7 @@ export default async function Home() {
         </div>
 
         <section className="motion-cards" aria-label="What Thawlo gives you"><div className="wrap"><div className="motion-grid">
-          {[["◎","Why silent","The real reason, from your chat."],["◐","Reply chance","0-100. Who is worth your time."],["✉","3 messages","Day 1 · 3 · 8, in your voice."],["↩","Pushback replies","“Too much”, “later”, “busy”."],["👥","Client system","Silent → replied → won."],["◆","1 credit = 1 check","Trial 5 · Monthly 50 · Founding 100."]].map(([i,t,d],idx)=>(
+          {[["◎","Why silent","The real reason, from your chat."],["◐","Reply chance","0-100. Who is worth your time."],["✉","3 messages","Day 1 · 3 · 8, in your voice."],["↩","Pushback replies","“Too much”, “later”, “busy”."],["◎","Client system","Silent → replied → won."],["◇","1 credit = 1 check","Trial 5 · Monthly 50 · Founding 100."]].map(([i,t,d],idx)=>(
             <article key={t} className="motion-card" style={{animationDelay:`${idx*0.12}s`}}><span>{i}</span><b>{t}</b><small>{d}</small></article>))}
         </div></div></section>
 

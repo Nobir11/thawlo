@@ -135,6 +135,8 @@ function suggestedMessage(c: Client): string {
   return `Hi ${first}, noticed we never finished this. I put together one small idea for ${c.company || "you"} — want me to send it here?`;
 }
 
+function Ic({d}:{d:string}){return(<svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);}
+const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",check:"M12 5v14M5 12h14",clients:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",followups:"M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",credits:"M12 2 3 8l9 6 9-6-9-6ZM3 14l9 6 9-6",billing:"M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22V2ZM8 7h8M8 11h8M8 15h5",tools:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",exports:"M12 3v12M6 11l6 6 6-6M4 21h16",profile:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0",chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"};
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
@@ -454,7 +456,7 @@ export default function DashboardPage() {
     .sort((a, b) => +new Date(b.completed_at || b.created_at) - +new Date(a.completed_at || a.created_at)).slice(0, 10);
   const rawName = (profile.displayName || me.user.email.split("@")[0]).trim(); const firstName = (rawName.split(/\s+/)[0].split(/[._-]/)[0] || "there").replace(/^./, (c: string) => c.toUpperCase());
 
-  const NAV=[["today","◉","Today"],["check","＋","New check"],["clients","👥","Clients"],["followups","↻","Follow-ups"],["credits","◆","Credits"],["billing","🧾","Billing"],["tools","🔗","Integrations"],["exports","⬇","Exports"],["profile","👤","Profile"],["settings","⚙","Settings"]] as const;
+  const NAV=[["today","Today"],["check","New check"],["clients","Clients"],["followups","Follow-ups"],["credits","Credits"],["billing","Billing"],["tools","Integrations"],["exports","Exports"],["profile","Profile"],["settings","Settings"]] as const;
   const viewTitle=NAV.find(n=>n[0]===view)?.[2]||"Today";
   return (
     <main className="app-shell">
@@ -468,9 +470,9 @@ export default function DashboardPage() {
 {workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" onClick={()=>{wsAction({action:"invite",id:workspaceObj.id,email:inviteEmail,role:inviteRole});setInviteEmail("");setNotice("Invite saved. Seat opens when they sign in with that email.");}}>Invite</button></div>)}
 {workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
 </div></div>)}
-<div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);setPlusOpen(false);setMenuOpen(false);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
+<div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);setPlusOpen(false);setMenuOpen(false);}}><Ic d={ICONS[id]}/>{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
-          <button type="button" className="rail-bell" title="Notifications" onClick={()=>{setView("followups");setPlusOpen(false);setMenuOpen(false);}}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
+          <button type="button" className="rail-bell" title="Notifications" onClick={()=>{setView("followups");setPlusOpen(false);setMenuOpen(false);}}><Ic d={ICONS.bell}/>{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
           <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>{setMenuOpen(!menuOpen);setPlusOpen(false);}}>{firstName.slice(0,1)}</button>
           {menuOpen&&(<div className="avatar-menu">
             <b>{profile.displayName||firstName}</b><small>{me.planLabel}</small>
@@ -496,26 +498,26 @@ export default function DashboardPage() {
             <span className="hchip">{plan==="founding"?"★ Founding":plan==="monthly"?"★ Monthly":"◷ 7-day trial"}{me.entitlement?.expiresAt?` · ${fmt(me.entitlement.expiresAt)}`:""}</span>
             <span className="hchip">◆ {me.credits?.balance ?? q.remainingPeriod} credits</span>
             {streak>0&&<span className="hchip">🔥 {streak}-day streak</span>}
-            {replyRate!==null&&<span className="hchip">💬 {replyRate}% reply rate</span>}
+            {replyRate!==null&&<span className="hchip">✉ {replyRate}% reply rate</span>}
           </div></div>
           <button type="button" className="hero-cta" onClick={()=>setView("check")}><span>＋</span><b>Check silent client</b><small>40 seconds</small></button>
         </div>)}
 <div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label={railWide?"Minimize menu":"Expand menu with names"} title={railWide?"Minimize":"Expand"} onClick={()=>setRailWide(!railWide)}>{railWide?"‹":"›"}</button></div>
 <p className="side-sub">{viewTitle}</p>{({
-today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","👥 Clients"]],
-check:[["check","＋ New check"],["clients","👥 Add as client"],["followups","↻ Set follow-up"]],
-clients:[["clients","👥 All clients"],["check","＋ Check silent client"],["exports","⬇ Export list"]],
-followups:[["followups","↻ Due follow-ups"],["today","◉ Today plan"],["clients","👥 Clients"]],
-credits:[["credits","◆ Balance"],["billing","🧾 Billing"],["check","＋ Use a credit"]],
-billing:[["billing","🧾 Receipts"],["credits","◆ Credits"],["settings","⚙ Settings"]],
-tools:[["tools","🔗 Google tools"],["exports","⬇ Exports"],["settings","⚙ Settings"]],
-exports:[["exports","⬇ Download"],["tools","🔗 Google tools"],["clients","👥 Clients"]],
-profile:[["profile","👤 Name and voice"],["profile","✎ Headline and goal"],["settings","⚙ Account settings"],["billing","🧾 Plan and billing"]],
-settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾 Billing"],["tools","🔗 Integrations"]],
+today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","◎ Clients"]],
+check:[["check","＋ New check"],["clients","◎ Add as client"],["followups","↻ Set follow-up"]],
+clients:[["clients","◎ All clients"],["check","＋ Check silent client"],["exports","⬇ Export list"]],
+followups:[["followups","↻ Due follow-ups"],["today","◉ Today plan"],["clients","◎ Clients"]],
+credits:[["credits","◆ Balance"],["billing","▤ Billing"],["check","＋ Use a credit"]],
+billing:[["billing","▤ Receipts"],["credits","◆ Credits"],["settings","⚙ Settings"]],
+tools:[["tools","⌘ Google tools"],["exports","⬇ Exports"],["settings","⚙ Settings"]],
+exports:[["exports","⬇ Download"],["tools","⌘ Google tools"],["clients","◎ Clients"]],
+profile:[["profile","◐ Name and voice"],["profile","✎ Headline and goal"],["settings","⚙ Account settings"],["billing","▤ Plan and billing"]],
+settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ Billing"],["tools","⌘ Integrations"]],
 } as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}>{label}</button>))}</aside><div className="dash-main">
 
         {view==="today"&&(<div className="unlock-strip">
-          {[["◆","Credits"],["👥","Client CRM"],["↻","Follow-ups"],["⬇","PDF · Sheet · Doc"],["🔗","Google tools"],["🧾","Billing"]].map(([i,t])=>(<span key={t} className={plan&&plan!=="trial"?"unlock-on":""}><i>{plan&&plan!=="trial"?"✓":i}</i>{t}</span>))}
+          {[["◆","Credits"],["◎","Client CRM"],["↻","Follow-ups"],["⬇","PDF · Sheet · Doc"],["⌘","Google tools"],["▤","Billing"]].map(([i,t])=>(<span key={t} className={plan&&plan!=="trial"?"unlock-on":""}><i>{plan&&plan!=="trial"?"✓":i}</i>{t}</span>))}
           {(!plan||plan==="trial")&&<a className="unlock-price" href={foundingUrl}>$9.99/mo · $49 once →</a>}
         </div>)}
 {notice && <p className="auth-notice" role="status">{notice}</p>}
@@ -535,7 +537,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
           <button type="button" className="visual-card vc-hot" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button>
           <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>◉</span><b>{pipelineValue>0?money(pipelineValue):activeClients.length}</b><small>Pipeline</small></button>
           <button type="button" className="visual-card vc-win" onClick={()=>setView("clients")}><span>✓</span><b>{wonClients.length}{wonValue>0?` · ${money(wonValue)}`:""}</b><small>Won</small></button>
-          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>💬</span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
+          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>✉</span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
           <div className="visual-card vc-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" className="ring-bg"/><circle cx="18" cy="18" r="15.5" className="ring-fg" strokeDasharray={`${(replyRate??0)*0.974} 97.4`}/></svg><b>{replyRate===null?"—":replyRate+"%"}</b><small>Reply rate</small></div>
         </div>
         <div className="premium-row">
@@ -898,7 +900,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         </div>
 <div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Recent</h2>
         {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span>＋</span><b>First check</b><small>Start →</small></button>):(
-        <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"👥",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
+        <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"◎",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
         </div>
 <div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
         <div className="dash-card profile-card">
@@ -908,7 +910,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
             <span className="status-chip st-replied">{me.planLabel}</span>
           </div>
           <div className="profile-progress"><div><b>{Math.round([profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100)}% ready</b><small>More you add, more messages sound like you.</small></div><div className="quota-track"><span style={{width:`${[profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100}%`}} /></div></div>
-<div className="visual-row profile-stats"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod}</b><small>Credits left</small></button><button type="button" className="visual-card" onClick={()=>setView("clients")}><span>👥</span><b>{clients.length}</b><small>Clients saved</small></button><button type="button" className="visual-card" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button><button type="button" className="visual-card" onClick={()=>setView("check")}><span>＋</span><b>New check</b><small>Bring one back</small></button></div>
+<div className="visual-row profile-stats"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod}</b><small>Credits left</small></button><button type="button" className="visual-card" onClick={()=>setView("clients")}><span>◎</span><b>{clients.length}</b><small>Clients saved</small></button><button type="button" className="visual-card" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button><button type="button" className="visual-card" onClick={()=>setView("check")}><span>＋</span><b>New check</b><small>Bring one back</small></button></div>
           <div className="profile-grid crm-profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
             <label>Headline<input value={profile.headline} maxLength={160} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} placeholder="Social Media Marketing Strategist" /></label>
@@ -961,7 +963,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         </div>
 
         </div>
-<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span>★</span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span>🧾</span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
+<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span>★</span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span>▤</span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
         <div className="dash-card">
           {(me.billing ?? []).length === 0 ? (
             <p>No payment on this account yet. When you pay, your plan, amount, date and sale number show here. Gumroad also emails your receipt.</p>
@@ -994,7 +996,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         </div>
 
         </div>
-<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span>👤</span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span>🧾</span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span>🔗</span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span>⬇</span><b>Your data</b><small>Export anytime</small></button></div>
+<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span>◐</span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span>▤</span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span>⌘</span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span>⬇</span><b>Your data</b><small>Export anytime</small></button></div>
         <div className="dash-card">
           <ul className="settings-list">
             <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
