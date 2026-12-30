@@ -45,13 +45,13 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Thawlo",
-    images: [{ url: "/thawlo-logo.png?v=4", width: 256, height: 256, alt: "Thawlo logo" }],
+    images: [{ url: "/opengraph-image?v=1", width: 1200, height: 630, alt: "Thawlo logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Thawlo — Bring your silent client back",
     description: "Client went silent? Paste the chat, get 3 messages that get a reply. First check free, 7-day trial, no card.",
-    images: ["/thawlo-logo.png?v=4"],
+    images: ["/twitter-image?v=1"],
   },
   robots: { index: true, follow: true },
 };
