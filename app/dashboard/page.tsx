@@ -354,6 +354,16 @@ export default function DashboardPage() {
       setNotice("Your invoice downloaded. It stays here, download it any time.");
     } catch { setNotice("Invoice could not be made. Try again."); }
   }
+  function downloadBillingCsv() {
+    const rows = [["type","plan_or_event","status_or_detail","amount","date","invoice_no","sale_id"],
+      ...(me.billing ?? []).map((b: any) => ["invoice", b.plan, b.cancelledAt && b.status === "active" ? "cancelled-ends-at-period-end" : b.status, b.amount, b.createdAt, b.invoiceNo, b.saleId]),
+      ...(me.billingActivity ?? []).map((e: any) => ["activity", e.event, e.detail, e.amount, e.at, "", e.saleId])];
+    const csv = rows.map((r: any[]) => r.map((c: any) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "thawlo-billing-history.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
   async function logout() { await signOut(); try{Object.keys(localStorage).filter(k=>k.startsWith("thawlo")).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch{} window.location.replace("/login"); }
 
   if (!me) return <main className="app-shell" aria-busy="true"><div className="skeleton-rail" /><section className="app-body"><div className="skeleton skeleton-title" /><div className="skeleton-grid"><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /></div><div className="skeleton skeleton-wide" /></section></main>;
@@ -1008,6 +1018,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
               </li>); })}
             </ul>)}
           <span className="mono billing-activity-title">Billing activity</span>
+          {(me.billing ?? []).length > 0 && <button type="button" className="link-btn" onClick={downloadBillingCsv}>⬇ Download full billing history (CSV)</button>}
           {(me.billingActivity ?? []).length === 0 ? (
             <p>Nothing yet. Payments, cancellations, refunds and trial starts will show here.</p>
           ) : (
