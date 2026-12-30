@@ -327,11 +327,11 @@ export async function billingHistory(userId: string, email: string): Promise<Bil
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<any>;
     return rows.map((r) => {
-      const cents = r.amount_cents ?? PLAN_CENTS[r.plan] ?? null;
+      const cents = r.amount_cents ?? (r.provider === "manual" || r.provider === "trial" ? 0 : PLAN_CENTS[r.plan] ?? null);
       return {
         plan: r.plan, status: r.status, provider: r.provider,
         saleId: r.provider_sale_id,
-        amount: r.amount_cents != null ? money(cents, r.currency || "USD") : (PLAN_AMOUNT[r.plan] || money(cents)),
+        amount: r.amount_cents != null || r.provider === "manual" || r.provider === "trial" ? money(cents, r.currency || "USD") + (r.provider === "manual" ? " (free grant)" : "") : (PLAN_AMOUNT[r.plan] || money(cents)),
         amountCents: cents, currency: r.currency || "USD",
         offerCode: r.offer_code ?? null,
         createdAt: r.created_at, updatedAt: r.updated_at || r.created_at,
