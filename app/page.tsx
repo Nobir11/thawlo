@@ -43,13 +43,14 @@ export default async function Home() {
 <span className="logo-word wordmark">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
-            <a href="#sample">Example</a>
+            <a className="nav-active" href="#sample">Example</a>
             <a href="#how">How it works</a>
             <a href="#demo">Features</a>
             <a href="#pricing">Pricing</a>
             <a href="#compare">Compare</a>
           </nav>
           <div className="nav-cta">
+            {freeCheckOn && <span className="nav-status"><i aria-hidden="true" />Free check open</span>}
             <a className="nav-login" href="/login">Sign in</a>
             {trialOn ? (
               <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial">Start free trial</a>
