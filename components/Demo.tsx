@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ScoreRing from "./ScoreRing";
 import { deterministicDiagnosis, SAMPLES } from "@/lib/deterministic";
 import { loadSession, signIn, googleUrl, authErrorMessage } from "@/lib/auth-client";
+import { TERMS_VERSION, TERMS_ACCEPT_KEY } from "@/lib/terms";
+import { extractFileText } from "@/lib/file-extract";
 import type { Diagnosis, DiagnoseResponse } from "@/lib/types";
 
 const MAX = 12_000;
-const MAX_FILE = 200_000;
 const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "/login";
@@ -222,6 +223,7 @@ export default function Demo({
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginEmail, setLoginEmail] = useState(""); const [loginPass, setLoginPass] = useState("");
   const [loginErr, setLoginErr] = useState(""); const [loginBusy, setLoginBusy] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
   const [shared, setShared] = useState<SharedResult | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
@@ -272,21 +274,23 @@ export default function Demo({
     return () => document.removeEventListener("keydown", onKey);
   }, [exitOpen]);
 
-  function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined) {
     setError(null);
     if (!file) return;
-    if (!/\.(txt|md)$/i.test(file.name) && !file.type.startsWith("text/")) {
-      setError("Only .txt or .md chat files, please.");
-      return;
-    }
-    if (file.size > MAX_FILE) {
-      setError("File is too big (over 200KB). Paste the main part instead.");
-      return;
-    }
-    file.text().then((text) => {
+    try {
+      const text = await extractFileText(file);
       setThread(text.slice(-MAX));
       setError(null);
-    }).catch(() => setError("Could not read that file. Paste the thread instead."));
+    } catch (e) {
+      const code = e instanceof Error ? e.message : "";
+      setError(code === "too-large"
+        ? "File is too big. TXT/MD up to 200KB, PDF/DOCX up to 5MB."
+        : code === "no-text"
+          ? "No readable text in that file. Scanned PDFs need OCR first. Paste the text instead."
+          : code === "unsupported"
+            ? "Use a .txt, .md, .pdf or .docx file, please."
+            : "Could not read that file. Paste the thread instead.");
+    }
   }
 
   async function run(text: string, offerOverride?: string) {
@@ -428,10 +432,10 @@ export default function Demo({
       <div className="demo-tools">
         <button type="button" className="demo-tool-btn" onClick={() => fileRef.current?.click()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>Upload chat file<small>.txt or .md, read in your browser</small></span>
+          <span>Upload chat file<small>.txt, .md, .pdf or .docx · read in your browser</small></span>
         </button>
-        <input ref={fileRef} type="file" accept=".txt,.md,text/plain,text/markdown" hidden
-          onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={fileRef} type="file" accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden
+          onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" className="demo-tool-btn" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           <span>{showMore ? "Hide offer + voice" : "Add offer + your voice"}<small>{showMore ? "Tap to collapse" : "Optional · sharper, more personal answer"}</small></span>
@@ -477,11 +481,12 @@ export default function Demo({
             <button type="button" className="login-pop-x" aria-label="Close" onClick={() => setLoginOpen(false)}>✕</button>
             <span className="login-pop-icon">✦</span>
             <h3>Free check used</h3><p>Sign in. 7-day trial, no card. Or $9.99/mo · $49 once.</p>
-            <a className="btn btn-ghost login-pop-google" href={googleUrl()}>Continue with Google</a>
+            <a className="btn btn-ghost login-pop-google" href={googleUrl()} aria-disabled={!termsOk} onClick={(e)=>{if(!termsOk){e.preventDefault();setLoginErr("Please accept the Terms to continue.");}else{try{localStorage.setItem(TERMS_ACCEPT_KEY,JSON.stringify({version:TERMS_VERSION,at:new Date().toISOString(),source:"login-popup"}));}catch{}}}}>Continue with Google</a>
             <label>Email<input value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} type="email" autoComplete="email" /></label>
             <label>Password<input value={loginPass} onChange={e=>setLoginPass(e.target.value)} type="password" autoComplete="current-password" /></label>
+            <label style={{flexDirection:"row",alignItems:"flex-start",gap:10,fontWeight:500,lineHeight:1.45}}><input type="checkbox" checked={termsOk} onChange={e=>setTermsOk(e.target.checked)} required style={{marginTop:3,width:18,height:18,flexShrink:0}} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms</a>, including what "lifetime" means for founding.</span></label>
             {loginErr && <p className="demo-error">{loginErr}</p>}
-            <button type="button" className="btn btn-primary" disabled={loginBusy} onClick={async()=>{setLoginBusy(true);setLoginErr("");try{await signIn(loginEmail.trim(),loginPass);setLoginOpen(false);run(thread);}catch(e){setLoginErr(authErrorMessage(e));}finally{setLoginBusy(false);}}}>{loginBusy?"Signing in…":"Sign in and continue →"}</button>
+            <button type="button" className="btn btn-primary" disabled={loginBusy||!termsOk} onClick={async()=>{if(!termsOk){setLoginErr("Please accept the Terms to continue.");return;}setLoginBusy(true);setLoginErr("");try{await signIn(loginEmail.trim(),loginPass);try{const t=loadSession()?.access_token;if(t)await fetch("/api/terms-accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${t}`},body:JSON.stringify({termsAccepted:true,termsVersion:TERMS_VERSION,source:"login-popup"})});}catch{}setLoginOpen(false);run(thread);}catch(e){setLoginErr(authErrorMessage(e));}finally{setLoginBusy(false);}}}>{loginBusy?"Signing in…":"Sign in and continue →"}</button>
             <small>New here? <a href="/login?tab=up&next=trial">Start 7-day free trial</a></small>
           </div>
         </div>
