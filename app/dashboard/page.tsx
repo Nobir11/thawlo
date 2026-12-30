@@ -138,7 +138,7 @@ function suggestedMessage(c: Client): string {
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [search,setSearch]=useState("");
+  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [plusOpen,setPlusOpen]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [workspace,setWorkspace]=useState(()=>typeof window!=="undefined"?(localStorage.getItem("thawlo-workspace")||"My workspace"):"My workspace"); const [wsList,setWsList]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("thawlo-workspaces")||'["My workspace"]')}catch{return["My workspace"]}});
   const [clients, setClients] = useState<Client[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [setupNeeded, setSetupNeeded] = useState(false);
@@ -447,9 +447,10 @@ export default function DashboardPage() {
   const viewTitle=NAV.find(n=>n[0]===view)?.[2]||"Today";
   return (
     <main className="app-shell">
-      <nav className="icon-rail" aria-label="Thawlo">
-        <span className="rail-word" aria-label="Thawlo">T</span>
-        <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}</button>))}</div>
+      <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
+        <button type="button" className="rail-plus" aria-label="Create new" title="Create" onClick={()=>setPlusOpen(!plusOpen)}>＋{railWide&&<span>Create</span>}</button>
+        {plusOpen&&(<div className="plus-pop" role="menu"><b>All features</b>{[["check","＋ New check","Why silent · reply chance · 3 messages"],["clients","👥 Clients","Silent, replied, won, lost"],["followups","↻ Follow-ups","Due today, day 3, day 8"],["today","◉ Today plan","Who to message now"],["credits","◆ Credits","Balance, daily limit, history"],["billing","🧾 Billing","Plan, receipts, refund"],["tools","🔗 Google tools","Sheet, Doc, Drive"],["exports","⬇ Exports","PDF, Word, CSV"],["profile","👤 Voice profile","Messages sound like you"],["settings","⚙ Settings","Account, privacy, data"]].map(([id,t,d])=>(<button key={id} type="button" onClick={()=>{setView(id);setPlusOpen(false);setPanelOpen(true);}}><span>{t}</span><small>{d}</small></button>))}<small className="plus-note">Paid power: helpful note, pushback answers, full client system, Google export.</small></div>)}
+        <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
           <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
           <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>setMenuOpen(!menuOpen)}>{firstName.slice(0,1)}</button>
@@ -489,7 +490,10 @@ export default function DashboardPage() {
           </label>
           <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
         </div></>)}
-<div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head"><span className="wordmark">Thawlo</span><button type="button" aria-label="Minimize panel" title="Minimize" onClick={()=>setPanelOpen(false)}>‹</button></div><p className="side-sub">{viewTitle}</p>{({
+<div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label={railWide?"Minimize menu":"Expand menu with names"} title={railWide?"Minimize":"Expand"} onClick={()=>setRailWide(!railWide)}>{railWide?"‹":"›"}</button></div>
+<div className="ws-switch"><button type="button" className="ws-btn" aria-haspopup="menu" aria-expanded={wsOpen} onClick={()=>setWsOpen(!wsOpen)}><span className="ws-avatar">{workspace.slice(0,1).toUpperCase()}</span><span className="ws-meta"><b>{workspace}</b><small>My organization</small></span><span aria-hidden="true">⌄</span></button>
+{wsOpen&&(<div className="ws-pop" role="menu"><b>My organization</b>{wsList.map(w=>(<button key={w} type="button" onClick={()=>{setWorkspace(w);localStorage.setItem("thawlo-workspace",w);setWsOpen(false);}}>{w===workspace?"✓ ":""}{w}</button>))}<button type="button" onClick={()=>{const n=window.prompt("Workspace name");if(n?.trim()){const list=[...new Set([...wsList,n.trim()])];setWsList(list);localStorage.setItem("thawlo-workspaces",JSON.stringify(list));setWorkspace(n.trim());localStorage.setItem("thawlo-workspace",n.trim());}setWsOpen(false);}}>＋ Add workspace</button><small>Same account and data. Team seats come later.</small></div>)}</div>
+<p className="side-sub">{viewTitle}</p>{({
 today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","👥 Clients"]],
 check:[["check","＋ New check"],["clients","👥 Add as client"],["followups","↻ Set follow-up"]],
 clients:[["clients","👥 All clients"],["check","＋ Check silent client"],["exports","⬇ Export list"]],
@@ -536,22 +540,22 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
 
         <div className="dash-grid stats-grid" hidden={view!=="today"}>
           <div className="dash-card stat-card">
-            <span className="mono">Due today</span>
+            <span className="stat-icon" aria-hidden="true">↻</span><span className="mono">Due today</span>
             <strong>{dueTodayCount}</strong>
             <p>{dueTodayCount === 0 ? "Nothing due. Add a follow-up below so tomorrow has a plan." : "Follow-ups waiting in your Today plan below."}</p>
           </div>
           <div className="dash-card stat-card">
-            <span className="mono">Pipeline</span>
+            <span className="stat-icon" aria-hidden="true">◉</span><span className="mono">Pipeline</span>
             <strong>{pipelineValue > 0 ? money(pipelineValue) : `${activeClients.length} active`}</strong>
             <p>{activeClients.length} active {activeClients.length === 1 ? "client" : "clients"} not yet won or lost.</p>
           </div>
           <div className="dash-card stat-card">
-            <span className="mono">Won</span>
+            <span className="stat-icon" aria-hidden="true">✓</span><span className="mono">Won</span>
             <strong>{wonClients.length}{wonValue > 0 ? ` · ${money(wonValue)}` : ""}</strong>
             <p>{wonClients.length === 0 ? "Your first win will land here. Keep following up." : "Clients you brought back and closed."}</p>
           </div>
           <div className="dash-card stat-card">
-            <span className="mono">Replies</span>
+            <span className="stat-icon" aria-hidden="true">💬</span><span className="mono">Replies</span>
             <strong>{clients.filter((c) => c.stage === "replied").length + repliedCount}</strong>
             <p>Clients marked replied, plus silent-client checks that got a reply.</p>
           </div>
@@ -568,7 +572,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
           <div className="plan-list">
             {planItems.map((item) => (
               <article className={`plan-card${item.overdue ? " overdue" : ""}`} key={item.key}>
-                <div className="plan-head">
+                <div className="plan-head"><span className="plan-avatar" aria-hidden="true">{item.who.slice(0,1).toUpperCase()}</span>
                   <b>{item.who}</b>
                   <span className={`status-chip${item.overdue ? " st-overdue" : " st-sent"}`}>{item.overdue ? "Overdue" : "Today"}</span>
                 </div>
@@ -932,7 +936,8 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
             <div><b>{profile.displayName || firstName}</b><p>{profile.headline || me.planLabel}{profile.timezone ? ` · ${profile.timezone}` : ""}</p></div>
             <span className="status-chip st-replied">{me.planLabel}</span>
           </div>
-          <p>Tell Thawlo who you are and how you talk. Your messages will sound like you, not like a robot.</p>
+          <div className="profile-progress"><div><b>{Math.round([profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100)}% ready</b><small>More you add, more messages sound like you.</small></div><div className="quota-track"><span style={{width:`${[profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100}%`}} /></div></div>
+<div className="visual-row profile-stats"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod}</b><small>Credits left</small></button><button type="button" className="visual-card" onClick={()=>setView("clients")}><span>👥</span><b>{clients.length}</b><small>Clients saved</small></button><button type="button" className="visual-card" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button><button type="button" className="visual-card" onClick={()=>setView("check")}><span>＋</span><b>New check</b><small>Bring one back</small></button></div>
           <div className="profile-grid crm-profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
             <label>Headline<input value={profile.headline} maxLength={160} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} placeholder="Social Media Marketing Strategist" /></label>
@@ -953,12 +958,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
             </select></label>
             <label className="wide">Voice sample<textarea value={profile.voice} maxLength={2000} rows={3} onChange={(e) => setProfile({ ...profile, voice: e.target.value })} placeholder="Paste 2-3 messages in your normal tone." /></label>
           </div>
-          <p className="profile-note">
-            Honest note: Thawlo cannot auto-import your LinkedIn profile yet — that needs
-            LinkedIn&apos;s permission (their OAuth sign-in), which is not connected. For now,
-            paste your LinkedIn link and write your headline by hand above. It takes 20 seconds
-            and works the same for your messages.
-          </p>
+<p className="profile-note">LinkedIn auto-import needs LinkedIn permission. Paste your link for now.</p>
           {(profile.linkedinUrl || profile.website || profile.instagramUrl || profile.xUrl) && (
             <p className="client-links">
               {profile.linkedinUrl && <a href={profile.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
@@ -990,7 +990,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         </div>
 
         </div>
-<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing and receipts</h2>
+<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span>★</span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span>🧾</span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
         <div className="dash-card">
           {(me.billing ?? []).length === 0 ? (
             <p>No payment on this account yet. When you pay, your plan, amount, date and sale number show here. Gumroad also emails your receipt.</p>
@@ -1023,7 +1023,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
         </div>
 
         </div>
-<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Account settings</h2>
+<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span>👤</span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span>🧾</span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span>🔗</span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span>⬇</span><b>Your data</b><small>Export anytime</small></button></div>
         <div className="dash-card">
           <ul className="settings-list">
             <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
@@ -1033,7 +1033,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
               <a className="btn btn-ghost btn-sm" href="#tools">Open integrations</a></li>
             <li><div><b>Follow-up reminders</b><p>Shown in your Today plan. Email reminders are not on yet, we will not pretend otherwise.</p></div>
               <button className="btn btn-ghost btn-sm" onClick={() => { const v = !notif; setNotif(v); localStorage.setItem("thawlo-notif", v ? "on" : "off"); }}>{notif ? "On" : "Off"}</button></li>
-            <li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
+            <li><div><b>Workspace</b><p>{workspace} · My organization. Switch it from the left panel.</p></div></li><li><div><b>Privacy</b><p>Your chats make your answer only. Thawlo never sends for you.</p></div><a className="btn btn-ghost btn-sm" href="/privacy">Privacy</a></li><li><div><b>Terms and refund</b><p>7-day money-back with a real reason.</p></div><span><a className="btn btn-ghost btn-sm" href="/terms">Terms</a> <a className="btn btn-ghost btn-sm" href="/refund">Refund</a></span></li><li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
               <span className="delete-row"><input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} placeholder="Type DELETE" aria-label="Type DELETE to confirm" />
               <button className="btn btn-ghost btn-sm danger" disabled={busy || deleteConfirm !== "DELETE"} onClick={() => accountAction({ action: "delete-data", confirm: deleteConfirm })}>Delete data</button></span></li>
           </ul>

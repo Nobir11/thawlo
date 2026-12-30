@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
 import MobileCTA from "@/components/MobileCTA";
-import HeroAnimation from "@/components/HeroAnimation";
 import PromoBox from "@/components/PromoBox";
 import Logo from "@/components/Logo";
 import { getSettings, settingOn, popupDelaySeconds } from "@/lib/settings";
@@ -41,8 +40,7 @@ export default async function Home() {
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <Logo size={34} />
-            <span className="logo-word">Thawlo</span>
+<span className="logo-word wordmark">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
             <a href="#demo">Try it</a>
@@ -63,26 +61,21 @@ export default async function Home() {
 
       <main id="top">
         {/* Hero */}
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div>
-              <span className="mono eyebrow">For freelancers · coaches · consultants</span>
-              {settings.heroHeadline ? (
-                <h1>{settings.heroHeadline}</h1>
-              ) : (
-                <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>
-              )}
-              <p className="hero-sub">
-                {settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}
-              </p>
-              <div className="hero-ctas">
-                <a className="btn btn-primary" href="#demo">{settings.heroCta || `${checkCta} →`}</a>
-                <a className="btn btn-ghost" href="#sample">See an example</a>
-              </div>
-              <p className="microcopy">{microLine}</p>
+        <section className="hero hero-clean">
+          <div className="wrap hero-center">
+            <span className="mono eyebrow">For freelancers · coaches · consultants</span>
+            {settings.heroHeadline ? <h1>{settings.heroHeadline}</h1> : <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>}
+            <p className="hero-sub">{settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}</p>
+            <a className="hero-prompt" href="#demo" aria-label="Start the silent client check">
+              <span className="hero-prompt-dot" aria-hidden="true">✦</span>
+              <span>Paste a silent client chat…</span>
+              <span className="hero-prompt-go">{settings.heroCta || checkCta} →</span>
+            </a>
+            <div className="hero-pills" aria-label="What Thawlo gives you">
+              <a href="#demo">Why silent</a><a href="#demo">Reply chance</a><a href="#demo">3 messages</a><a href="#pricing">Client system</a>
             </div>
-
-            <HeroAnimation />
+            <p className="microcopy">{microLine}</p>
+            <div className="hero-flow" aria-hidden="true"><span>Seen · 21 days</span><i>→</i><span className="flow-mid">Thawlo check</span><i>→</i><span className="flow-win">Reply came ✓</span></div>
           </div>
         </section>
 
