@@ -453,6 +453,7 @@ export default function DashboardPage() {
         <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
           <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
+          <button type="button" className="rail-logout" title="Log out" aria-label="Log out" onClick={logout}>⎋{railWide&&<span className="rail-label">Log out</span>}</button>
           <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>setMenuOpen(!menuOpen)}>{firstName.slice(0,1)}</button>
           {menuOpen&&(<div className="avatar-menu">
             <b>{profile.displayName||firstName}</b><small>{me.planLabel}</small>
