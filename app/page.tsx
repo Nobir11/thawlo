@@ -67,13 +67,8 @@ export default async function Home() {
             <span className="mono eyebrow">For freelancers, coaches, consultants, agencies and professionals who win clients by chat</span>
             {settings.heroHeadline ? <h1>{settings.heroHeadline}</h1> : <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>}
             <p className="hero-sub">{settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}</p>
-            <a className="hero-prompt" href="#demo" aria-label="Start the silent client check">
-              <span className="hero-prompt-dot" aria-hidden="true">✦</span>
-              <span>Paste a silent client chat…</span>
-              <span className="hero-prompt-go">{settings.heroCta || checkCta} →</span>
-            </a>
-            <div className="hero-pills" aria-label="What Thawlo gives you">
-              <a href="#demo">Why silent</a><a href="#demo">Reply chance</a><a href="#demo">3 messages</a><a href="#pricing">Client system</a>
+            <div id="demo" className="hero-check">
+            <Demo trialOn={trialOn} freeCheckOn={freeCheckOn} popupOn={settingOn(settings.popupOn)} popupTitle={settings.popupTitle} popupText={settings.popupText} popupCta={settings.popupCta} popupDelaySec={popupDelaySeconds(settings.popupDelaySec)} />
             </div>
             <p className="microcopy">{microLine}</p>
             <div className="hero-flow" aria-hidden="true"><span>Seen · 21 days</span><i>→</i><span className="flow-mid">Thawlo check</span><i>→</i><span className="flow-win">Reply came ✓</span></div>
@@ -90,25 +85,10 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* Demo */}
-        <section id="demo">
-          <div className="wrap">
-            <div className="section-head" style={{ marginInline: "auto", textAlign: "center" }}>
-              <span className="mono eyebrow demo-eyebrow">The 40-second check</span>
-              <h2>That silent client? Bring them back.</h2>
-              <p>Paste the last chat. See why they went quiet, how likely a reply is, and exactly what to send next.</p>
-            </div>
-            <Demo
-              trialOn={trialOn}
-              freeCheckOn={freeCheckOn}
-              popupOn={settingOn(settings.popupOn)}
-              popupTitle={settings.popupTitle}
-              popupText={settings.popupText}
-              popupCta={settings.popupCta}
-              popupDelaySec={popupDelaySeconds(settings.popupDelaySec)}
-            />
-          </div>
-        </section>
+        <section className="motion-cards" aria-label="What Thawlo gives you"><div className="wrap"><div className="motion-grid">
+          {[["◎","Why silent","The real reason, from your chat."],["◐","Reply chance","0-100. Who is worth your time."],["✉","3 messages","Day 1 · 3 · 8, in your voice."],["↩","Pushback replies","“Too much”, “later”, “busy”."],["👥","Client system","Silent → replied → won."],["◆","1 credit = 1 check","Trial 5 · Monthly 50 · Founding 100."]].map(([i,t,d],idx)=>(
+            <article key={t} className="motion-card" style={{animationDelay:`${idx*0.12}s`}}><span>{i}</span><b>{t}</b><small>{d}</small></article>))}
+        </div></div></section>
 
         {/* Bento */}
         <section id="how" style={{ paddingTop: 0 }}>

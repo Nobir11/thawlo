@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import ScoreRing from "./ScoreRing";
 import { deterministicDiagnosis, SAMPLES } from "@/lib/deterministic";
-import { loadSession } from "@/lib/auth-client";
+import { loadSession, signIn, googleUrl, authErrorMessage } from "@/lib/auth-client";
 import type { Diagnosis, DiagnoseResponse } from "@/lib/types";
 
 const MAX = 12_000;
@@ -219,6 +219,9 @@ export default function Demo({
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DiagnoseResponse | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginEmail, setLoginEmail] = useState(""); const [loginPass, setLoginPass] = useState("");
+  const [loginErr, setLoginErr] = useState(""); const [loginBusy, setLoginBusy] = useState(false);
   const [shared, setShared] = useState<SharedResult | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
@@ -323,6 +326,7 @@ export default function Demo({
       });
       const json = (await res.json().catch(() => null)) as (DiagnoseResponse & { error?: string }) | null;
       if (!json) throw new Error("bad response");
+      if ((json as any).loginRequired) { setLoginOpen(true); return; }
       if (!json.result) {
         // Never a dead end: show instant result even if the API refused.
         setData({
@@ -462,11 +466,26 @@ export default function Demo({
       </div>
       <p className="microcopy">
         {freeCheckOn
-          ? "1 full check free today · No sign-up · You send every message yourself."
+          ? "1 full check free · No sign-up · Then sign in for trial or plan · You send every message yourself."
           : "Free check is paused right now · Sign in to run a check · You send every message yourself."}
       </p>
       {error ? <p className="demo-error" role="alert">{error}</p> : null}
 
+      {loginOpen && (
+        <div className="login-pop-back" role="dialog" aria-modal="true" aria-label="Sign in">
+          <div className="login-pop">
+            <button type="button" className="login-pop-x" aria-label="Close" onClick={() => setLoginOpen(false)}>✕</button>
+            <span className="login-pop-icon">✦</span>
+            <h3>Free check used</h3><p>Sign in. 7-day trial, no card. Or $9.99/mo · $49 once.</p>
+            <a className="btn btn-ghost login-pop-google" href={googleUrl()}>Continue with Google</a>
+            <label>Email<input value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} type="email" autoComplete="email" /></label>
+            <label>Password<input value={loginPass} onChange={e=>setLoginPass(e.target.value)} type="password" autoComplete="current-password" /></label>
+            {loginErr && <p className="demo-error">{loginErr}</p>}
+            <button type="button" className="btn btn-primary" disabled={loginBusy} onClick={async()=>{setLoginBusy(true);setLoginErr("");try{await signIn(loginEmail.trim(),loginPass);setLoginOpen(false);run(thread);}catch(e){setLoginErr(authErrorMessage(e));}finally{setLoginBusy(false);}}}>{loginBusy?"Signing in…":"Sign in and continue →"}</button>
+            <small>New here? <a href="/login?tab=up&next=trial">Start 7-day free trial</a></small>
+          </div>
+        </div>
+      )}
       {result ? (
         <div className="result" id="demo-result" aria-live="polite">
           {data?.notice ? (

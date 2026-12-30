@@ -1028,3 +1028,21 @@ section .bento-card:nth-child(2),section .step:nth-child(2){animation-delay:.08s
 .plus-ws>small{color:#94a3b8}
 .account-card{margin-top:14px}.account-card p{color:#64748b;margin:6px 0 12px}
 @media(max-width:900px){.nav-home{top:0;padding:0 8px}.nav-home .nav-links{display:none}}
+
+/* Hero check + login popup + motion cards */
+.hero-check{max-width:860px;margin:26px auto 6px;text-align:left}
+.login-pop-back{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);z-index:200;display:grid;place-items:center;padding:18px}
+.login-pop{position:relative;background:#fff;border-radius:24px;padding:30px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 40px 90px rgba(0,0,0,.35);animation:popIn .25s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.login-pop h3{margin:0;font-size:26px}.login-pop p{margin:0;color:#64748b}.login-pop-icon{width:46px;height:46px;border-radius:14px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-size:22px}
+.login-pop-x{position:absolute;top:14px;right:14px;border:0;background:#f1f5f9;width:34px;height:34px;border-radius:50%;cursor:pointer}
+.login-pop label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+.login-pop input{padding:12px;border:1px solid #e5e7eb;border-radius:12px;font:inherit}
+.motion-cards{padding:34px 0 8px}.motion-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.motion-card{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:5px;animation:riseIn .7s ease both;transition:transform .2s,box-shadow .2s}
+.motion-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px rgba(79,70,229,.16)}
+.motion-card span{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#eef2ff,#ecfeff);display:grid;place-items:center;font-size:21px;color:#4f46e5}
+.motion-card small{color:#64748b}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(max-width:800px){.motion-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.motion-card,.login-pop{animation:none}}

@@ -25,7 +25,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://thawlo.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Thawlo — Client went silent? Get a reply",
+  title: { default: "Thawlo — Client went silent? Get a reply", template: "%s · Thawlo" },
   description:
     "Client stopped replying? Paste the chat. See why they went silent, your chance of a reply, and 3 follow-up messages to bring the client back. First check free. 7-day trial, no card.",
   keywords: [
@@ -55,6 +55,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+const faqLd = {"@context":"https://schema.org","@type":"FAQPage",mainEntity:[
+["Client went silent, what should I send?","Paste the chat into Thawlo. It shows why they stopped replying, your reply chance, and 3 follow-up messages for today, day 3 and day 8. You send them yourself."],
+["Is the first check free?","Yes. One full check free, no sign-up. After that, sign in for a 7-day free trial with no card, Monthly $9.99, or Founding $49 once."],
+["Will Thawlo spam my clients?","No. Thawlo never sends anything. It writes short messages and you decide what to send."],
+["Who is Thawlo for?","Freelancers, coaches, consultants, agencies and professionals whose client liked the offer, heard the price, then stopped replying."],
+].map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))};
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -73,7 +79,7 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${display.variable} ${body.variable} ${mono.variable}`}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />{children}</body>
+      <body className={`${display.variable} ${body.variable} ${mono.variable}`}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, faqLd]) }} />{children}</body>
     </html>
   );
 }

@@ -35,6 +35,26 @@ async function verifyTurnstile(token: string | undefined, ip: string): Promise<b
   } catch { return false; }
 }
 
+async function freeCheckUsed(ipHash: string): Promise<boolean> {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return !(await checkDailyFree(ipHash, 1));
+  try {
+    const r = await fetch(`${url}/rest/v1/usage_events?kind=eq.free_check_ip&email=eq.ip:${ipHash}&select=id&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: "no-store" });
+    if (!r.ok) return !(await checkDailyFree(ipHash, 1));
+    const rows = await r.json();
+    return Array.isArray(rows) && rows.length > 0;
+  } catch { return !(await checkDailyFree(ipHash, 1)); }
+}
+async function markFreeCheck(ipHash: string) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return;
+  try {
+    await fetch(`${url}/rest/v1/usage_events`, { method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: `ip:${ipHash}`, kind: "free_check_ip" }), cache: "no-store" });
+  } catch {}
+}
 function clean(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
@@ -105,11 +125,14 @@ export async function POST(req: Request) {
       gateNotice = "That was your free checks for today. Start the 7-day free trial. Bring back 5 clients, no card. Get all 3 messages.";
     }
   } else {
-    const within = await checkDailyFree(ip, 1);
-    if (!within) {
-      gated = true;
-      gateNotice = "That was today's free full check. Start the 7-day free trial, no card. Bring back 5 clients and get message 2, message 3, the helpful note, and replies for \"too much\" or \"later\".";
+    // STRICT: 1 free check per IP, server-side in Supabase usage_events
+    // (hashed IP, no raw IP stored). Second anonymous check = login popup.
+    const ipHash = createHash("sha256").update(`thawlo-ip:${ip}`).digest("hex").slice(0, 32);
+    const used = await freeCheckUsed(ipHash);
+    if (used) {
+      return NextResponse.json({ error: "Your free check is used. Sign in to continue.", loginRequired: true }, { status: 402 });
     }
+    await markFreeCheck(ipHash);
   }
   if (!rl.allowed && !entitlement) {
     gated = true;
