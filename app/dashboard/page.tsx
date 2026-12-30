@@ -1,5 +1,5 @@
 "use client";
-import Logo from "@/components/Logo";
+import Demo from "@/components/Demo";
 import { useCallback, useEffect, useState } from "react";
 import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
 import ExportTools from "@/components/ExportTools";
@@ -448,7 +448,7 @@ export default function DashboardPage() {
   return (
     <main className="app-shell">
       <nav className="icon-rail" aria-label="Thawlo">
-        <a className="rail-logo" href="/" aria-label="Thawlo home"><Logo size={36} /></a>
+        <span className="rail-word" aria-label="Thawlo">T</span>
         <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}</button>))}</div>
         <div className="rail-bottom">
           <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
@@ -472,7 +472,7 @@ export default function DashboardPage() {
           <span className="credits-pill">● Credits: {me.credits?.balance ?? q.remainingPeriod}</span>
           <a className="btn btn-primary btn-pill" href={foundingUrl}>{plan&&plan!=="trial"?"Founding":"Get all features"}</a>
         </div>
-        <div className="app-greeting"><h2>{greeting()}, {firstName}</h2><p>{profile.headline?profile.headline+" · ":""}{me.planLabel}{me.entitlement?.expiresAt?` · ends ${fmt(me.entitlement.expiresAt)}`:""}{profile.goal?` · Goal: ${profile.goal}`:""}</p></div>
+        {view==="today"&&(<><div className="app-greeting"><h2>{greeting()}, {firstName}</h2><p>{profile.headline?profile.headline+" · ":""}{me.planLabel}{me.entitlement?.expiresAt?` · ends ${fmt(me.entitlement.expiresAt)}`:""}{profile.goal?` · Goal: ${profile.goal}`:""}</p></div>
         {plan && plan !== "trial" ? (
           <div className="plan-badge" role="status">
             <b>{plan === "founding" ? "Founding member" : "Monthly member"}</b>
@@ -488,10 +488,21 @@ export default function DashboardPage() {
               placeholder="How should Thawlo greet you?" />
           </label>
           <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
-        </div>
-<div className="dash-layout"><aside className="dash-side" aria-label="Features"><div className="side-head"><b>{viewTitle}</b><button type="button" aria-label="Collapse panel" onClick={()=>setPanelOpen(false)}>‹</button></div><p className="side-sub">Silent clients, follow-ups and replies in one calm place.</p><button type="button" className={view==="today"?"side-on":""} onClick={()=>setView("today")}>◉ Today</button><button type="button" className={view==="check"?"side-on":""} onClick={()=>setView("check")}>＋ New check</button><button type="button" className={view==="clients"?"side-on":""} onClick={()=>setView("clients")}>👥 Clients</button><button type="button" className={view==="followups"?"side-on":""} onClick={()=>setView("followups")}>↻ Follow-ups</button><button type="button" className={view==="credits"?"side-on":""} onClick={()=>setView("credits")}>◆ Credits ✓</button><button type="button" className={view==="billing"?"side-on":""} onClick={()=>setView("billing")}>🧾 Billing</button><button type="button" className={view==="tools"?"side-on":""} onClick={()=>setView("tools")}>🔗 Integrations ✓</button><button type="button" className={view==="exports"?"side-on":""} onClick={()=>setView("exports")}>⬇ Exports ✓</button><button type="button" className={view==="profile"?"side-on":""} onClick={()=>setView("profile")}>👤 Profile</button><button type="button" className={view==="settings"?"side-on":""} onClick={()=>setView("settings")}>⚙ Settings</button><a className="side-cta" href="/#demo">Check silent client →</a></aside><div className="dash-main">
+        </div></>)}
+<div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head"><span className="wordmark">Thawlo</span><button type="button" aria-label="Minimize panel" title="Minimize" onClick={()=>setPanelOpen(false)}>‹</button></div><p className="side-sub">{viewTitle}</p>{({
+today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","👥 Clients"]],
+check:[["check","＋ New check"],["clients","👥 Add as client"],["followups","↻ Set follow-up"]],
+clients:[["clients","👥 All clients"],["check","＋ Check silent client"],["exports","⬇ Export list"]],
+followups:[["followups","↻ Due follow-ups"],["today","◉ Today plan"],["clients","👥 Clients"]],
+credits:[["credits","◆ Balance"],["billing","🧾 Billing"],["check","＋ Use a credit"]],
+billing:[["billing","🧾 Receipts"],["credits","◆ Credits"],["settings","⚙ Settings"]],
+tools:[["tools","🔗 Google tools"],["exports","⬇ Exports"],["settings","⚙ Settings"]],
+exports:[["exports","⬇ Download"],["tools","🔗 Google tools"],["clients","👥 Clients"]],
+profile:[["profile","👤 Name and voice"],["profile","✎ Headline and goal"],["settings","⚙ Account settings"],["billing","🧾 Plan and billing"]],
+settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾 Billing"],["tools","🔗 Integrations"]],
+} as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}>{label}</button>))}</aside><div className="dash-main">
 
-        {plan && plan !== "trial" && (
+        {view==="today" && plan && plan !== "trial" && (
           <div className="welcome-universe">
             <span className="mono">Welcome to your Thawlo home</span>
             <h2>{plan === "founding" ? "You are in for life, " + firstName + "." : "You are in, " + firstName + "."}</h2>
@@ -499,10 +510,10 @@ export default function DashboardPage() {
             <div className="unlocked-row">
               <span>✓ Credits</span><span>✓ Client CRM</span><span>✓ Follow-ups</span><span>✓ PDF / Sheet / Doc</span><span>✓ Google tools</span><span>✓ Billing</span>
             </div>
-            <a className="btn btn-primary" href="/#demo">Check a silent client →</a>
+            <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Check a silent client →</button>
           </div>
         )}
-        {(!plan || plan === "trial") && (
+        {view==="today" && (!plan || plan === "trial") && (
           <div className="locked-preview">
             <span className="mono">After payment, this home opens fully</span>
             <div className="unlocked-row locked">
@@ -523,7 +534,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="dash-grid stats-grid">
+        <div className="dash-grid stats-grid" hidden={view!=="today"}>
           <div className="dash-card stat-card">
             <span className="mono">Due today</span>
             <strong>{dueTodayCount}</strong>
@@ -806,7 +817,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="dash-actions">
-          <a className="btn btn-primary" href="/#demo">Check a silent client →</a>
+          <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Check a silent client →</button>
           {!me.entitlement && <button className="btn btn-ghost" onClick={startTrial} disabled={busy}>{busy ? "Starting…" : "Start 7-day free trial"}</button>}
           {plan !== "founding" && <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>}
         </div>
@@ -848,10 +859,10 @@ export default function DashboardPage() {
         </div>
 
         </div>
-<div hidden={view!=="check"}><h2 className="dash-h2" id="revivals">Your silent clients</h2>
+<div hidden={view!=="check"}><h2 className="dash-h2">Check a silent client</h2><Demo popupOn={false} /><h2 className="dash-h2" id="revivals">Your silent clients</h2>
         {revivals.length === 0 ? (
           <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
-          <a className="btn btn-primary" href="/#demo" style={{ marginTop: 14 }}>Bring back my first client</a></div>
+          <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Bring back my first client</button></div>
         ) : (
           <div className="revival-list">
             {revivals.map((r) => (

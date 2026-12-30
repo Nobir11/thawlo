@@ -909,3 +909,7 @@ body{background:#fff;color:var(--ink)}
 @media(max-width:700px){.icon-rail{width:54px;padding:10px 6px}.app-body{padding:0 14px 60px}.app-title{font-size:20px}
  .dash-layout{grid-template-columns:1fr}.dash-side{position:static;height:auto;max-height:none;flex-direction:row;overflow-x:auto}
  .side-head,.side-sub{display:none}.avatar-menu{left:50px;width:230px}}
+
+.rail-word{font-family:Georgia,serif;font-size:26px;font-weight:700;color:#4f46e5;margin-bottom:18px}
+.wordmark{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;letter-spacing:-.02em;color:#111827}
+.side-head button{border:1px solid var(--line);border-radius:9px;background:#fff}
