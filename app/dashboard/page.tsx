@@ -457,7 +457,7 @@ export default function DashboardPage() {
   const rawName = (profile.displayName || me.user.email.split("@")[0]).trim(); const firstName = (rawName.split(/\s+/)[0].split(/[._-]/)[0] || "there").replace(/^./, (c: string) => c.toUpperCase());
 
   const NAV=[["today","Today"],["check","New check"],["clients","Clients"],["followups","Follow-ups"],["credits","Credits"],["billing","Billing"],["tools","Integrations"],["exports","Exports"],["profile","Profile"],["settings","Settings"]] as const;
-  const viewTitle=NAV.find(n=>n[0]===view)?.[2]||"Today";
+  const viewTitle=NAV.find(n=>n[0]===view)?.[1]||"Today";
   return (
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
