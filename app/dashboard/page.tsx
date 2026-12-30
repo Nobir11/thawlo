@@ -138,7 +138,7 @@ function suggestedMessage(c: Client): string {
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [view,setView]=useState("today");
+  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [menuOpen,setMenuOpen]=useState(false); const [search,setSearch]=useState("");
   const [clients, setClients] = useState<Client[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [setupNeeded, setSetupNeeded] = useState(false);
@@ -436,31 +436,43 @@ export default function DashboardPage() {
     })),
   ].sort((a, b) => +new Date(b.at) - +new Date(a.at)).slice(0, 25);
 
-  const shownClients = stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter);
+  const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter)).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()));
   const pendingFollowups = followups.filter((f) => f.status === "pending")
     .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
   const finishedFollowups = followups.filter((f) => f.status !== "pending")
     .sort((a, b) => +new Date(b.completed_at || b.created_at) - +new Date(a.completed_at || a.created_at)).slice(0, 10);
   const rawName = (profile.displayName || me.user.email.split("@")[0]).trim(); const firstName = (rawName.split(/\s+/)[0].split(/[._-]/)[0] || "there").replace(/^./, (c: string) => c.toUpperCase());
 
+  const NAV=[["today","◉","Today"],["check","＋","New check"],["clients","👥","Clients"],["followups","↻","Follow-ups"],["credits","◆","Credits"],["billing","🧾","Billing"],["tools","🔗","Integrations"],["exports","⬇","Exports"],["profile","👤","Profile"],["settings","⚙","Settings"]] as const;
+  const viewTitle=NAV.find(n=>n[0]===view)?.[2]||"Today";
   return (
-    <main className="dash-wrap">
-      <header className="nav"><div className="wrap nav-inner">
-        <a className="logo" href="/"><Logo size={34} />Thawlo</a>
-        <div className="nav-cta">
-          <a className="btn btn-primary btn-pill nav-new" href="/#demo">+ New client</a>
-          <button className="btn btn-ghost btn-pill" onClick={logout}>Sign out</button>
+    <main className="app-shell">
+      <nav className="icon-rail" aria-label="Thawlo">
+        <a className="rail-logo" href="/" aria-label="Thawlo home"><Logo size={36} /></a>
+        <div className="rail-icons">{NAV.map(([id,icon,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}>{icon}</button>))}</div>
+        <div className="rail-bottom">
+          <button type="button" className="rail-bell" title="Notifications" onClick={()=>setView("followups")}>🔔{dueTodayCount>0&&<span>{dueTodayCount}</span>}</button>
+          <button type="button" className="rail-avatar" aria-label="Account menu" onClick={()=>setMenuOpen(!menuOpen)}>{firstName.slice(0,1)}</button>
+          {menuOpen&&(<div className="avatar-menu">
+            <b>{profile.displayName||firstName}</b><small>{me.planLabel}</small>
+            <button type="button" onClick={()=>{setView("profile");setMenuOpen(false);}}>Profile</button>
+            <button type="button" onClick={()=>{setView("settings");setMenuOpen(false);}}>Settings</button>
+            <button type="button" onClick={()=>{setView("credits");setMenuOpen(false);}}>Credits: {me.credits?.balance ?? q.remainingPeriod}</button>
+            <button type="button" onClick={()=>{setView("followups");setMenuOpen(false);}}>Notifications{dueTodayCount?` (${dueTodayCount} due)`:""}</button>
+            <span className="menu-row">Language: English</span><span className="menu-row">Theme: Light</span>
+            <button type="button" className="menu-logout" onClick={logout}>Log out</button>
+          </div>)}
         </div>
-      </div></header>
-
-      <section className="wrap dash">
-        <span className="mono eyebrow">Your personal system</span>
-        <h1>{greeting()}, {firstName}</h1>
-        <p className="dash-sub">
-          {profile.headline ? `${profile.headline} · ` : ""}{me.planLabel}
-          {me.entitlement?.expiresAt ? ` · ends ${fmt(me.entitlement.expiresAt)}` : ""}
-          {profile.goal ? <><br />Goal: {profile.goal}</> : null}
-        </p>
+      </nav>
+      <section className={"app-body"+(panelOpen?"":" panel-closed")}>
+        <div className="app-topbar">
+          <button type="button" className="panel-toggle" aria-label="Toggle sidebar" onClick={()=>setPanelOpen(!panelOpen)}>☰</button>
+          <h1 className="app-title">{viewTitle}</h1>
+          <label className="app-search"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search clients…" onKeyDown={e=>{if(e.key==="Enter")setView("clients");}} /></label>
+          <span className="credits-pill">● Credits: {me.credits?.balance ?? q.remainingPeriod}</span>
+          <a className="btn btn-primary btn-pill" href={foundingUrl}>{plan&&plan!=="trial"?"Founding":"Get all features"}</a>
+        </div>
+        <div className="app-greeting"><h2>{greeting()}, {firstName}</h2><p>{profile.headline?profile.headline+" · ":""}{me.planLabel}{me.entitlement?.expiresAt?` · ends ${fmt(me.entitlement.expiresAt)}`:""}{profile.goal?` · Goal: ${profile.goal}`:""}</p></div>
         {plan && plan !== "trial" ? (
           <div className="plan-badge" role="status">
             <b>{plan === "founding" ? "Founding member" : "Monthly member"}</b>
@@ -477,7 +489,7 @@ export default function DashboardPage() {
           </label>
           <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
         </div>
-<div className="dash-layout"><aside className="dash-side" aria-label="Features"><button type="button" className={view==="today"?"side-on":""} onClick={()=>setView("today")}>◉ Today</button><button type="button" className={view==="check"?"side-on":""} onClick={()=>setView("check")}>＋ New check</button><button type="button" className={view==="clients"?"side-on":""} onClick={()=>setView("clients")}>👥 Clients</button><button type="button" className={view==="followups"?"side-on":""} onClick={()=>setView("followups")}>↻ Follow-ups</button><button type="button" className={view==="credits"?"side-on":""} onClick={()=>setView("credits")}>◆ Credits ✓</button><button type="button" className={view==="billing"?"side-on":""} onClick={()=>setView("billing")}>🧾 Billing</button><button type="button" className={view==="tools"?"side-on":""} onClick={()=>setView("tools")}>🔗 Integrations ✓</button><button type="button" className={view==="exports"?"side-on":""} onClick={()=>setView("exports")}>⬇ Exports ✓</button><button type="button" className={view==="profile"?"side-on":""} onClick={()=>setView("profile")}>👤 Profile</button><button type="button" className={view==="settings"?"side-on":""} onClick={()=>setView("settings")}>⚙ Settings</button><a className="side-cta" href="/#demo">Check silent client →</a></aside><div className="dash-main">
+<div className="dash-layout"><aside className="dash-side" aria-label="Features"><div className="side-head"><b>{viewTitle}</b><button type="button" aria-label="Collapse panel" onClick={()=>setPanelOpen(false)}>‹</button></div><p className="side-sub">Silent clients, follow-ups and replies in one calm place.</p><button type="button" className={view==="today"?"side-on":""} onClick={()=>setView("today")}>◉ Today</button><button type="button" className={view==="check"?"side-on":""} onClick={()=>setView("check")}>＋ New check</button><button type="button" className={view==="clients"?"side-on":""} onClick={()=>setView("clients")}>👥 Clients</button><button type="button" className={view==="followups"?"side-on":""} onClick={()=>setView("followups")}>↻ Follow-ups</button><button type="button" className={view==="credits"?"side-on":""} onClick={()=>setView("credits")}>◆ Credits ✓</button><button type="button" className={view==="billing"?"side-on":""} onClick={()=>setView("billing")}>🧾 Billing</button><button type="button" className={view==="tools"?"side-on":""} onClick={()=>setView("tools")}>🔗 Integrations ✓</button><button type="button" className={view==="exports"?"side-on":""} onClick={()=>setView("exports")}>⬇ Exports ✓</button><button type="button" className={view==="profile"?"side-on":""} onClick={()=>setView("profile")}>👤 Profile</button><button type="button" className={view==="settings"?"side-on":""} onClick={()=>setView("settings")}>⚙ Settings</button><a className="side-cta" href="/#demo">Check silent client →</a></aside><div className="dash-main">
 
         {plan && plan !== "trial" && (
           <div className="welcome-universe">
