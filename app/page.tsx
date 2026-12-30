@@ -2,6 +2,7 @@ import dynamic from "next/dynamic";
 import MobileCTA from "@/components/MobileCTA";
 import HeroAnimation from "@/components/HeroAnimation";
 import PromoBox from "@/components/PromoBox";
+import Logo from "@/components/Logo";
 import { getSettings, settingOn, popupDelaySeconds } from "@/lib/settings";
 
 // Demo sits below the fold: lazy-load its JS so the hero paints first.
@@ -40,7 +41,7 @@ export default async function Home() {
         <div className="wrap nav-inner">
           <a className="logo" href="#top" aria-label="Thawlo home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} fetchPriority="high" decoding="async" />
+            <Logo size={34} />
             <span className="logo-word">Thawlo</span>
           </a>
           <nav className="nav-links" aria-label="Sections">
@@ -380,7 +381,7 @@ export default async function Home() {
             <div className="footer-brand">
               <a className="logo" href="#top" aria-label="Thawlo home">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="logo-img" src="/thawlo-logo.png" alt="" width={38} height={38} loading="lazy" decoding="async" />
+                <Logo size={34} />
                 <span className="logo-word">Thawlo</span>
               </a>
               <p>Client went silent? Paste the chat, see why, and send the message that brings them back. You send every message yourself.</p>

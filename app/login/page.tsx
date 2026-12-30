@@ -1,4 +1,5 @@
 "use client";
+import Logo from "@/components/Logo";
 import { useEffect, useState } from "react";
 import {
   signIn,
@@ -179,7 +180,7 @@ export default function LoginPage() {
   return (
     <main className="auth-wrap auth-split">
       <aside className="auth-side">
-        <a className="logo" href="/"><img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />Thawlo</a>
+        <a className="logo" href="/"><Logo size={34} />Thawlo</a>
         <h2>Client went silent?<br /><span className="frozen">Get a reply.</span></h2>
         <ul className="auth-points">
           <li><b>7-day free trial</b> · bring back 5 clients, no card</li>

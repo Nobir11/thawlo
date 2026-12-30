@@ -1,4 +1,5 @@
 "use client";
+import Logo from "@/components/Logo";
 import { useCallback, useEffect, useState } from "react";
 import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
 import ExportTools from "@/components/ExportTools";
@@ -445,7 +446,7 @@ export default function DashboardPage() {
   return (
     <main className="dash-wrap">
       <header className="nav"><div className="wrap nav-inner">
-        <a className="logo" href="/"><img className="logo-img" src="/thawlo-logo.png" alt="" width={34} height={34} />Thawlo</a>
+        <a className="logo" href="/"><Logo size={34} />Thawlo</a>
         <div className="nav-cta">
           <a className="btn btn-primary btn-pill nav-new" href="/#demo">+ New client</a>
           <button className="btn btn-ghost btn-pill" onClick={logout}>Sign out</button>
