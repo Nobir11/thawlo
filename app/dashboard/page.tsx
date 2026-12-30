@@ -137,6 +137,7 @@ function suggestedMessage(c: Client): string {
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
+  const [view,setView]=useState("today");
   const [clients, setClients] = useState<Client[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [setupNeeded, setSetupNeeded] = useState(false);
@@ -475,10 +476,7 @@ export default function DashboardPage() {
           </label>
           <button className="btn btn-ghost btn-sm" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save name"}</button>
         </div>
-        <nav className="dash-jump" aria-label="Dashboard sections">
-          <a href="#today">Today</a><a href="#clients">Clients</a><a href="#credits">Credits</a>
-          <a href="#billing">Billing</a><a href="#settings">Settings</a>
-        </nav>
+<div className="dash-layout"><aside className="dash-side" aria-label="Features"><button type="button" className={view==="today"?"side-on":""} onClick={()=>setView("today")}>◉ Today</button><button type="button" className={view==="check"?"side-on":""} onClick={()=>setView("check")}>＋ New check</button><button type="button" className={view==="clients"?"side-on":""} onClick={()=>setView("clients")}>👥 Clients</button><button type="button" className={view==="followups"?"side-on":""} onClick={()=>setView("followups")}>↻ Follow-ups</button><button type="button" className={view==="credits"?"side-on":""} onClick={()=>setView("credits")}>◆ Credits ✓</button><button type="button" className={view==="billing"?"side-on":""} onClick={()=>setView("billing")}>🧾 Billing</button><button type="button" className={view==="tools"?"side-on":""} onClick={()=>setView("tools")}>🔗 Integrations ✓</button><button type="button" className={view==="exports"?"side-on":""} onClick={()=>setView("exports")}>⬇ Exports ✓</button><button type="button" className={view==="profile"?"side-on":""} onClick={()=>setView("profile")}>👤 Profile</button><button type="button" className={view==="settings"?"side-on":""} onClick={()=>setView("settings")}>⚙ Settings</button><a className="side-cta" href="/#demo">Check silent client →</a></aside><div className="dash-main">
 
         {plan && plan !== "trial" && (
           <div className="welcome-universe">
@@ -535,7 +533,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <h2 className="dash-h2" id="today">Today plan</h2>
+        <div hidden={view!=="today"}><h2 className="dash-h2" id="today">Today plan</h2>
         {planItems.length === 0 ? (
           <div className="dash-card">
             <p>Nothing due today. {clients.length === 0
@@ -598,7 +596,8 @@ export default function DashboardPage() {
           </>
         )}
 
-        <h2 className="dash-h2" id="clients">Your clients</h2>
+        </div>
+<div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Your clients</h2>
         <div className="dash-card crm-form-card" id="client-form">
           <span className="mono">{editingClientId ? "Edit client" : "Add a client"}</span>
           <div className="crm-form">
@@ -698,7 +697,8 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2" id="followups">Follow-ups</h2>
+        </div>
+<div hidden={view!=="followups"}><h2 className="dash-h2" id="followups">Follow-ups</h2>
         <div className="dash-card crm-form-card">
           <span className="mono">Add a follow-up</span>
           <div className="crm-form">
@@ -772,7 +772,8 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2">Your plan and limit</h2>
+        </div>
+<div hidden={view!=="credits"}><h2 className="dash-h2">Your plan and limit</h2>
         <div className="dash-grid">
           <div className="dash-card quota-card">
             <span className="mono">Your limit</span>
@@ -797,7 +798,8 @@ export default function DashboardPage() {
           {plan !== "founding" && <a className="btn btn-ghost" href={foundingUrl}>Get founding · $49 once</a>}
         </div>
 
-        <h2 className="dash-h2">Your rhythm</h2>
+        </div>
+<div hidden={view!=="credits"}><h2 className="dash-h2">Your rhythm</h2>
         <div className="dash-grid retention-grid">
           <div className="dash-card">
             <span className="mono">Day streak</span>
@@ -832,7 +834,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <h2 className="dash-h2" id="revivals">Your silent clients</h2>
+        </div>
+<div hidden={view!=="check"}><h2 className="dash-h2" id="revivals">Your silent clients</h2>
         {revivals.length === 0 ? (
           <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
           <a className="btn btn-primary" href="/#demo" style={{ marginTop: 14 }}>Bring back my first client</a></div>
@@ -860,7 +863,8 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2">Your saved messages</h2>
+        </div>
+<div hidden={view!=="check"}><h2 className="dash-h2">Your saved messages</h2>
         {templates.length === 0 ? (
           <div className="dash-card"><p>No saved messages yet. Check a silent client and your 3 messages will be kept here, ready to copy again.</p></div>
         ) : (
@@ -878,7 +882,8 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <h2 className="dash-h2" id="activity">Activity</h2>
+        </div>
+<div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Activity</h2>
         {activity.length === 0 ? (
           <div className="dash-card"><p>Nothing yet. Add a client, set a follow-up, or check a silent client — your timeline builds itself here.</p></div>
         ) : (
@@ -895,7 +900,8 @@ export default function DashboardPage() {
           </ol>
         )}
 
-        <h2 className="dash-h2" id="profile">Your profile and voice</h2>
+        </div>
+<div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
         <div className="dash-card profile-card">
           <p>Tell Thawlo who you are and how you talk. Your messages will sound like you, not like a robot.</p>
           <div className="profile-grid crm-profile-grid">
@@ -928,7 +934,8 @@ export default function DashboardPage() {
         </div>
 
         
-        <h2 className="dash-h2" id="credits">Credits</h2>
+        </div>
+<div hidden={view!=="credits"}><h2 className="dash-h2" id="credits">Credits</h2>
         <div className="dash-grid">
           <div className="dash-card quota-card">
             <span className="mono">Credit balance</span>
@@ -945,7 +952,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <h2 className="dash-h2" id="billing">Billing and receipts</h2>
+        </div>
+<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing and receipts</h2>
         <div className="dash-card">
           {(me.billing ?? []).length === 0 ? (
             <p>No payment on this account yet. When you pay, your plan, amount, date and sale number show here. Gumroad also emails your receipt.</p>
@@ -977,7 +985,8 @@ export default function DashboardPage() {
           <button className="btn btn-ghost" disabled={busy} onClick={() => accountAction({ action: "refund-request", ...refund })}>Ask for a refund</button>
         </div>
 
-        <h2 className="dash-h2" id="settings">Account settings</h2>
+        </div>
+<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Account settings</h2>
         <div className="dash-card">
           <ul className="settings-list">
             <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
@@ -993,15 +1002,18 @@ export default function DashboardPage() {
           </ul>
         </div>
 
-<h2 className="dash-h2" id="exports">Exports and report</h2>
+</div>
+<div hidden={view!=="exports"}><h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}
           ownerLabel={profile.displayName || me.user.email} />
 
-        <h2 className="dash-h2" id="tools">Integrations</h2>
+        </div>
+<div hidden={view!=="tools"}><h2 className="dash-h2" id="tools">Integrations</h2>
         <Integrations />
 
         <p className="microcopy">You send every message yourself. Thawlo writes, you decide. Your limit starts fresh on its own.</p>
-      </section>
+      </div></div></div></section>
     </main>
   );
 }
+
