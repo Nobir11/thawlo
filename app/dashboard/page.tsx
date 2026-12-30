@@ -323,7 +323,7 @@ export default function DashboardPage() {
   }
   async function logout() { await signOut(); window.location.href = "/"; }
 
-  if (!me) return <main className="auth-wrap"><div className="auth-card"><h1>Thawlo</h1><p className="auth-sub">Loading your account…</p></div></main>;
+  if (!me) return <main className="app-shell" aria-busy="true"><div className="skeleton-rail" /><section className="app-body"><div className="skeleton skeleton-title" /><div className="skeleton-grid"><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /></div><div className="skeleton skeleton-wide" /></section></main>;
 
   const q = me.quota;
   const plan = me.entitlement?.plan;
@@ -968,7 +968,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
               {profile.xUrl && <a href={profile.xUrl} target="_blank" rel="noreferrer">X ↗</a>}
             </p>
           )}
-          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button>
+          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button><button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button>
         </div>
 
         
@@ -1040,7 +1040,7 @@ settings:[["settings","⚙ Account"],["profile","👤 Profile"],["billing","🧾
           </ul>
         </div>
 
-</div>
+<button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button></div>
 <div hidden={view!=="exports"}><h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}
           ownerLabel={profile.displayName || "Thawlo user"} />
