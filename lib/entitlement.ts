@@ -9,6 +9,8 @@
  * only here, on the server, and is never sent to the browser.
  */
 
+import { invoiceNumber } from "./invoice";
+
 export type Entitlement = {
   plan: "founding" | "monthly" | "trial";
   runsPerMonth: number;
@@ -121,24 +123,40 @@ export async function grantEntitlement(input: {
   status?: "active" | "refunded" | "cancelled";
   runsOverride?: number;
   expiresDays?: number;
+  amountCents?: number | null;
+  currency?: string;
+  offerCode?: string | null;
+  productPermalink?: string | null;
+  cancelledAt?: string | null;
+  refundedAt?: string | null;
 }): Promise<boolean> {
   if (!configured()) return false;
+  const base: Record<string, unknown> = {
+    email: input.email.toLowerCase(),
+    plan: input.plan,
+    provider: input.provider,
+    provider_sale_id: input.providerSaleId,
+    status: input.status || "active",
+    runs_per_month: input.runsOverride ?? (input.plan === "trial" ? 5 : input.plan === "monthly" ? 50 : 100),
+    expires_at: input.expiresDays ? new Date(Date.now() + input.expiresDays * 864e5).toISOString() : input.plan === "trial" ? new Date(Date.now() + 7 * 864e5).toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+  const extra: Record<string, unknown> = {};
+  if (input.amountCents != null) extra.amount_cents = input.amountCents;
+  if (input.currency) extra.currency = input.currency;
+  if (input.offerCode) extra.offer_code = input.offerCode;
+  if (input.productPermalink) extra.product_permalink = input.productPermalink;
+  if (input.cancelledAt) extra.cancelled_at = input.cancelledAt;
+  if (input.refundedAt) extra.refunded_at = input.refundedAt;
+  const post = (body: Record<string, unknown>) => fetch(`${process.env.SUPABASE_URL}/rest/v1/entitlements?on_conflict=provider,provider_sale_id`, {
+    method: "POST",
+    headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
   try {
-    const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/entitlements?on_conflict=provider,provider_sale_id`, {
-      method: "POST",
-      headers: { ...headers(), Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({
-        email: input.email.toLowerCase(),
-        plan: input.plan,
-        provider: input.provider,
-        provider_sale_id: input.providerSaleId,
-        status: input.status || "active",
-        runs_per_month: input.runsOverride ?? (input.plan === "trial" ? 5 : input.plan === "monthly" ? 50 : 100),
-        expires_at: input.expiresDays ? new Date(Date.now() + input.expiresDays * 864e5).toISOString() : input.plan === "trial" ? new Date(Date.now() + 7 * 864e5).toISOString() : null,
-        updated_at: new Date().toISOString(),
-      }),
-      cache: "no-store",
-    });
+    let res = await post({ ...base, ...extra });
+    if (!res.ok && Object.keys(extra).length) res = await post(base); // pre-migration columns missing
     if (!res.ok) console.error("grantEntitlement failed", res.status, (await res.text()).slice(0,300));
     return res.ok;
   } catch (e) {
@@ -285,22 +303,77 @@ export async function saveVoiceProfile(userId: string, email: string, profile: R
 /** Billing rows for the signed-in user: every plan/payment we know, any status. */
 export type BillingRow = {
   plan: string; status: string; provider: string; saleId: string;
-  amount: string; createdAt: string; expiresAt: string | null;
+  amount: string; amountCents: number | null; currency: string;
+  offerCode: string | null; createdAt: string; updatedAt: string;
+  expiresAt: string | null; cancelledAt: string | null; refundedAt: string | null;
+  invoiceNo: string;
 };
 const PLAN_AMOUNT: Record<string, string> = { founding: "$49.00 once", monthly: "$9.99 / month", trial: "$0 (free trial)" };
+const PLAN_CENTS: Record<string, number> = { founding: 4900, monthly: 999, trial: 0 };
+export function money(cents: number | null, currency = "USD"): string {
+  if (cents == null) return "";
+  const sym = currency === "USD" ? "$" : `${currency} `;
+  return `${sym}${(cents / 100).toFixed(2)}`;
+}
 export async function billingHistory(userId: string, email: string): Promise<BillingRow[]> {
   if (!configured()) return [];
+  const where = `or=(user_id.eq.${userId},email.ilike.${encodeURIComponent(email)})`;
+  const get = (cols: string) => fetch(
+    `${process.env.SUPABASE_URL}/rest/v1/entitlements?${where}&select=${cols}&order=created_at.desc&limit=50`,
+    { headers: headers(), cache: "no-store" });
   try {
-    const url = `${process.env.SUPABASE_URL}/rest/v1/entitlements?or=(user_id.eq.${userId},email.ilike.${encodeURIComponent(email)})&select=plan,status,provider,provider_sale_id,created_at,expires_at&order=created_at.desc&limit=20`;
-    const res = await fetch(url, { headers: headers(), cache: "no-store" });
+    let res = await get("plan,status,provider,provider_sale_id,created_at,updated_at,expires_at,amount_cents,currency,offer_code,cancelled_at,refunded_at");
+    if (!res.ok) res = await get("plan,status,provider,provider_sale_id,created_at,updated_at,expires_at");
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<any>;
-    return rows.map((r) => ({
-      plan: r.plan, status: r.status, provider: r.provider,
-      saleId: r.provider_sale_id, amount: PLAN_AMOUNT[r.plan] || "",
-      createdAt: r.created_at, expiresAt: r.expires_at,
-    }));
+    return rows.map((r) => {
+      const cents = r.amount_cents ?? PLAN_CENTS[r.plan] ?? null;
+      return {
+        plan: r.plan, status: r.status, provider: r.provider,
+        saleId: r.provider_sale_id,
+        amount: r.amount_cents != null ? money(cents, r.currency || "USD") : (PLAN_AMOUNT[r.plan] || money(cents)),
+        amountCents: cents, currency: r.currency || "USD",
+        offerCode: r.offer_code ?? null,
+        createdAt: r.created_at, updatedAt: r.updated_at || r.created_at,
+        expiresAt: r.expires_at, cancelledAt: r.cancelled_at ?? null, refundedAt: r.refunded_at ?? null,
+        invoiceNo: invoiceNumber(r.created_at, r.provider_sale_id),
+      };
+    });
   } catch { return []; }
+}
+export type BillingEvent = { event: string; detail: string; at: string; amount: string; saleId: string };
+/** Log one billing activity event (payment, cancel, refund...). Never throws. */
+export async function recordBillingEvent(input: { email: string; provider?: string; saleId?: string; event: string; detail?: string; amountCents?: number | null }): Promise<void> {
+  if (!configured()) return;
+  try {
+    await fetch(`${process.env.SUPABASE_URL}/rest/v1/billing_events`, {
+      method: "POST", headers: headers(), cache: "no-store",
+      body: JSON.stringify({ email: input.email.toLowerCase(), provider: input.provider || "gumroad", provider_sale_id: input.saleId || null, event: input.event, detail: input.detail || null, amount_cents: input.amountCents ?? null }),
+    });
+  } catch { /* activity log must never break a payment */ }
+}
+/** Full billing activity: logged events + derived history from every row. */
+export async function billingActivity(userId: string, email: string, rows: BillingRow[]): Promise<BillingEvent[]> {
+  const derived: BillingEvent[] = [];
+  for (const b of rows) {
+    derived.push({ event: b.plan === "trial" ? "trial_started" : "payment", detail: `${b.plan} via ${b.provider}`, at: b.createdAt, amount: b.amount, saleId: b.saleId });
+    if (b.cancelledAt) derived.push({ event: "cancelled", detail: `${b.plan} subscription cancelled`, at: b.cancelledAt, amount: "", saleId: b.saleId });
+    else if (b.status === "cancelled") derived.push({ event: "cancelled", detail: `${b.plan} cancelled`, at: b.updatedAt, amount: "", saleId: b.saleId });
+    if (b.refundedAt) derived.push({ event: "refunded", detail: `${b.plan} refunded`, at: b.refundedAt, amount: b.amount, saleId: b.saleId });
+    else if (b.status === "refunded") derived.push({ event: "refunded", detail: `${b.plan} refunded / revoked`, at: b.updatedAt, amount: b.amount, saleId: b.saleId });
+    if (b.status === "expired") derived.push({ event: "expired", detail: `${b.plan} ended`, at: b.expiresAt || b.updatedAt, amount: "", saleId: b.saleId });
+  }
+  let logged: BillingEvent[] = [];
+  if (configured()) {
+    try {
+      const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/billing_events?or=(user_id.eq.${userId},email.ilike.${encodeURIComponent(email)})&select=event,detail,amount_cents,provider_sale_id,created_at&order=created_at.desc&limit=100`, { headers: headers(), cache: "no-store" });
+      if (res.ok) logged = ((await res.json()) as Array<any>).map((r) => ({ event: r.event, detail: r.detail || "", at: r.created_at, amount: money(r.amount_cents), saleId: r.provider_sale_id || "" }));
+    } catch { /* derived history still shows */ }
+  }
+  const seen = new Set<string>();
+  return [...logged, ...derived]
+    .filter((e) => { const k = `${e.event}|${e.saleId}|${e.at.slice(0, 16)}`; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 }
 /** Recent credit spends: 1 credit = 1 silent-client check. */
 export async function creditHistory(userId: string): Promise<Array<{ at: string; kind: string }>> {

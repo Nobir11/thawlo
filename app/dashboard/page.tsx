@@ -342,6 +342,18 @@ export default function DashboardPage() {
     } catch { setNotice("Could not do that. Try again."); }
     finally { setBusy(false); }
   }
+  async function downloadInvoice(b: any) {
+    try {
+      const res = await fetch(`/api/billing/invoice?sale=${encodeURIComponent(b.saleId)}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) { setNotice("Invoice could not be made. Try again."); return; }
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `thawlo-invoice-${b.invoiceNo || "receipt"}.pdf`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      setNotice("Your invoice downloaded. It stays here, download it any time.");
+    } catch { setNotice("Invoice could not be made. Try again."); }
+  }
   async function logout() { await signOut(); try{Object.keys(localStorage).filter(k=>k.startsWith("thawlo")).forEach(k=>localStorage.removeItem(k));sessionStorage.clear();}catch{} window.location.replace("/login"); }
 
   if (!me) return <main className="app-shell" aria-busy="true"><div className="skeleton-rail" /><section className="app-body"><div className="skeleton skeleton-title" /><div className="skeleton-grid"><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /></div><div className="skeleton skeleton-wide" /></section></main>;
@@ -971,18 +983,39 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         </div>
 <div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span>★</span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span>▤</span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
         <div className="dash-card">
+          <span className="mono">Your invoices and receipts</span>
           {(me.billing ?? []).length === 0 ? (
-            <p>No payment on this account yet. When you pay, your plan, amount, date and sale number show here. Gumroad also emails your receipt.</p>
+            <p>No payment on this account yet. When you pay, your personalized invoice shows here to download any time, with plan, amount, date and Gumroad sale number.</p>
           ) : (
-            <ul className="billing-list">{me.billing.map((b: any, i: number) => (
-              <li key={i}>
-                <div><b>{b.plan === "founding" ? "Founding lifetime" : b.plan === "monthly" ? "Monthly" : "Free trial"}</b>
-                <span className={`status-chip st-${b.status === "active" ? "replied" : "closed"}`}>{b.status}</span></div>
-                <p>{b.amount} · {fmtDate(b.createdAt)} · Sale {String(b.saleId).slice(0, 18)} · via {b.provider}
-                {b.plan === "monthly" && b.status === "active" ? " · Renews monthly on Gumroad. Cancel anytime from your Gumroad receipt email." : ""}
-                {b.expiresAt ? ` · Ends ${fmtDate(b.expiresAt)}` : ""}</p>
-                <p><a className="link-btn" href="https://gumroad.com/library" target="_blank" rel="noreferrer">Receipt and cancel on Gumroad ↗</a></p>
-              </li>))}
+            <ul className="billing-list invoice-list">{me.billing.map((b: any, i: number) => {
+              const st = b.cancelledAt && b.status === "active" ? "cancelled · ends " + fmtDate(b.expiresAt) : b.status;
+              return (
+              <li key={i} className="invoice-card">
+                <div className="invoice-head"><span className="invoice-mark" aria-hidden="true">▤</span>
+                  <div><b>{b.plan === "founding" ? "Founding · product lifetime" : b.plan === "monthly" ? "Monthly" : "Free trial"}</b>
+                  <small>{b.invoiceNo} · for {profile.displayName || me.user.email}</small></div>
+                  <span className={`status-chip st-${b.status === "active" && !b.cancelledAt ? "replied" : "closed"}`}>{st}</span>
+                  <b className="invoice-amount">{b.amount}</b></div>
+                <p>{fmtDate(b.createdAt)} · Sale {String(b.saleId).slice(0, 24)} · via {b.provider === "gumroad" ? "Gumroad" : b.provider}
+                {b.offerCode ? ` · Offer ${b.offerCode}` : ""}
+                {b.plan === "monthly" && b.status === "active" && !b.cancelledAt ? " · Renews monthly. Cancel anytime on Gumroad." : ""}
+                {b.expiresAt && b.plan !== "monthly" ? ` · Ends ${fmtDate(b.expiresAt)}` : ""}
+                {b.refundedAt ? ` · Refunded ${fmtDate(b.refundedAt)}` : ""}</p>
+                <div className="invoice-actions">
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadInvoice(b)}>⬇ Download invoice (PDF)</button>
+                  <a className="link-btn" href="https://gumroad.com/library" target="_blank" rel="noreferrer">Gumroad receipt{b.plan === "monthly" && b.status === "active" ? " and cancel" : ""} ↗</a>
+                </div>
+              </li>); })}
+            </ul>)}
+          <span className="mono billing-activity-title">Billing activity</span>
+          {(me.billingActivity ?? []).length === 0 ? (
+            <p>Nothing yet. Payments, cancellations, refunds and trial starts will show here.</p>
+          ) : (
+            <ul className="billing-activity">{me.billingActivity.map((e: any, i: number) => (
+              <li key={i}><span className={`activity-dot act-${e.event}`} aria-hidden="true" />
+                <div><b>{({payment:"Payment received",trial_started:"Free trial started",cancelled:"Cancelled",refunded:"Refunded",disputed:"Dispute opened",expired:"Plan ended"} as any)[e.event] || e.event}</b>
+                <small>{e.detail}{e.amount ? ` · ${e.amount}` : ""}</small></div>
+                <span className="mono">{fmtDate(e.at)}</span></li>))}
             </ul>)}
           <p className="profile-note">7-day money-back: if Thawlo is not for you, ask within 7 days of payment with a real reason. Fair use applies, see <a className="link-btn" href="/terms">Terms</a>. We reply within 2 business days.</p>
           <div className="crm-form">

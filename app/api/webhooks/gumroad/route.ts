@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { grantEntitlement } from "@/lib/entitlement";
+import { grantEntitlement, recordBillingEvent } from "@/lib/entitlement";
 import { claimPromoUse, lookupPromo, recordPromoAmount } from "@/lib/promo";
 import { clientIp, rateLimit, cleanEmail } from "@/lib/security";
 
@@ -68,20 +68,32 @@ export async function POST(req: Request) {
   const revoked = refunded || purchase.refunded === true || purchase.disputed === true
     || purchase.chargebacked === true || Boolean(purchase.subscription_ended_at);
   const plan = isMonthly ? "monthly" : "founding";
+  const priceCentsRaw = Number(form.get("price"));
+  const amountCents = Number.isFinite(priceCentsRaw) && priceCentsRaw >= 0 ? Math.round(priceCentsRaw) : null;
+  const cancelledAt = purchase.subscription_cancelled_at || null;
   const granted = await grantEntitlement({
     email, plan, provider: "gumroad", providerSaleId: saleId,
     status: revoked ? "refunded" : "active",
+    amountCents, currency: String(form.get("currency") || "USD").slice(0, 8).toUpperCase(),
+    offerCode: offerCode || null, productPermalink: permalink,
+    cancelledAt, refundedAt: revoked ? new Date().toISOString() : null,
     ...(isMonthly ? { expiresDays: 35 } : {}),
   });
+  if (granted) {
+    const event = revoked ? (String(form.get("disputed") || "") === "true" || purchase.disputed ? "disputed" : "refunded")
+      : cancelledAt ? "cancelled" : "payment";
+    await recordBillingEvent({ email, saleId, event, amountCents,
+      detail: `${plan} via Gumroad${offerCode ? ` · offer ${offerCode}` : ""}${cancelledAt && !revoked ? " · stays active until period end" : ""}` });
+  }
   if (!granted) return NextResponse.json({ error: "Could not save entitlement." }, { status: 502 });
   // Track promo use only after a verified, non-refunded sale.
   let promoClaimed = false;
   if (!revoked && offerCode) {
     promoClaimed = await claimPromoUse(offerCode, saleId, email, plan);
     if (promoClaimed) {
-      const priceCents = Number(form.get("price"));
+      const priceCents = amountCents;
       const promo = await lookupPromo(offerCode);
-      await recordPromoAmount(saleId, Number.isFinite(priceCents) ? Math.round(priceCents) : null, promo?.percentOff ?? null);
+      await recordPromoAmount(saleId, priceCents, promo?.percentOff ?? null);
     }
   }
   return NextResponse.json({ ok: true, granted, promoClaimed });
