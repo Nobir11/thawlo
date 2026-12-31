@@ -11,7 +11,7 @@ const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  poweredByHeader: false,
+  poweredByHeader: false, compress: true,
   ...(staticExport
     ? {
         output: "export" as const,
@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   async headers() {
     if (staticExport) return [];
     return [
+      { source: "/_next/static/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/(favicon.svg|thawlo-logo.webp|thawlo-logo.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       {
         source: "/(.*)",
         headers: [

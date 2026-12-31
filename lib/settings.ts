@@ -11,7 +11,8 @@ export async function sbGet<T>(path: string): Promise<T[] | null> {
   if (!supabaseConfigured()) return null;
   try {
     const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${path}`, {
-      headers: sbHeaders(), cache: "no-store",
+      headers: sbHeaders(), next: { revalidate: 60 },
+      signal: AbortSignal.timeout(1500),
     });
     if (!res.ok) return null;
     return (await res.json()) as T[];

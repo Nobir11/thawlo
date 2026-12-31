@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="instant-skeleton" aria-label="Loading dashboard"><div className="sk-nav"/><div className="sk-line w60"/><div className="sk-box"/><div className="sk-box"/></main>}

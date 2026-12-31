@@ -1,0 +1,1 @@
+export default function Loading(){return <main className="instant-skeleton" aria-label="Loading Thawlo"><div className="sk-nav"/><div className="sk-hero"/><div className="sk-line w60"/><div className="sk-line w40"/><div className="sk-box"/></main>}
