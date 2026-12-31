@@ -228,6 +228,8 @@ export default function Demo({
   const [shareCopied, setShareCopied] = useState(false);
   const [checked, setChecked] = useState<Record<number, boolean>>({});
   const [stickyDismissed, setStickyDismissed] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [dragging, setDragging] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<Diagnosis | null>(null);
@@ -280,6 +282,7 @@ export default function Demo({
     try {
       const text = await extractFileText(file);
       setThread(text.slice(-MAX));
+      setFileName(file.name);
       setError(null);
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
@@ -418,43 +421,55 @@ export default function Demo({
         ))}
       </div>
 
-      <label className="mono demo-label" htmlFor="thread">1 · Paste the chat where they stopped replying</label>
-      <textarea id="thread" value={thread} maxLength={MAX}
-        onChange={(e) => setThread(e.target.value)}
+      <div className={`composer${dragging ? " dragging" : ""}${thread.trim().length >= 40 ? " ready" : ""}`}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); void onFile(e.dataTransfer.files?.[0]); }}>
+      <div className="composer-head">
+        <label className="composer-label" htmlFor="thread"><span className="step-badge">1</span> Paste the silent chat</label>
+        <span className="privacy-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2"/></svg> Private · only for this answer</span>
+      </div>
+      <textarea id="thread" className="composer-input" value={thread} maxLength={MAX}
+        onChange={(e) => { setThread(e.target.value); if (fileName) setFileName(""); }}
         placeholder={"Sarah: Sounds good, let me check with my partner.\nYou: Of course, sending the summary now.\nSeen · 21 days ago"}
         aria-label="Paste the chat where your client stopped replying" />
-
-      <div className="demo-meta">
-        <p className="privacy-line"><b>Private:</b> used only for this answer. Remove names if you like.</p>
-        <span className="mono char-count">{thread.length.toLocaleString()} / {MAX.toLocaleString()}</span>
-      </div>
-
+      {dragging && <div className="composer-drop">Drop your chat file here</div>}
+      {fileName && (
+        <div className="file-chip"><span className="file-chip-icon">✓</span><span className="file-chip-name">{fileName}</span>
+          <button type="button" aria-label="Remove uploaded file" onClick={() => { setFileName(""); setThread(""); }}>×</button></div>
+      )}
+      <div className="composer-bar">
       <div className="demo-tools">
         <button type="button" className="demo-tool-btn" onClick={() => fileRef.current?.click()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>Upload chat file<small>.txt, .md, .pdf or .docx · read in your browser</small></span>
+          <span>Upload<small>TXT · MD · PDF · DOCX</small></span>
         </button>
         <input ref={fileRef} type="file" accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden
           onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" className="demo-tool-btn" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-          <span>{showMore ? "Hide offer + voice" : "Add offer + your voice"}<small>{showMore ? "Tap to collapse" : "Optional · sharper, more personal answer"}</small></span>
+          <span>{showMore ? "Less info" : "More info"}<small>{showMore ? "Hide extra fields" : "Offer · voice · details"}</small></span><span className={`tool-chevron${showMore ? " open" : ""}`}>⌄</span>
         </button>
+      </div>
+
+      <span className="composer-count">{thread.trim().length >= 40 ? <b>Ready</b> : null}{thread.length.toLocaleString()} / {MAX.toLocaleString()}</span>
+      </div>
       </div>
 
       {showMore && (
         <div className="demo-more">
-          <label>2 · Your offer + price
+          <div className="more-head"><span className="step-badge alt">2</span><div><b>Make the answer yours</b><small>All optional. More context, sharper messages.</small></div><span className="optional-pill">Optional</span></div>
+          <label className="more-field"><span>Your offer + price</span>
             <input value={offer} maxLength={500} onChange={(e) => setOffer(e.target.value)}
               placeholder="90-day coaching system, $1,500" />
           </label>
-          <label>3 · Your voice — paste 2-3 messages you normally send (optional)
+          <label className="more-field"><span>Your voice <small>2-3 messages you normally send</small></span>
             <textarea value={voice} maxLength={2000} rows={3} onChange={(e) => setVoice(e.target.value)}
-              placeholder="Paste 2-3 messages you normally send. Thawlo matches your tone." />
+              placeholder="Paste your usual messages. Thawlo matches your tone." />
           </label>
-          <label>4 · Anything else we should know? (optional)
+          <label className="more-field wide"><span>Anything else? <small>How you met, what they cared about, deadline</small></span>
             <textarea value={details} maxLength={1000} rows={2} onChange={(e) => setDetails(e.target.value)}
-              placeholder="How did you meet? What did they care about? Any deadline?" />
+              placeholder="Add any detail that matters…" />
           </label>
         </div>
       )}
