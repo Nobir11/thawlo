@@ -1631,3 +1631,32 @@ body{background:#fff;color:var(--ink)}
   .btn-primary{font-size:15px;padding:12px 16px}
   .nav-home .btn-pill{padding:0 13px;font-size:13px}
 }
+
+/* ===== FINAL 2026-12-31b: Sign in always visible, trial flow clear =====
+   Nobir: mobile header had no login button (<=400px display:none hid it),
+   trial click landing on login page felt confusing. Sign in = separate
+   ghost pill next to solid trial pill, every width, desktop same. */
+.nav-home .nav-login{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#0f172a;font-size:14.5px;font-weight:650;white-space:nowrap}
+.nav-home .nav-login:hover{border-color:#c7d2fe;color:#3730a3;background:#eef2ff}
+@media(max-width:760px){
+  .nav-home .nav-inner{gap:8px;padding:8px 8px 8px 14px}
+  .nav-home .nav-cta{gap:7px;margin-left:auto}
+  .nav-home .nav-login{min-height:42px;padding:0 13px;font-size:13.5px}
+  .nav-home .btn-pill{min-height:42px;padding:0 14px;font-size:13.5px}
+  .nav-home .logo-word{font-size:19px}
+}
+@media(max-width:380px){
+  .nav-home .nav-inner{gap:6px;padding-left:12px}
+  .nav-home .nav-cta{gap:6px}
+  .nav-home .nav-login{padding:0 11px;font-size:13px}
+  .nav-home .btn-pill{padding:0 11px;font-size:12.5px}
+  .nav-home .logo-word{font-size:18px}
+}
+/* Mobile header: short labels only — Log in + Trial, both in header */
+.login-short,.trial-short{display:none}
+@media(max-width:760px){
+  .login-full,.trial-full{display:none}
+  .login-short,.trial-short{display:inline}
+  .nav-home .nav-login{min-width:64px}
+  .nav-home .btn-pill{min-width:64px;justify-content:center}
+}

@@ -51,9 +51,9 @@ export default async function Home() {
           </nav>
           <div className="nav-cta">
             {freeCheckOn && <span className="nav-status"><i aria-hidden="true" />Free check open</span>}
-            <a className="nav-login" href="/login">Sign in</a>
+            <a className="nav-login" href="/login"><span className="login-full">Sign in</span><span className="login-short">Log in</span></a>
             {trialOn ? (
-              <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial">Start free trial</a>
+              <a className="btn btn-primary btn-pill" href="/login?tab=up&next=trial"><span className="trial-full">Start free trial</span><span className="trial-short">Trial</span></a>
             ) : (
               <a className="btn btn-primary btn-pill" href={foundingUrl}>Get founding · $49</a>
             )}
