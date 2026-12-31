@@ -141,11 +141,11 @@ const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [plusOpen,setPlusOpen]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [wsState,setWsState]=useState<any>(null); const [inviteEmail,setInviteEmail]=useState(""); const [inviteRole,setInviteRole]=useState("member"); const [wsName,setWsName]=useState(""); const [wsBusy,setWsBusy]=useState(false);
+  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [wsState,setWsState]=useState<any>(null); const [inviteEmail,setInviteEmail]=useState(""); const [inviteRole,setInviteRole]=useState("member"); const [wsName,setWsName]=useState(""); const [wsBusy,setWsBusy]=useState(false);
   const workspaceObj=wsState?.workspaces?.find((w:any)=>w.id===wsState.activeId)||wsState?.workspaces?.[0];
   const workspace=workspaceObj?.name||"My workspace";
   async function wsAction(body:any,okMsg?:string):Promise<boolean>{if(wsBusy)return false;setWsBusy(true);try{const r=await fetch("/api/workspaces",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify(body)}).catch(()=>null);const d=await r?.json().catch(()=>({}));if(r?.ok&&d.workspaces){setWsState(d);if(okMsg)setNotice(okMsg);return true;}setNotice(d?.error||"Workspace could not save. Try again.");return false;}finally{setWsBusy(false);}}
-  function createAction(id:string){setView(id);setPlusOpen(false);setPanelOpen(true);
+  function createAction(id:string){setView(id);setPanelOpen(true);
     if(id==="followups")setFollowForm(f=>({...f,title:f.title||"Send the next follow-up message",dueAt:f.dueAt||datetimeInputValue(new Date(Date.now()+3*864e5))}));
     const sel:Record<string,string>={check:"#check-tool textarea",clients:"#client-form input",followups:"#followup-title",exports:"#exports-tools button"};
     window.setTimeout(()=>{const el=document.querySelector(sel[id]||"") as HTMLElement|null;el?.scrollIntoView({behavior:"smooth",block:"center"});el?.focus({preventScroll:true});if(!el)window.scrollTo({top:0,behavior:"smooth"});},80);}
@@ -192,9 +192,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest(".plus-pop,.rail-create")) { setPlusOpen(false);  }
+      if (!(e.target as HTMLElement).closest(".plus-pop,.rail-create")) {   }
     };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setPlusOpen(false);  } };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") {   } };
     document.addEventListener("click", close); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", esc); };
   }, []);
@@ -491,19 +491,10 @@ export default function DashboardPage() {
   return (
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
-        <button type="button" className="rail-toggle" aria-label={railWide?"Minimize sidebar":"Open sidebar with names"} aria-expanded={railWide} title={railWide?"Minimize":"Open menu"} onClick={()=>{setRailWide(!railWide);setPlusOpen(false);}}><svg className={"rail-toggle-ic"+(railWide?" is-open":"")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/><path className="rail-toggle-arrow" d="m14.5 9.5 2.5 2.5-2.5 2.5"/></svg>{railWide&&<span>Minimize</span>}</button>
-        <button type="button" className="rail-plus rail-create" aria-label="Create new" aria-expanded={plusOpen} title="Create" onClick={()=>{setPlusOpen(!plusOpen);}}>＋{railWide&&<span>Create</span>}</button>
-        {plusOpen&&(<div className="plus-pop" role="menu"><b>Create</b>
-{[["check","✦ Check silent client","Why silent · reply chance"],["clients","＋ Add client","Save one person"],["followups","◷ Set follow-up","Day 3 · day 8"],["exports","⇩ Export report","PDF · Sheet · Doc"]].map(([id,t,d])=>(<button key={t} type="button" onClick={()=>createAction(id)}><span>{t}</span><small>{d}</small></button>))}
-<div className="plus-ws"><b>🏢 {workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
-{(wsState?.workspaces||[]).filter((w:any)=>w.id!==wsState.activeId).map((w:any)=>(<button key={w.id} type="button" disabled={wsBusy} onClick={async()=>{if(await wsAction({action:"switch",id:w.id},`Workspace switched to ${w.name}.`))setPlusOpen(false);}}>⇄ {w.name}</button>))}
-<div className="ws-invite"><input value={wsName} onChange={e=>setWsName(e.target.value)} placeholder="New workspace name" aria-label="New workspace name" onKeyDown={e=>{if(e.key==="Enter")document.getElementById("ws-create-btn")?.click();}} /><button id="ws-create-btn" type="button" disabled={wsBusy||!wsName.trim()} onClick={async()=>{const n=wsName.trim();if(n&&await wsAction({action:"create",name:n},`Workspace “${n}” created.`)){setWsName("");setPlusOpen(false);}}}>{wsBusy?"Saving…":"＋ Add"}</button></div>
-{workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" disabled={wsBusy||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())} onClick={async()=>{const em=inviteEmail.trim().toLowerCase();if(await wsAction({action:"invite",id:workspaceObj.id,email:em,role:inviteRole},`Invite saved for ${em}. Seat opens when they sign in with that email.`))setInviteEmail("");}}>{wsBusy?"Saving…":"Invite"}</button></div>)}
-{workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
-</div></div>)}
-<div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);setPlusOpen(false);}}><Ic d={ICONS[id]}/>{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
+        <button type="button" className="rail-toggle" aria-label={railWide?"Minimize sidebar":"Open sidebar with names"} aria-expanded={railWide} title={railWide?"Minimize":"Open menu"} onClick={()=>{setRailWide(!railWide);}}><svg className={"rail-toggle-ic"+(railWide?" is-open":"")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/><path className="rail-toggle-arrow" d="m14.5 9.5 2.5 2.5-2.5 2.5"/></svg>{railWide&&<span>Minimize</span>}</button>
+<div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}><Ic d={ICONS[id]}/>{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
-          <button type="button" className={"rail-avatar"+(view==="profile"?" rail-avatar-on":"")} aria-label="Open profile" title="Profile" onClick={()=>{setView("profile");setPanelOpen(true);setPlusOpen(false);window.scrollTo({top:0,behavior:"smooth"});}}><span className="rail-avatar-letter">{firstName.slice(0,1)}</span>{railWide&&<span className="rail-label">Profile</span>}</button>
+          <button type="button" className={"rail-avatar"+(view==="profile"?" rail-avatar-on":"")} aria-label="Open profile" title="Profile" onClick={()=>{setView("profile");setPanelOpen(true);window.scrollTo({top:0,behavior:"smooth"});}}><span className="rail-avatar-letter">{firstName.slice(0,1)}</span>{railWide&&<span className="rail-label">Profile</span>}</button>
           <button type="button" className="rail-logout2" aria-label="Log out" title="Log out" onClick={logout}><span>⏻</span>{railWide&&<span className="rail-label">Log out</span>}</button>
         </div>
       </nav>
@@ -1047,12 +1038,19 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
               <a className="btn btn-ghost btn-sm" href="#tools">Open integrations</a></li>
             <li><div><b>Follow-up reminders</b><p>Shown in your Today plan. Email reminders are not on yet, we will not pretend otherwise.</p></div>
               <button className="btn btn-ghost btn-sm" onClick={() => { const v = !notif; setNotif(v); localStorage.setItem("thawlo-notif", v ? "on" : "off"); }}>{notif ? "On" : "Off"}</button></li>
-            <li><div><b>Workspace</b><p>{workspace} · {workspaceObj?.role||"owner"} · {workspaceObj?.members.length||1} seats. Switch or invite from the ＋ menu.</p></div><button type="button" className="btn btn-ghost btn-sm" onClick={()=>{window.scrollTo({top:0,behavior:"smooth"});setPlusOpen(true);}}>Open ＋</button></li><li><div><b>Privacy</b><p>Your chats make your answer only. Thawlo never sends for you.</p></div><a className="btn btn-ghost btn-sm" href="/privacy">Privacy</a></li><li><div><b>Terms and refund</b><p>7-day money-back with a real reason.</p></div><span><a className="btn btn-ghost btn-sm" href="/terms">Terms</a> <a className="btn btn-ghost btn-sm" href="/refund">Refund</a></span></li><li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
+            <li><div><b>Workspace</b><p>Switch workspace, add one, or invite your team below.</p></div></li><li><div><b>Privacy</b><p>Your chats make your answer only. Thawlo never sends for you.</p></div><a className="btn btn-ghost btn-sm" href="/privacy">Privacy</a></li><li><div><b>Terms and refund</b><p>7-day money-back with a real reason.</p></div><span><a className="btn btn-ghost btn-sm" href="/terms">Terms</a> <a className="btn btn-ghost btn-sm" href="/refund">Refund</a></span></li><li><div><b>Delete my saved data</b><p>Deletes clients, follow-ups, checks and Google link. Login and plan stay. For full account deletion, email nobir.contact@gmail.com.</p></div>
               <span className="delete-row"><input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} placeholder="Type DELETE" aria-label="Type DELETE to confirm" />
               <button className="btn btn-ghost btn-sm danger" disabled={busy || deleteConfirm !== "DELETE"} onClick={() => accountAction({ action: "delete-data", confirm: deleteConfirm })}>Delete data</button></span></li>
           </ul>
         </div>
 
+<div className="dash-card workspace-card"><div className="plus-ws"><b>🏢 {workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
+{(wsState?.workspaces||[]).filter((w:any)=>w.id!==wsState.activeId).map((w:any)=>(<button key={w.id} type="button" disabled={wsBusy} onClick={async()=>{await wsAction({action:"switch",id:w.id},`Workspace switched to ${w.name}.`);}}>⇄ {w.name}</button>))}
+<div className="ws-invite"><input value={wsName} onChange={e=>setWsName(e.target.value)} placeholder="New workspace name" aria-label="New workspace name" onKeyDown={e=>{if(e.key==="Enter")document.getElementById("ws-create-btn")?.click();}} /><button id="ws-create-btn" type="button" disabled={wsBusy||!wsName.trim()} onClick={async()=>{const n=wsName.trim();if(n&&await wsAction({action:"create",name:n},`Workspace “${n}” created.`)){setWsName("");}}}>{wsBusy?"Saving…":"＋ Add"}</button></div>
+{workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" disabled={wsBusy||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())} onClick={async()=>{const em=inviteEmail.trim().toLowerCase();if(await wsAction({action:"invite",id:workspaceObj.id,email:em,role:inviteRole},`Invite saved for ${em}. Seat opens when they sign in with that email.`))setInviteEmail("");}}>{wsBusy?"Saving…":"Invite"}</button></div>)}
+{workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
+</div>
+</div>
 <div className="dash-card account-card"><b>Account</b><p>{me.user.email}</p><div className="crm-actions"><a className="btn btn-ghost btn-sm" href="/login">Sign in / switch account</a><button type="button" className="btn btn-ghost btn-sm" onClick={logout}>⎋ Log out everywhere here</button></div></div>
 <button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button></div>
 <div hidden={view!=="exports"} id="exports-tools"><h2 className="dash-h2" id="exports">Exports and report</h2>

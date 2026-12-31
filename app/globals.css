@@ -1256,3 +1256,4 @@ body{background:linear-gradient(180deg,#eef2ff 0,#f5f8ff 180px,#fff 560px)}
 .rail-toggle-ic .rail-toggle-arrow{transition:transform .2s ease;transform-origin:center}
 .rail-toggle-ic.is-open .rail-toggle-arrow{transform:rotate(180deg)}
 .side-min-ic{width:16px;height:16px;display:block;margin:auto}
+.workspace-card .plus-ws{border-top:0;padding-top:0}
