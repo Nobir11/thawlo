@@ -483,6 +483,9 @@ export default function DashboardPage() {
   const replyChance=(c:Client)=>{if(c.stage==="won")return 100;if(c.stage==="replied")return 80;if(c.stage==="lost")return 5;const d=silenceDays(c);let v=d===null?45:d<=3?68:d<=7?58:d<=14?48:d<=30?36:24;if(c.stage==="following")v+=8;if(Number(c.deal_value)>0)v+=4;return Math.min(92,v);};
   const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter)).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()))
     .slice().sort((a,b)=>clientSort==="value"?Number(b.deal_value||0)-Number(a.deal_value||0):clientSort==="chance"?replyChance(b)-replyChance(a):clientSort==="due"?(a.next_followup_at?+new Date(a.next_followup_at):Infinity)-(b.next_followup_at?+new Date(b.next_followup_at):Infinity):(silenceDays(b)??-1)-(silenceDays(a)??-1));
+  const openAddClient=()=>{setView("clients");setPanelOpen(true);setTimeout(()=>{document.getElementById("client-form")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector<HTMLInputElement>("#client-form input")?.focus();},80);};
+  const stageChips=(<div className="stage-chips" role="group" aria-label="Client stages">{STAGES.map(st=>{const n=clients.filter(c=>c.stage===st.id).length;return(<button key={st.id} type="button" className={`stage-chip sc-${st.id}`+(stageFilter===st.id?" sc-on":"")} onClick={()=>{setStageFilter(stageFilter===st.id?"all":st.id);setView("clients");}}><i/>{st.id==="following"?"Follow-up":st.label}<b>{n}</b></button>);})}</div>);
+  const clientTable=(rows:Client[])=>(<div className="client-table-wrap"><div className="ct-head"><span>Client</span><span>Silent days</span><span>Status</span><span>Last activity</span><span>Reply chance</span></div>{rows.length===0?(<>{Array.from({length:6},(_,i)=>(<div key={i} className="ct-row ct-skeleton" aria-hidden="true"><span/><span/><span/><span/><span/></div>))}<div className="ct-empty"><span className="ct-empty-ic"><Ic d={ICONS.clients}/></span><b>No clients yet</b><small>Add a silent client and Thawlo will track who to bring back.</small><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div></>):rows.slice(0,12).map(c=>(<button key={c.id} type="button" className="ct-row" onClick={()=>{setStageFilter(c.stage);setView("clients");}}><span className="ct-name"><i>{c.name.slice(0,1).toUpperCase()}</i><span><b>{c.name}</b>{c.company&&<small>{c.company}</small>}</span></span><span>{silenceDays(c)===null?"—":silenceDays(c)+"d"}</span><span><em className={`status-chip stage-${c.stage}`}>{c.stage==="following"?"Follow-up":STAGES.find(x=>x.id===c.stage)?.label}</em></span><span>{c.last_contact_at?fmtDate(c.last_contact_at):"—"}</span><span className="ct-chance">{replyChance(c)}%</span></button>))}</div>);
   const pendingFollowups = followups.filter((f) => f.status === "pending")
     .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
   const finishedFollowups = followups.filter((f) => f.status !== "pending")
@@ -521,7 +524,7 @@ export default function DashboardPage() {
 <div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label="Minimize this panel" title="Minimize panel" onClick={()=>setPanelOpen(false)}><svg className="side-min-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button></div>
 <p className="side-sub">{viewTitle}</p>{view==="clients"?(<>
 {([["silence","Silent longest","clock"],["chance","Best reply chance","pipeline"],["value","Highest value","credits"],["due","Follow-up due first","followups"]] as const).map(([id,label,ic])=>(<button key={id} type="button" className={clientSort===id?"side-on":""} onClick={()=>setClientSort(id)}><span className="side-ic"><Ic d={ICONS[ic]}/></span>{label}</button>))}
-<button type="button" onClick={()=>{document.getElementById("client-form")?.scrollIntoView({behavior:"smooth",block:"start"});}}><span className="side-ic"><Ic d={ICONS.clients}/></span>Add client</button>
+<button type="button" onClick={openAddClient}><span className="side-ic"><Ic d={ICONS.clients}/></span>Add client</button>
 <button type="button" onClick={()=>setView("check")}><span className="side-ic"><Ic d={ICONS.check}/></span>Check a thread</button>
 </>):({
 today:[["check","Check silent client"],["followups","Due follow-ups"],["clients","Clients"]],
@@ -536,10 +539,7 @@ profile:[["profile","Name and voice"],["profile","Headline and goal"],["settings
 settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["tools","Integrations"]],
 } as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}><span className="side-ic"><Ic d={ICONS[id]}/></span>{label}</button>))}</aside><div className="dash-main">
 
-        {view==="today"&&(<div className="unlock-strip">
-          {[["◆","Credits"],["◎","Client CRM"],["↻","Follow-ups"],["⬇","PDF · Sheet · Doc"],["⌘","Google tools"],["▤","Billing"]].map(([i,t])=>(<span key={t} className={plan&&plan!=="trial"?"unlock-on":""}><i>{plan&&plan!=="trial"?"✓":i}</i>{t}</span>))}
-          {(!plan||plan==="trial")&&<a className="unlock-price" href={foundingUrl}>$9.99/mo · $49 once →</a>}
-        </div>)}
+        {view==="today"&&(<>{stageChips}<div className="ct-toolbar"><b>Silent clients</b><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div>{clientTable(clients)}</>)}
 {notice && <p className="auth-notice" role="status">{notice}</p>}
 
         {setupNeeded && (
@@ -552,87 +552,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
           </div>
         )}
 
-        <div hidden={view!=="today"}>
-        <div className="visual-row today-stats">
-          <button type="button" className="visual-card vc-hot" onClick={()=>setView("followups")}><span className="vc-icon vc-rose"><Ic d={ICONS.clock}/></span><b>{dueTodayCount}</b><small>Due today</small></button>
-          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span className="vc-icon vc-indigo"><Ic d={ICONS.pipeline}/></span><b>{pipelineValue>0?money(pipelineValue):activeClients.length}</b><small>Pipeline</small></button>
-          <button type="button" className="visual-card vc-win" onClick={()=>setView("clients")}><span className="vc-icon vc-teal"><Ic d={ICONS.won}/></span><b>{wonClients.length}{wonValue>0?` · ${money(wonValue)}`:""}</b><small>Won</small></button>
-          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span className="vc-icon vc-violet"><Ic d={ICONS.mail}/></span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
-          <div className="visual-card vc-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" className="ring-bg"/><circle cx="18" cy="18" r="15.5" className="ring-fg" strokeDasharray={`${(replyRate??0)*0.974} 97.4`}/></svg><b>{replyRate===null?"—":replyRate+"%"}</b><small>Reply rate</small></div>
-        </div>
-        <div className="premium-row">
-          <div className="dash-card graph-card"><div className="graph-head"><b>Checks</b><small>last 7 days · {weekChecks} this week</small></div>
-            <div className="bar-graph">{Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const n=revivals.filter(r=>dayKey(new Date(r.created_at))===dayKey(d)).length;const max=Math.max(1,...Array.from({length:7},(_,j)=>{const dd=new Date();dd.setDate(dd.getDate()-(6-j));return revivals.filter(r=>dayKey(new Date(r.created_at))===dayKey(dd)).length;}));return(<span key={i} className="bar-col"><i style={{height:`${Math.max(8,n/max*100)}%`}} className={n?"":"bar-empty"} /><small>{["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()]}</small></span>);})}</div></div>
-          <div className="dash-card graph-card"><div className="graph-head"><b>Pipeline</b><small>{clients.length} clients</small></div>
-            <div className="funnel">{STAGES.map(st=>{const n=clients.filter(c=>c.stage===st.id).length;const pct=clients.length?Math.round(n/clients.length*100):0;return(<button key={st.id} type="button" className="funnel-row" onClick={()=>{setStageFilter(st.id);setView("clients");}}><small>{st.label}</small><span className="funnel-track"><i className={`f-${st.id}`} style={{width:`${Math.max(pct,n?8:0)}%`}}/></span><b>{n}</b></button>);})}</div></div>
-          <button type="button" className="dash-card graph-card next-card" onClick={()=>setView(planItems.length?"followups":"check")}>
-            <span className="next-icon"><Ic d={planItems.length?ICONS.followups:ICONS.check}/></span>
-            <b>{planItems.length?planItems[0].who:"No one waiting"}</b>
-            <small>{planItems.length?(planItems[0].overdue?"Overdue · message now":"Due today · message now"):"Check a silent client"}</small>
-            <span className="next-arrow">→</span></button>
-        </div>
-        </div>
-<div hidden={view!=="today"}><h2 className="dash-h2" id="today">Now <span className="h2-count">{planItems.length}</span></h2>
-        {planItems.length === 0 ? (
-          <button type="button" className="empty-now" onClick={()=>setView(clients.length?"followups":"clients")}><span><Ic d={ICONS.won}/></span><b>All clear</b><small>{clients.length?"Set next follow-up":"Add first client"} →</small></button>
-        ) : (
-          <div className="plan-list">
-            {planItems.map((item) => (
-              <article className={`plan-card${item.overdue ? " overdue" : ""}`} key={item.key}>
-                <div className="plan-head"><span className="plan-avatar" aria-hidden="true">{item.who.slice(0,1).toUpperCase()}</span>
-                  <b>{item.who}</b>
-                  <span className={`status-chip${item.overdue ? " st-overdue" : " st-sent"}`}>{item.overdue ? "Overdue" : "Today"}</span>
-                </div>
-                <p className="plan-title">{item.title}</p>
-                {item.message && (
-                  <p className="revival-touch">“{item.message}”
-                    {item.suggested && <span className="suggested-tag">suggested opener — make it yours</span>}
-                  </p>
-                )}
-                <p className="plan-why">{item.why}</p>
-                <div className="crm-actions">
-                  {item.message && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(item.message)}>Copy message</button>}
-                  {item.followup && <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup!, "done")}>Mark done</button>}
-                  {item.followup && <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup!, "skipped")}>Skip</button>}
-                  {!item.followup && item.client && (
-                    <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy}
-                      onClick={() => crmWrite("/api/clients", "PATCH", { id: item.client!.id, stage: "following", lastContactAt: new Date().toISOString(), nextFollowupAt: new Date(Date.now() + 3 * 864e5).toISOString() })}>
-                      Sent it — remind me in 3 days
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {dropItems.length > 0 && (
-          <>
-            <h3 className="dash-h3">Who to let go</h3>
-            <div className="plan-list">
-              {dropItems.map((item) => (
-                <article className="plan-card drop-card" key={item.key}>
-                  <div className="plan-head"><b>{item.who}</b><span className="status-chip">Let go</span></div>
-                  <p className="next-step">{item.reason}</p>
-                  <div className="crm-actions">
-                    {item.client && item.client.stage !== "lost" && (
-                      <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => setClientStage(item.client!, "lost")}>Mark lost</button>
-                    )}
-                    {item.client && item.client.stage === "lost" && (
-                      <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(item.client!)}>Delete</button>
-                    )}
-                    {item.revival && (
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatus(item.revival!.id, "closed")}>Close this check</button>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-
-        </div>
-<div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Silent clients</h2><p className="dash-sub">Sorted to bring replies and payment back. Pick a view on the left, then check the thread or set the follow-up.</p>
+        <div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Silent clients</h2><p className="dash-sub">Sorted to bring replies and payment back. Pick a view on the left, then check the thread or set the follow-up.</p>{stageChips}
         <div className="dash-card crm-form-card" id="client-form">
           <span className="mono">{editingClientId ? "Edit client" : "Add a client"}</span>
           <div className="crm-form">
@@ -682,20 +602,8 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
           </div>
         </div>
 
-        <div className="status-row stage-filter" role="group" aria-label="Filter clients by stage">
-          <button type="button" className={stageFilter === "all" ? "on" : ""} onClick={() => setStageFilter("all")}>All ({clients.length})</button>
-          {STAGES.map((s) => (
-            <button key={s.id} type="button" className={stageFilter === s.id ? "on" : ""} onClick={() => setStageFilter(s.id)}>
-              {s.label} ({clients.filter((c) => c.stage === s.id).length})
-            </button>
-          ))}
-        </div>
 
-        {shownClients.length === 0 ? (
-          <div className="dash-card"><p>{clients.length === 0
-            ? "No clients yet. Add the people who went silent on you — name, deal value, and a follow-up date is enough to start."
-            : "No clients in this stage right now."}</p></div>
-        ) : (
+        {shownClients.length === 0 ? clientTable([]) : (
           <div className="revival-list">
             {shownClients.map((c) => (
               <article className="revival-card" key={c.id}>
