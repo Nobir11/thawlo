@@ -1708,3 +1708,65 @@ body{background:#fff;color:var(--ink)}
   .faq details{border-radius:16px}
 }
 @media(max-width:380px){.demo-actions .btn{font-size:14.5px;padding:12px 10px}}
+
+/* ===== FINAL 2026-12-31d: mobile alignment, visual cards, premium type =====
+   Nobir screenshots: motion-card icon beside text cut titles/descriptions,
+   compare table squeezed with tall empty rows, text-heavy cards. */
+html,body{overflow-x:clip}
+img,svg,video{max-width:100%}
+.motion-card,.bento-card,.ba-card,.step,.price-card,.hv-card{min-width:0;overflow-wrap:break-word}
+.bv{margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bv i{font-style:normal;font-size:12.5px;font-weight:650;padding:7px 11px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;color:#475569}
+.bv b{font-size:13.5px;color:#3730a3}
+.bv-score b{font-size:30px;letter-spacing:-.03em;color:#0f172a}
+.bv-score span{flex:1;min-width:90px;height:8px;border-radius:99px;background:#eef2ff;overflow:hidden}
+.bv-score span i{display:block;height:100%;padding:0;border:0;border-radius:99px;background:#0f766e}
+.bv-note{flex-direction:column;align-items:stretch;gap:7px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px}
+.bv-note i{display:block;height:8px;padding:0;border:0;border-radius:99px;background:#e2e8f0}
+.bv-note i.short{width:55%;background:#c7d2fe}
+.guarantee-mail{text-decoration:none;color:#0f766e;font-weight:700;overflow-wrap:anywhere}
+.guarantee-terms{margin-top:12px!important;font-size:13.5px;color:#64748b}
+.guarantee-terms a{color:#3730a3;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  /* First screenshot fix: icon on top, title+text full width, nothing cut */
+  .motion-grid{grid-template-columns:1fr 1fr!important;gap:10px;align-items:stretch}
+  .motion-card{display:flex!important;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 14px;border-radius:18px;height:100%}
+  .motion-card span{width:42px;height:42px;border-radius:13px;font-size:20px;flex:none}
+  .motion-card b{font-size:16px;line-height:1.25;letter-spacing:-.02em}
+  .motion-card small{font-size:13.5px;line-height:1.45;color:#64748b}
+  /* Bento: one calm column, visual carries meaning */
+  .bento{grid-template-columns:1fr;gap:10px}
+  .bento-card,.bento-card.wide{grid-column:span 1;padding:20px;border-radius:20px}
+  .bento-card h3{font-size:20px;margin-bottom:6px}
+  .bento-card p{font-size:15px;line-height:1.5}
+  .crm-pills{gap:7px}.crm-pills li{font-size:13px}
+  /* Compare: stacked visual cards with labels, no squeezed table */
+  .compare-wrap{overflow:visible;border:0;background:transparent;box-shadow:none}
+  .compare{min-width:0;display:block;font-size:14.5px}
+  .compare thead{display:none}
+  .compare tbody{display:grid;gap:10px}
+  .compare tr{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .compare th,.compare td{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #f1f5f9;white-space:normal;text-align:right}
+  .compare tbody th{font-size:16px;padding-top:0;text-align:left}
+  .compare td::before{font-weight:700;color:#64748b;text-align:left;flex:none}
+  .compare td:nth-child(2)::before{content:"Thawlo";color:#3730a3}
+  .compare td:nth-child(3)::before{content:"Nothing"}
+  .compare td:nth-child(4)::before{content:"ChatGPT"}
+  .compare td:nth-child(2){background:transparent;color:#0f172a;font-weight:600}
+  .compare tr td:last-child{border-bottom:0;padding-bottom:0}
+  /* All public sections: clean alignment */
+  .steps,.ba-grid,.pricing{gap:10px}
+  .step,.ba-card{padding:20px;border-radius:20px}
+  .proof p{font-size:15px;line-height:1.55;text-align:left}
+  .hero-visual{grid-template-columns:1fr 1fr}
+  .guarantee-card{padding:24px 18px}
+  .guarantee-mail{display:block;padding:12px 14px;border-radius:14px;background:#fff}
+  .footer-grid{gap:24px}
+  .faq summary{font-size:16px;line-height:1.35}
+  .price-card ul{font-size:14.5px;gap:8px}
+}
+@media(max-width:360px){
+  .motion-grid{grid-template-columns:1fr!important}
+  .motion-card{flex-direction:row!important;align-items:center}
+  .motion-card small{display:block}
+}

@@ -105,27 +105,27 @@ export default async function Home() {
               <div className="bento-card wide">
                 <span className="mono c-ice">01 · Why silent</span>
                 <h3>Why they stopped replying</h3>
-                <p>Real reasons from your chat. Not general advice.</p>
+                <p>Real reasons from your chat.</p><div className="bv bv-chat" aria-hidden="true"><i>Seen · 21 days</i><b>Price? Timing? Partner?</b></div>
               </div>
               <div className="bento-card">
                 <span className="mono c-thaw">02 · Reply chance</span>
                 <h3>0 to 100, honestly</h3>
-                <p>Know who is worth your time. And who to let go.</p>
+                <p>Worth your time, or let go.</p><div className="bv bv-score" aria-hidden="true"><b>72</b><span><i style={{width:"72%"}} /></span></div>
               </div>
               <div className="bento-card">
                 <span className="mono c-amber">03 · 3 messages</span>
                 <h3>Ready to send</h3>
-                <p>Send today, day 3, day 8. Short. Human. In your words.</p>
+                <p>Short. Human. Your words.</p><div className="bv bv-days" aria-hidden="true"><i>Today</i><i>Day 3</i><i>Day 8</i></div>
               </div>
               <div className="bento-card">
                 <span className="mono c-revive">04 · Helpful note</span>
                 <h3>A reason to reply</h3>
-                <p>One helpful page they can share with a partner.</p>
+                <p>One page to share.</p><div className="bv bv-note" aria-hidden="true"><i /><i /><i className="short" /></div>
               </div>
               <div className="bento-card">
                 <span className="mono c-obj">05 · If they push back</span>
                 <h3>Answers ready</h3>
-                <p>“Too much.” “Bad time.” Answers ready.</p>
+                <p>Ready when they reply.</p><div className="bv bv-days" aria-hidden="true"><i>Too much</i><i>Later</i><i>Busy</i></div>
               </div>
               <div className="bento-card crm-card">
                 <div>
@@ -220,12 +220,12 @@ export default async function Home() {
                   <tr><th scope="col">What you need</th><th scope="col">Thawlo</th><th scope="col">Doing nothing</th><th scope="col">ChatGPT</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Why they went silent</th><td>Read from your chat, with the signs shown</td><td>You guess</td><td>Can guess, if you prompt it well</td></tr>
+                  <tr><th scope="row">Why they went silent</th><td>From your chat, signs shown</td><td>You guess</td><td>Guess, if prompted well</td></tr>
                   <tr><th scope="row">Reply chance, 0-100</th><td>Yes, honest, even when it is low</td><td>No</td><td>No steady score</td></tr>
-                  <tr><th scope="row">3 timed messages</th><td>Today, day 3, day 8, ready to copy</td><td>No</td><td>One draft at a time, you plan the timing</td></tr>
-                  <tr><th scope="row">Helpful note + pushback answers</th><td>Built in</td><td>No</td><td>Only if you ask, one by one</td></tr>
-                  <tr><th scope="row">Saved list, who replied</th><td>Yes, with what to do next</td><td>Your memory</td><td>No</td></tr>
-                  <tr><th scope="row">Cost</th><td>{freeCheckOn ? "First check free, " : ""}founding $49 once</td><td>Free, but the client stays silent</td><td>Free tier or your own plan</td></tr>
+                  <tr><th scope="row">3 timed messages</th><td>Today · Day 3 · Day 8</td><td>No</td><td>One draft, you plan timing</td></tr>
+                  <tr><th scope="row">Helpful note + pushback answers</th><td>Built in</td><td>No</td><td>Only if you ask</td></tr>
+                  <tr><th scope="row">Saved list, who replied</th><td>Yes + next step</td><td>Your memory</td><td>No</td></tr>
+                  <tr><th scope="row">Cost</th><td>{freeCheckOn ? "First check free, " : ""}founding $49 once</td><td>Free, client stays silent</td><td>Free tier or your own plan</td></tr>
                   <tr><th scope="row">Who sends it</th><td>You, always</td><td>Nobody</td><td>You</td></tr>
                 </tbody>
               </table>
@@ -292,7 +292,7 @@ export default async function Home() {
               <span className="mono c-revive">7-day money-back promise</span>
               <h3>Not happy? You get your money back.</h3>
               <p>Tell us the real reason within 7 days. Full refund.</p>
-              <span className="guarantee-mail">Email us within 7 days</span>
+              <a className="guarantee-mail" href="mailto:nobir.contact@gmail.com?subject=Thawlo%207-day%20money-back">Email nobir.contact@gmail.com within 7 days</a><p className="guarantee-terms">Full details in <a href="/terms">Terms</a> · <a href="/refund">Refund policy</a></p>
             </div>
           </div>
         </section>

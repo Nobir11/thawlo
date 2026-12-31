@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope, JetBrains_Mono } from "next/font/google";
+import { Sora, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Sora({
   subsets: ["latin"],
   variable: "--font-display",
   
   display: "swap",
 });
-const body = Manrope({
+const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   
