@@ -1250,3 +1250,9 @@ body{background:linear-gradient(180deg,#eef2ff 0,#f5f8ff 180px,#fff 560px)}
  .plus-pop{left:60px}
  .icon-rail.rail-wide .plus-pop{left:226px;width:min(300px,calc(100vw - 238px))}
 }
+
+/* 2026-12-31: premium sidebar toggle + panel-only minimize */
+.rail-toggle-ic{width:20px;height:20px;flex:none}
+.rail-toggle-ic .rail-toggle-arrow{transition:transform .2s ease;transform-origin:center}
+.rail-toggle-ic.is-open .rail-toggle-arrow{transform:rotate(180deg)}
+.side-min-ic{width:16px;height:16px;display:block;margin:auto}

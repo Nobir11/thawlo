@@ -491,7 +491,7 @@ export default function DashboardPage() {
   return (
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
-        <button type="button" className="rail-toggle" aria-label={railWide?"Minimize sidebar":"Open sidebar with names"} aria-expanded={railWide} title={railWide?"Minimize":"Open menu"} onClick={()=>{setRailWide(!railWide);setPlusOpen(false);}}>{railWide?"‹":"☰"}{railWide&&<span>Minimize</span>}</button>
+        <button type="button" className="rail-toggle" aria-label={railWide?"Minimize sidebar":"Open sidebar with names"} aria-expanded={railWide} title={railWide?"Minimize":"Open menu"} onClick={()=>{setRailWide(!railWide);setPlusOpen(false);}}><svg className={"rail-toggle-ic"+(railWide?" is-open":"")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/><path className="rail-toggle-arrow" d="m14.5 9.5 2.5 2.5-2.5 2.5"/></svg>{railWide&&<span>Minimize</span>}</button>
         <button type="button" className="rail-plus rail-create" aria-label="Create new" aria-expanded={plusOpen} title="Create" onClick={()=>{setPlusOpen(!plusOpen);}}>＋{railWide&&<span>Create</span>}</button>
         {plusOpen&&(<div className="plus-pop" role="menu"><b>Create</b>
 {[["check","✦ Check silent client","Why silent · reply chance"],["clients","＋ Add client","Save one person"],["followups","◷ Set follow-up","Day 3 · day 8"],["exports","⇩ Export report","PDF · Sheet · Doc"]].map(([id,t,d])=>(<button key={t} type="button" onClick={()=>createAction(id)}><span>{t}</span><small>{d}</small></button>))}
@@ -524,7 +524,7 @@ export default function DashboardPage() {
           </div></div>
           <button type="button" className="hero-cta" onClick={()=>setView("check")}><span>＋</span><b>Check silent client</b><small>40 seconds</small></button>
         </div>)}
-<div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label={railWide?"Minimize menu":"Expand menu with names"} title={railWide?"Minimize":"Expand"} onClick={()=>setRailWide(!railWide)}>{railWide?"‹":"›"}</button></div>
+<div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label="Minimize this panel" title="Minimize panel" onClick={()=>setPanelOpen(false)}><svg className="side-min-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button></div>
 <p className="side-sub">{viewTitle}</p>{({
 today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","◎ Clients"]],
 check:[["check","＋ New check"],["clients","◎ Add as client"],["followups","↻ Set follow-up"]],
@@ -878,11 +878,8 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         </div>
 
         </div>
-<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><Demo popupOn={false} /><h2 className="dash-h2" id="revivals">Your silent clients</h2>
-        {revivals.length === 0 ? (
-          <div className="dash-card"><p>Nothing saved yet. Check a silent client while signed in. It will show here, with what to do next.</p>
-          <button type="button" className="btn btn-primary" onClick={()=>setView("check")}>Bring back my first client</button></div>
-        ) : (
+<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><Demo popupOn={false} />
+        {revivals.length > 0 && (<><h2 className="dash-h2" id="revivals">Your silent clients</h2>
           <div className="revival-list">
             {revivals.map((r) => (
               <article className="revival-card" key={r.id}>
@@ -903,14 +900,10 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
                 </div>
               </article>
             ))}
-          </div>
-        )}
+          </div></>)}
 
         </div>
-<div hidden={view!=="check"}><h2 className="dash-h2">Your saved messages</h2>
-        {templates.length === 0 ? (
-          <div className="dash-card"><p>No saved messages yet. Check a silent client and your 3 messages will be kept here, ready to copy again.</p></div>
-        ) : (
+{templates.length > 0 && (<div hidden={view!=="check"}><h2 className="dash-h2">Your saved messages</h2>
           <div className="template-list">
             {templates.map((t, i) => (
               <article className="template-card" key={`${t.day}-${i}`}>
@@ -923,9 +916,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
               </article>
             ))}
           </div>
-        )}
-
-        </div>
+        </div>)}
 <div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Recent</h2>
         {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span>＋</span><b>First check</b><small>Start →</small></button>):(
         <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"◎",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
