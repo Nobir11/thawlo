@@ -43,11 +43,22 @@ function headers(): Record<string, string> {
   return { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 }
 
+// Short in-memory cache: the dashboard fires several API calls at once and
+// each used to re-verify the same token with Supabase. 30s max, never past
+// the token's own expiry. Keyed by a hash, raw token is not stored.
+const verifyCache = new Map<string, { user: { id: string; email: string }; until: number }>();
+function tokenKey(token: string): string {
+  let h = 5381; for (let i = 0; i < token.length; i++) h = ((h << 5) + h + token.charCodeAt(i)) >>> 0;
+  return token.length + ":" + h.toString(36);
+}
 export async function verifyUser(req: Request): Promise<{ id: string; email: string } | null> {
   if (!configured()) return null;
   const auth = req.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return null;
+  const key = tokenKey(token);
+  const hit = verifyCache.get(key);
+  if (hit && hit.until > Date.now()) return hit.user;
   try {
     const res = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {
       headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY as string, Authorization: `Bearer ${token}` },
@@ -56,14 +67,19 @@ export async function verifyUser(req: Request): Promise<{ id: string; email: str
     if (!res.ok) return null;
     const user = (await res.json()) as { id?: string; email?: string };
     if (!user.id || !user.email) return null;
-    return { id: user.id, email: user.email };
+    const verified = { id: user.id, email: user.email };
+    let until = Date.now() + 30000;
+    try { const exp = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).exp; if (exp) until = Math.min(until, exp * 1000); } catch {}
+    if (verifyCache.size > 500) verifyCache.clear();
+    verifyCache.set(key, { user: verified, until });
+    return verified;
   } catch {
     return null;
   }
 }
 
-export async function getEntitlement(req: Request): Promise<Entitlement | null> {
-  const user = await verifyUser(req);
+export async function getEntitlement(req: Request, knownUser?: { id: string; email: string } | null): Promise<Entitlement | null> {
+  const user = knownUser !== undefined ? knownUser : await verifyUser(req);
   if (!user) return null;
   try {
     const url =

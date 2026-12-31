@@ -11,6 +11,7 @@ const staticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { staleTimes: { dynamic: 30, static: 180 } },
   poweredByHeader: false, compress: true,
   ...(staticExport
     ? {

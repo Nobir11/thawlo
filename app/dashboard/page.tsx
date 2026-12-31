@@ -1,9 +1,12 @@
 "use client";
-import Demo from "@/components/Demo";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
-import ExportTools from "@/components/ExportTools";
-import Integrations from "@/components/Integrations";
+// Heavy tools load only when their view is first opened (kept mounted after,
+// so typed work is never lost). Keeps first dashboard paint fast.
+const Demo = dynamic(() => import("@/components/Demo"), { loading: () => <div className="panel demo-panel demo-loading" role="status"><span className="mono">Loading your check…</span><div className="demo-loading-bar" aria-hidden="true"><span /></div></div> });
+const ExportTools = dynamic(() => import("@/components/ExportTools"));
+const Integrations = dynamic(() => import("@/components/Integrations"));
 import { TERMS_VERSION } from "@/lib/terms";
 
 const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
@@ -146,7 +149,7 @@ function EmptyState({icon,title,sub,action,onAction}:{icon:string;title:string;s
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
-  const [view,setView]=useState("today"); const [panelOpen,setPanelOpen]=useState(true); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [wsState,setWsState]=useState<any>(null); const [inviteEmail,setInviteEmail]=useState(""); const [inviteRole,setInviteRole]=useState("member"); const [wsName,setWsName]=useState(""); const [wsBusy,setWsBusy]=useState(false);
+  const [view,setView]=useState("today"); const [visited,setVisited]=useState<Record<string,boolean>>({today:true}); useEffect(()=>{setVisited(v=>v[view]?v:{...v,[view]:true});},[view]); const [panelOpen,setPanelOpen]=useState(true); const [search,setSearch]=useState(""); const [railWide,setRailWide]=useState(false); const [wsOpen,setWsOpen]=useState(false); const [wsState,setWsState]=useState<any>(null); const [inviteEmail,setInviteEmail]=useState(""); const [inviteRole,setInviteRole]=useState("member"); const [wsName,setWsName]=useState(""); const [wsBusy,setWsBusy]=useState(false);
   const workspaceObj=wsState?.workspaces?.find((w:any)=>w.id===wsState.activeId)||wsState?.workspaces?.[0];
   const workspace=workspaceObj?.name||"My workspace";
   async function wsAction(body:any,okMsg?:string):Promise<boolean>{if(wsBusy)return false;setWsBusy(true);try{const r=await fetch("/api/workspaces",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify(body)}).catch(()=>null);const d=await r?.json().catch(()=>({}));if(r?.ok&&d.workspaces){setWsState(d);if(okMsg)setNotice(okMsg);return true;}setNotice(d?.error||"Workspace could not save. Try again.");return false;}finally{setWsBusy(false);}}
@@ -827,7 +830,7 @@ return(<div className="priority-strip">
         </div>
 
         </div>
-<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><p className="dash-sub">Paste the thread. Thawlo finds why they went silent, reply chance, and messages that make replying easy.</p><Demo popupOn={false} />{revivals.length===0&&<EmptyState icon="check" title="No checks yet" sub="Your checked clients and saved messages will show here after your first check." />}
+<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><p className="dash-sub">Paste the thread. Thawlo finds why they went silent, reply chance, and messages that make replying easy.</p>{visited.check&&<Demo popupOn={false} />}{revivals.length===0&&<EmptyState icon="check" title="No checks yet" sub="Your checked clients and saved messages will show here after your first check." />}
         {revivals.length > 0 && (<><h2 className="dash-h2" id="revivals">Your silent clients</h2>
           <div className="revival-list">
             {revivals.map((r) => (
@@ -1012,12 +1015,12 @@ return(<div className="priority-strip">
 <div className="dash-card account-card"><b>Account</b><p>{me.user.email}</p><div className="crm-actions"><a className="btn btn-ghost btn-sm" href="/login">Sign in / switch account</a><button type="button" className="btn btn-ghost btn-sm" onClick={logout}>Log out everywhere here</button></div></div>
 <button type="button" className="logout-bottom" onClick={logout}>Log out</button></div>
 <div hidden={view!=="exports"} id="exports-tools"><h2 className="dash-h2" id="exports">Exports and report</h2>
-        <ExportTools clients={clients} followups={followups} revivals={revivals}
-          ownerLabel={profile.displayName || "Thawlo user"} />
+        {visited.exports&&<ExportTools clients={clients} followups={followups} revivals={revivals}
+          ownerLabel={profile.displayName || "Thawlo user"} />}
 
         </div>
 <div hidden={view!=="tools"}><h2 className="dash-h2" id="tools">Integrations</h2>
-        <Integrations />
+        {visited.tools&&<Integrations />}
 
         <p className="microcopy">You send every message yourself. Thawlo writes, you decide. Your limit starts fresh on its own.</p>
       </div></div></div></section>

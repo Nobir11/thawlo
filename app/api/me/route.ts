@@ -5,9 +5,10 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const user = await verifyUser(req);
   if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
-  const ent = await getEntitlement(req);
-  const usage = await usageCounts(user.id);
-  const [billing, history] = await Promise.all([billingHistory(user.id, user.email), creditHistory(user.id)]);
+  const [ent, usage, billing, history] = await Promise.all([
+    getEntitlement(req, user), usageCounts(user.id),
+    billingHistory(user.id, user.email), creditHistory(user.id),
+  ]);
   const activity = await billingActivity(user.id, user.email, billing);
   const quota = ent ? quotaFor(ent) : { daily: 3, period: 3, periodLabel: "free checks today" };
   const periodUsed = ent && (ent.plan === "trial" || ent.expiresAt) ? usage.total : usage.month;
