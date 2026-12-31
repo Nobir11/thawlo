@@ -465,7 +465,7 @@ export default function Demo({
 
       <div className="demo-actions">
         <button className="btn btn-primary" onClick={() => run(thread)} disabled={busy}>
-          {busy ? "Reading your chat…" : "Why did they stop replying? →"}
+          {busy ? "Reading your chat…" : "Why did they stop replying?"}
         </button>
       </div>
       <p className="microcopy">
@@ -486,7 +486,7 @@ export default function Demo({
             <label>Password<input value={loginPass} onChange={e=>setLoginPass(e.target.value)} type="password" autoComplete="current-password" /></label>
             <label style={{flexDirection:"row",alignItems:"flex-start",gap:10,fontWeight:500,lineHeight:1.45}}><input type="checkbox" checked={termsOk} onChange={e=>setTermsOk(e.target.checked)} required style={{marginTop:3,width:18,height:18,flexShrink:0}} /><span>I accept the <a href="/terms" target="_blank" rel="noreferrer">Terms</a>, including what "lifetime" means for founding.</span></label>
             {loginErr && <p className="demo-error">{loginErr}</p>}
-            <button type="button" className="btn btn-primary" disabled={loginBusy||!termsOk} onClick={async()=>{if(!termsOk){setLoginErr("Please accept the Terms to continue.");return;}setLoginBusy(true);setLoginErr("");try{await signIn(loginEmail.trim(),loginPass);try{const t=loadSession()?.access_token;if(t)await fetch("/api/terms-accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${t}`},body:JSON.stringify({termsAccepted:true,termsVersion:TERMS_VERSION,source:"login-popup"})});}catch{}setLoginOpen(false);run(thread);}catch(e){setLoginErr(authErrorMessage(e));}finally{setLoginBusy(false);}}}>{loginBusy?"Signing in…":"Sign in and continue →"}</button>
+            <button type="button" className="btn btn-primary" disabled={loginBusy||!termsOk} onClick={async()=>{if(!termsOk){setLoginErr("Please accept the Terms to continue.");return;}setLoginBusy(true);setLoginErr("");try{await signIn(loginEmail.trim(),loginPass);try{const t=loadSession()?.access_token;if(t)await fetch("/api/terms-accept",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${t}`},body:JSON.stringify({termsAccepted:true,termsVersion:TERMS_VERSION,source:"login-popup"})});}catch{}setLoginOpen(false);run(thread);}catch(e){setLoginErr(authErrorMessage(e));}finally{setLoginBusy(false);}}}>{loginBusy?"Signing in…":"Sign in and continue"}</button>
             <small>New here? <a href="/login?tab=up&next=trial">Start 7-day free trial</a></small>
           </div>
         </div>

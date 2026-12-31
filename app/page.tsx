@@ -65,7 +65,7 @@ export default async function Home() {
         {/* Hero */}
         <section className="hero hero-clean">
           <div className="wrap hero-center">
-            <span className="mono eyebrow">For freelancers, coaches, consultants, agencies and professionals who win clients by chat</span>
+            <span className="mono eyebrow">For people who win clients by chat</span>
             {settings.heroHeadline ? <h1>{settings.heroHeadline}</h1> : <h1>Client went silent?<br />Get a <span className="frozen">reply.</span></h1>}
             <p className="hero-sub">{settings.heroSub || "Paste the chat. See why they stopped replying. Get 3 follow-up messages that bring the client back."}</p>
             <div id="demo" className="hero-check">
@@ -73,6 +73,11 @@ export default async function Home() {
             </div>
             <p className="microcopy">{microLine}</p>
             <div className="hero-flow" aria-hidden="true"><span>Seen · 21 days</span><i>→</i><span className="flow-mid">Thawlo check</span><i>→</i><span className="flow-win">Reply came ✓</span></div>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hv-card"><small>Reply chance</small><b>72%</b><span className="hv-bar"><i style={{width:"72%"}} /></span></div>
+              <div className="hv-card hv-chat"><span className="hv-bubble them">Let me check…</span><span className="hv-bubble you">Want it in 3 lines?</span><span className="hv-bubble them win">Yes please ✓</span></div>
+              <div className="hv-card"><small>Next message</small><b>Day 3</b><span className="hv-dots"><i className="on" /><i className="on" /><i /></span></div>
+            </div>
           </div>
         </section>
 
@@ -80,8 +85,7 @@ export default async function Home() {
         <div className="proof">
           <div className="wrap">
             <p>
-              Built for one painful moment: <b>a good client who stopped replying.</b> No fake logos,
-              no invented results. {freeCheckOn ? "Run the free check on your own chat." : "Run a check on your own chat."} That is the proof.
+              Built for one moment: <b>a good client who stopped replying.</b> No fake logos. Your own chat is the proof.
             </p>
           </div>
         </div>
@@ -121,13 +125,13 @@ export default async function Home() {
               <div className="bento-card">
                 <span className="mono c-obj">05 · If they push back</span>
                 <h3>Answers ready</h3>
-                <p>Too much money. Bad time. Ask my partner. Answers ready before they ask.</p>
+                <p>“Too much.” “Bad time.” Answers ready.</p>
               </div>
               <div className="bento-card crm-card">
                 <div>
                   <span className="mono c-ice">06 · Client list + reminders</span>
                   <h3>Every silent client, in one calm list</h3>
-                  <p>Your built-in client system: who went quiet, who replied, what to send next, and a gentle nudge on day 3 and day 8 so no warm lead slips away again.</p>
+                  <p>Who went quiet, who replied, what to send next. Nudges on day 3 and 8.</p>
                 </div>
                 <ul className="crm-pills" aria-label="Client system includes">
                   <li>Client list</li>
@@ -193,7 +197,7 @@ export default async function Home() {
               <div className="step">
                 <span className="mono">Step 3</span>
                 <h3>Send it yourself</h3>
-                <p>You send it yourself, from your own account, in your own words.</p>
+                <p>From your account, in your words.</p>
               </div>
             </div>
             <div className="center-cta">
@@ -208,7 +212,7 @@ export default async function Home() {
           <div className="wrap">
             <div className="section-head">
               <h2>Thawlo, doing nothing, or ChatGPT?</h2>
-              <p>Honest answer: all three can work. Here is what each one actually gives you.</p>
+              <p>What each one actually gives you.</p>
             </div>
             <div className="compare-wrap">
               <table className="compare">
@@ -226,7 +230,7 @@ export default async function Home() {
                 </tbody>
               </table>
             </div>
-            <p className="microcopy">ChatGPT is a good general tool. Thawlo is built for one job: a client who went silent. If one reply pays for it, the maths is simple.</p>
+            <p className="microcopy">ChatGPT is general. Thawlo does one job: the silent client.</p>
           </div>
         </section>
 
@@ -234,7 +238,7 @@ export default async function Home() {
         <section id="pricing" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="section-head">
-              <h2>Bring back one silent client. That one client pays for Thawlo.</h2>
+              <h2>One client back pays for Thawlo.</h2>
               {settings.priceText && <p className="price-text">{settings.priceText}</p>}
             </div>
             <div className="trial-strip">
@@ -248,7 +252,7 @@ export default async function Home() {
               <div className="price-card">
                 <span className="mono c-revive">Monthly</span>
                 <p className="price">$9.99 <small>/month</small></p>
-                <p className="price-for">Start small. Cancel anytime. Your client list, reminders and voice profile included.</p>
+                <p className="price-for">Start small. Cancel anytime.</p>
                 <ul>
                   <li>5 clients a day, 50 a month</li>
                   <li>Why silent, reply chance, 3 messages</li>
@@ -266,7 +270,7 @@ export default async function Home() {
                   Founding lifetime{foundingRemaining ? ` · ${foundingRemaining} of 25 left` : " · 25 spots total"}
                 </span>
                 <p className="price"><span className="anchor">$97</span>$49 <small>once</small> <span className="save">Save 49%</span></p>
-                <p className="price-for">Pay once. Never pay again. The full client system, yours for life. The smart choice if you will use Thawlo for 5 months or more.</p>
+                <p className="price-for">Pay once. Never again. Full system for life.</p>
                 <ul>
                   <li>10 clients a day, 100 a month, for life</li>
                   <li>Why silent, reply chance, 3 messages</li>
@@ -287,7 +291,7 @@ export default async function Home() {
             <div className="guarantee-card">
               <span className="mono c-revive">7-day money-back promise</span>
               <h3>Not happy? You get your money back.</h3>
-              <p>Full refund. Tell us the real reason, no hard feelings. Founding is capped at 25 spots so quality stays honest. Regular price $97 after the founding cohort.</p>
+              <p>Tell us the real reason within 7 days. Full refund.</p>
               <span className="guarantee-mail">Email us within 7 days</span>
             </div>
           </div>
@@ -302,19 +306,19 @@ export default async function Home() {
             <div className="faq">
               <details>
                 <summary>Is my thread private?</summary>
-                <p>Your chat is used only to make your answer. We do not sell it. You can remove names before you paste. It still works. One honest note: some free AI services may keep what you send, under their own rules. For real client chats, paid AI is safer. We will move to paid AI as customers grow.</p>
+                <p>Used only for your answer. Never sold. Remove names first if you like.</p>
               </details>
               <details>
                 <summary>Will it sound like me?</summary>
-                <p>The messages are short and made from your chat. Change them into your own words before you send. Thawlo never sends anything for you. Every message goes from your account, your way.</p>
+                <p>Short, from your chat. Edit, then send yourself. Thawlo never sends.</p>
               </details>
               <details>
                 <summary>What does founding lifetime mean?</summary>
-                <p>Pay $49 once (normal price $97). Bring back up to 10 clients a day and 100 a month for as long as Thawlo runs, at no further cost. Only 25 founding spots exist at this price. Sign in with Google, email and password, or a magic link.</p>
+                <p>$49 once, 10 checks a day, 100 a month, as long as Thawlo runs. 25 spots.</p>
               </details>
               <details>
                 <summary>What if no client replies?</summary>
-                <p>Email us within 7 days. You get your money back. Tell us the real reason and we make it right. And if Thawlo honestly says a client is lost, that also saves your time.</p>
+                <p>Email within 7 days with the real reason. Money back.</p>
               </details>
               <details>
                 <summary>Is it too expensive?</summary>
@@ -322,15 +326,15 @@ export default async function Home() {
               </details>
               <details>
                 <summary>Will it spam my clients?</summary>
-                <p>No. Thawlo never sends anything. It writes 3 short messages, spaced today, day 3 and day 8, and you send each one yourself, or not at all. If the reply chance is low, Thawlo will honestly tell you to let go instead of chasing.</p>
+                <p>Never. You send each message yourself, or not at all.</p>
               </details>
               <details>
                 <summary>How fast do I get an answer?</summary>
-                <p>About 40 seconds. Paste the chat, get the reason, the reply chance and your 3 messages. Sending message 1 today, in a weekday morning, is the fastest honest move.</p>
+                <p>About 40 seconds.</p>
               </details>
               <details>
                 <summary>Who is this for?</summary>
-                <p>Freelancers, coaches, consultants, agencies and professionals. Your client liked you, heard the price, then went silent. That is who Thawlo helps. It does not help with cold messages to strangers.</p>
+                <p>Anyone whose warm client heard the price, then went silent. Not cold outreach.</p>
               </details>
             </div>
             <div className="center-cta">
@@ -343,7 +347,7 @@ export default async function Home() {
         <section className="closer">
           <div className="wrap">
             <h2>Get one reply today.</h2>
-            <p className="microcopy" style={{ fontSize: 16 }}>The silent client in your head right now. That one.</p>
+            <p className="microcopy" style={{ fontSize: 16 }}>That one client in your head.</p>
             <a className="btn btn-primary" href="#demo">{checkCta}</a>
             <p className="microcopy">{microLine}</p>
           </div>
@@ -359,7 +363,7 @@ export default async function Home() {
                 <Logo size={34} />
                 <span className="logo-word">Thawlo</span>
               </a>
-              <p>Client went silent? Paste the chat, see why, and send the message that brings them back. You send every message yourself.</p>
+              <p>Paste the chat. See why. Send the message yourself.</p>
               <span className="footer-chip">7-day money-back promise</span>
             </div>
             <nav className="footer-col" aria-label="Product">
