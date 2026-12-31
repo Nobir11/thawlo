@@ -137,7 +137,7 @@ function suggestedMessage(c: Client): string {
 }
 
 function Ic({d}:{d:string}){return(<svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);}
-const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",check:"M12 5v14M5 12h14",clients:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",followups:"M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",credits:"M12 2 3 8l9 6 9-6-9-6ZM3 14l9 6 9-6",billing:"M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22V2ZM8 7h8M8 11h8M8 15h5",tools:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",exports:"M12 3v12M6 11l6 6 6-6M4 21h16",profile:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0",chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"};
+const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",check:"M12 5v14M5 12h14",clients:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",followups:"M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",credits:"M12 2 3 8l9 6 9-6-9-6ZM3 14l9 6 9-6",billing:"M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22V2ZM8 7h8M8 11h8M8 15h5",tools:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",exports:"M12 3v12M6 11l6 6 6-6M4 21h16",profile:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0",clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",pipeline:"M3 17l6-6 4 4 8-8M15 7h6v6",won:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",mail:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 6l-10 7L2 6",star:"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2Z",edit:"M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z",chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"};
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
@@ -161,7 +161,7 @@ export default function DashboardPage() {
   const [copiedTemplate, setCopiedTemplate] = useState<number | null>(null);
   const [clientForm, setClientForm] = useState(emptyClientForm);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
-  const [stageFilter, setStageFilter] = useState<"all" | Stage>("all");
+  const [stageFilter, setStageFilter] = useState<"all" | Stage>("all"); const [clientSort,setClientSort]=useState<"silence"|"value"|"due"|"chance">("silence");
   const [followForm, setFollowForm] = useState({ clientId: "", title: "", message: "", dueAt: "", channel: "email" });
   const [refund, setRefund] = useState({ reason: "", detail: "" });
   const [deleteConfirm, setDeleteConfirm] = useState("");
@@ -479,7 +479,10 @@ export default function DashboardPage() {
     })),
   ].sort((a, b) => +new Date(b.at) - +new Date(a.at)).slice(0, 25);
 
-  const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter)).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()));
+  const silenceDays=(c:Client)=>c.last_contact_at?Math.max(0,Math.floor((Date.now()-+new Date(c.last_contact_at))/864e5)):null;
+  const replyChance=(c:Client)=>{if(c.stage==="won")return 100;if(c.stage==="replied")return 80;if(c.stage==="lost")return 5;const d=silenceDays(c);let v=d===null?45:d<=3?68:d<=7?58:d<=14?48:d<=30?36:24;if(c.stage==="following")v+=8;if(Number(c.deal_value)>0)v+=4;return Math.min(92,v);};
+  const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter)).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()))
+    .slice().sort((a,b)=>clientSort==="value"?Number(b.deal_value||0)-Number(a.deal_value||0):clientSort==="chance"?replyChance(b)-replyChance(a):clientSort==="due"?(a.next_followup_at?+new Date(a.next_followup_at):Infinity)-(b.next_followup_at?+new Date(b.next_followup_at):Infinity):(silenceDays(b)??-1)-(silenceDays(a)??-1));
   const pendingFollowups = followups.filter((f) => f.status === "pending")
     .sort((a, b) => +new Date(a.due_at) - +new Date(b.due_at));
   const finishedFollowups = followups.filter((f) => f.status !== "pending")
@@ -513,21 +516,25 @@ export default function DashboardPage() {
             {streak>0&&<span className="hchip">🔥 {streak}-day streak</span>}
             {replyRate!==null&&<span className="hchip">✉ {replyRate}% reply rate</span>}
           </div></div>
-          <button type="button" className="hero-cta" onClick={()=>setView("check")}><span>＋</span><b>Check silent client</b><small>40 seconds</small></button>
+          <button type="button" className="hero-cta" onClick={()=>setView("check")}><span className="hero-cta-ic"><Ic d={ICONS.check}/></span><b>Check silent client</b><small>40 seconds</small></button>
         </div>)}
 <div className="dash-layout"><aside className="dash-side" aria-label="Section options"><div className="side-head side-head-min"><button type="button" aria-label="Minimize this panel" title="Minimize panel" onClick={()=>setPanelOpen(false)}><svg className="side-min-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button></div>
-<p className="side-sub">{viewTitle}</p>{({
-today:[["check","＋ Check silent client"],["followups","↻ Due follow-ups"],["clients","◎ Clients"]],
-check:[["check","＋ New check"],["clients","◎ Add as client"],["followups","↻ Set follow-up"]],
-clients:[["clients","◎ All clients"],["check","＋ Check silent client"],["exports","⬇ Export list"]],
-followups:[["followups","↻ Due follow-ups"],["today","◉ Today plan"],["clients","◎ Clients"]],
-credits:[["credits","◆ Balance"],["billing","▤ Billing"],["check","＋ Use a credit"]],
-billing:[["billing","▤ Receipts"],["credits","◆ Credits"],["settings","⚙ Settings"]],
-tools:[["tools","⌘ Google tools"],["exports","⬇ Exports"],["settings","⚙ Settings"]],
-exports:[["exports","⬇ Download"],["tools","⌘ Google tools"],["clients","◎ Clients"]],
-profile:[["profile","◐ Name and voice"],["profile","✎ Headline and goal"],["settings","⚙ Account settings"],["billing","▤ Plan and billing"]],
-settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ Billing"],["tools","⌘ Integrations"]],
-} as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}>{label}</button>))}</aside><div className="dash-main">
+<p className="side-sub">{viewTitle}</p>{view==="clients"?(<>
+{([["silence","Silent longest","clock"],["chance","Best reply chance","pipeline"],["value","Highest value","credits"],["due","Follow-up due first","followups"]] as const).map(([id,label,ic])=>(<button key={id} type="button" className={clientSort===id?"side-on":""} onClick={()=>setClientSort(id)}><span className="side-ic"><Ic d={ICONS[ic]}/></span>{label}</button>))}
+<button type="button" onClick={()=>{document.getElementById("client-form")?.scrollIntoView({behavior:"smooth",block:"start"});}}><span className="side-ic"><Ic d={ICONS.clients}/></span>Add client</button>
+<button type="button" onClick={()=>setView("check")}><span className="side-ic"><Ic d={ICONS.check}/></span>Check a thread</button>
+</>):({
+today:[["check","Check silent client"],["followups","Due follow-ups"],["clients","Clients"]],
+check:[["check","New check"],["clients","Add as client"],["followups","Set follow-up"]],
+clients:[["clients","All clients"],["check","Check silent client"],["exports","Export list"]],
+followups:[["followups","Due follow-ups"],["today","Today plan"],["clients","Clients"]],
+credits:[["credits","Balance"],["billing","Billing"],["check","Use a credit"]],
+billing:[["billing","Receipts"],["credits","Credits"],["settings","Settings"]],
+tools:[["tools","Google tools"],["exports","Exports"],["settings","Settings"]],
+exports:[["exports","Download"],["tools","Google tools"],["clients","Clients"]],
+profile:[["profile","Name and voice"],["profile","Headline and goal"],["settings","Account settings"],["billing","Plan and billing"]],
+settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["tools","Integrations"]],
+} as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}><span className="side-ic"><Ic d={ICONS[id]}/></span>{label}</button>))}</aside><div className="dash-main">
 
         {view==="today"&&(<div className="unlock-strip">
           {[["◆","Credits"],["◎","Client CRM"],["↻","Follow-ups"],["⬇","PDF · Sheet · Doc"],["⌘","Google tools"],["▤","Billing"]].map(([i,t])=>(<span key={t} className={plan&&plan!=="trial"?"unlock-on":""}><i>{plan&&plan!=="trial"?"✓":i}</i>{t}</span>))}
@@ -547,10 +554,10 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
 
         <div hidden={view!=="today"}>
         <div className="visual-row today-stats">
-          <button type="button" className="visual-card vc-hot" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button>
-          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>◉</span><b>{pipelineValue>0?money(pipelineValue):activeClients.length}</b><small>Pipeline</small></button>
-          <button type="button" className="visual-card vc-win" onClick={()=>setView("clients")}><span>✓</span><b>{wonClients.length}{wonValue>0?` · ${money(wonValue)}`:""}</b><small>Won</small></button>
-          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span>✉</span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
+          <button type="button" className="visual-card vc-hot" onClick={()=>setView("followups")}><span className="vc-icon vc-rose"><Ic d={ICONS.clock}/></span><b>{dueTodayCount}</b><small>Due today</small></button>
+          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span className="vc-icon vc-indigo"><Ic d={ICONS.pipeline}/></span><b>{pipelineValue>0?money(pipelineValue):activeClients.length}</b><small>Pipeline</small></button>
+          <button type="button" className="visual-card vc-win" onClick={()=>setView("clients")}><span className="vc-icon vc-teal"><Ic d={ICONS.won}/></span><b>{wonClients.length}{wonValue>0?` · ${money(wonValue)}`:""}</b><small>Won</small></button>
+          <button type="button" className="visual-card" onClick={()=>setView("clients")}><span className="vc-icon vc-violet"><Ic d={ICONS.mail}/></span><b>{clients.filter((c) => c.stage === "replied").length + repliedCount}</b><small>Replies</small></button>
           <div className="visual-card vc-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" className="ring-bg"/><circle cx="18" cy="18" r="15.5" className="ring-fg" strokeDasharray={`${(replyRate??0)*0.974} 97.4`}/></svg><b>{replyRate===null?"—":replyRate+"%"}</b><small>Reply rate</small></div>
         </div>
         <div className="premium-row">
@@ -559,7 +566,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
           <div className="dash-card graph-card"><div className="graph-head"><b>Pipeline</b><small>{clients.length} clients</small></div>
             <div className="funnel">{STAGES.map(st=>{const n=clients.filter(c=>c.stage===st.id).length;const pct=clients.length?Math.round(n/clients.length*100):0;return(<button key={st.id} type="button" className="funnel-row" onClick={()=>{setStageFilter(st.id);setView("clients");}}><small>{st.label}</small><span className="funnel-track"><i className={`f-${st.id}`} style={{width:`${Math.max(pct,n?8:0)}%`}}/></span><b>{n}</b></button>);})}</div></div>
           <button type="button" className="dash-card graph-card next-card" onClick={()=>setView(planItems.length?"followups":"check")}>
-            <span className="next-icon">{planItems.length?"↻":"＋"}</span>
+            <span className="next-icon"><Ic d={planItems.length?ICONS.followups:ICONS.check}/></span>
             <b>{planItems.length?planItems[0].who:"No one waiting"}</b>
             <small>{planItems.length?(planItems[0].overdue?"Overdue · message now":"Due today · message now"):"Check a silent client"}</small>
             <span className="next-arrow">→</span></button>
@@ -567,7 +574,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         </div>
 <div hidden={view!=="today"}><h2 className="dash-h2" id="today">Now <span className="h2-count">{planItems.length}</span></h2>
         {planItems.length === 0 ? (
-          <button type="button" className="empty-now" onClick={()=>setView(clients.length?"followups":"clients")}><span>✓</span><b>All clear</b><small>{clients.length?"Set next follow-up":"Add first client"} →</small></button>
+          <button type="button" className="empty-now" onClick={()=>setView(clients.length?"followups":"clients")}><span><Ic d={ICONS.won}/></span><b>All clear</b><small>{clients.length?"Set next follow-up":"Add first client"} →</small></button>
         ) : (
           <div className="plan-list">
             {planItems.map((item) => (
@@ -625,7 +632,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         )}
 
         </div>
-<div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Your clients</h2>
+<div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Silent clients</h2><p className="dash-sub">Sorted to bring replies and payment back. Pick a view on the left, then check the thread or set the follow-up.</p>
         <div className="dash-card crm-form-card" id="client-form">
           <span className="mono">{editingClientId ? "Edit client" : "Add a client"}</span>
           <div className="crm-form">
@@ -700,6 +707,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
                       {c.last_contact_at ? `last contact ${fmtDate(c.last_contact_at)} · ` : ""}
                       {c.next_followup_at ? dueLabel(c.next_followup_at).text.toLowerCase() : "no follow-up date set"}
                     </p>
+                    <p className="client-meta"><span className="meta-chip">{silenceDays(c)===null?"Silence unknown":silenceDays(c)===0?"Contacted today":`${silenceDays(c)}d silent`}</span><span className="meta-chip meta-chance">{replyChance(c)}% reply chance</span>{c.deal_value?<span className="meta-chip">{money(c.deal_value)} at stake</span>:null}</p>
                   </div>
                   <span className={`status-chip stage-${c.stage}`}>{STAGES.find((s) => s.id === c.stage)?.label}</span>
                 </div>
@@ -717,6 +725,8 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
                   ))}
                 </div>
                 <div className="crm-actions">
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setView("check")}>Check thread</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => {setFollowForm({...followForm,clientId:c.id,title:`Follow up with ${c.name}`});setView("followups");}}>Set follow-up</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => editClient(c)}>Edit</button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(c)}>Delete</button>
                 </div>
@@ -909,7 +919,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
           </div>
         </div>)}
 <div hidden={view!=="today"}><h2 className="dash-h2" id="activity">Recent</h2>
-        {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span>＋</span><b>First check</b><small>Start →</small></button>):(
+        {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span><Ic d={ICONS.check}/></span><b>First check</b><small>Start →</small></button>):(
         <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"◎",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
         </div>
 <div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
@@ -920,7 +930,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
             <span className="status-chip st-replied">{me.planLabel}</span>
           </div>
           <div className="profile-progress"><div><b>{Math.round([profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100)}% ready</b><small>More you add, more messages sound like you.</small></div><div className="quota-track"><span style={{width:`${[profile.displayName,profile.headline,profile.goal,profile.offer,profile.voice,profile.niche].filter(Boolean).length/6*100}%`}} /></div></div>
-<div className="visual-row profile-stats"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod}</b><small>Credits left</small></button><button type="button" className="visual-card" onClick={()=>setView("clients")}><span>◎</span><b>{clients.length}</b><small>Clients saved</small></button><button type="button" className="visual-card" onClick={()=>setView("followups")}><span>↻</span><b>{dueTodayCount}</b><small>Due today</small></button><button type="button" className="visual-card" onClick={()=>setView("check")}><span>＋</span><b>New check</b><small>Bring one back</small></button></div>
+<div className="visual-row profile-stats"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span className="vc-icon vc-indigo"><Ic d={ICONS.credits}/></span><b>{me.credits?.balance ?? q.remainingPeriod}</b><small>Credits left</small></button><button type="button" className="visual-card" onClick={()=>setView("clients")}><span className="vc-icon vc-teal"><Ic d={ICONS.clients}/></span><b>{clients.length}</b><small>Clients saved</small></button><button type="button" className="visual-card" onClick={()=>setView("followups")}><span className="vc-icon vc-rose"><Ic d={ICONS.followups}/></span><b>{dueTodayCount}</b><small>Due today</small></button><button type="button" className="visual-card" onClick={()=>setView("check")}><span className="vc-icon vc-indigo"><Ic d={ICONS.check}/></span><b>New check</b><small>Bring one back</small></button></div>
           <div className="profile-grid crm-profile-grid">
             <label>Your name<input value={profile.displayName} maxLength={80} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} placeholder="Nobir" /></label>
             <label>Headline<input value={profile.headline} maxLength={160} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} placeholder="Social Media Marketing Strategist" /></label>
@@ -973,7 +983,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         </div>
 
         </div>
-<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span>◆</span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span>★</span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span>▤</span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
+<div hidden={view!=="billing"}><h2 className="dash-h2" id="billing">Billing</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("credits")}><span className="vc-icon vc-indigo"><Ic d={ICONS.credits}/></span><b>{me.credits?.balance ?? q.remainingPeriod} credits</b><small>Balance and use</small></button><a className="visual-card" href={foundingUrl}><span className="vc-icon vc-amber"><Ic d={ICONS.star}/></span><b>{plan==="founding"?"Founding for life":"Founding $49"}</b><small>{plan==="founding"?"Paid once":"Pay once, never again"}</small></a><a className="visual-card" href="https://gumroad.com/library" target="_blank" rel="noreferrer"><span className="vc-icon vc-violet"><Ic d={ICONS.billing}/></span><b>Receipts</b><small>Gumroad library ↗</small></a></div>
         <div className="dash-card">
           <span className="mono">Your invoices and receipts</span>
           {(me.billing ?? []).length === 0 ? (
@@ -1028,7 +1038,7 @@ settings:[["settings","⚙ Account"],["profile","◐ Profile"],["billing","▤ B
         </div>
 
         </div>
-<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span>◐</span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span>▤</span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span>⌘</span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span>⬇</span><b>Your data</b><small>Export anytime</small></button></div>
+<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span className="vc-icon vc-indigo"><Ic d={ICONS.profile}/></span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span className="vc-icon vc-violet"><Ic d={ICONS.billing}/></span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span className="vc-icon vc-teal"><Ic d={ICONS.tools}/></span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span className="vc-icon vc-violet"><Ic d={ICONS.exports}/></span><b>Your data</b><small>Export anytime</small></button></div>
         <div className="dash-card">
           <ul className="settings-list">
             <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
