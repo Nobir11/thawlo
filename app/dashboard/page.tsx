@@ -530,10 +530,10 @@ export default function DashboardPage() {
     <main className="app-shell">
       <nav className={"icon-rail"+(railWide?" rail-wide":"")} aria-label="Thawlo">
         <button type="button" className="rail-toggle" aria-label={railWide?"Minimize sidebar":"Open sidebar with names"} aria-expanded={railWide} title={railWide?"Minimize":"Open menu"} onClick={()=>{setRailWide(!railWide);}}><svg className={"rail-toggle-ic"+(railWide?" is-open":"")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9.5 4v16"/><path className="rail-toggle-arrow" d="m14.5 9.5 2.5 2.5-2.5 2.5"/></svg>{railWide&&<span>Minimize</span>}</button>
-<div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}><Ic d={ICONS[id]}/>{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
+<div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}><Ic d={ICONS[id]}/><span className="rail-label">{label}</span></button>))}</div>
         <div className="rail-bottom">
-          <button type="button" className={"rail-avatar"+(view==="profile"?" rail-avatar-on":"")} aria-label="Open profile" title="Profile" onClick={()=>{setView("profile");setPanelOpen(true);window.scrollTo({top:0,behavior:"smooth"});}}><span className="rail-avatar-letter">{firstName.slice(0,1)}</span>{railWide&&<span className="rail-label">Profile</span>}</button>
-          <button type="button" className="rail-logout2" aria-label="Log out" title="Log out" onClick={logout}><Ic d={ICONS.logout}/>{railWide&&<span className="rail-label">Log out</span>}</button>
+          <button type="button" className={"rail-avatar"+(view==="profile"?" rail-avatar-on":"")} aria-label="Open profile" title="Profile" onClick={()=>{setView("profile");setPanelOpen(true);window.scrollTo({top:0,behavior:"smooth"});}}><span className="rail-avatar-letter">{firstName.slice(0,1)}</span><span className="rail-label">Profile</span></button>
+          <button type="button" className="rail-logout2" aria-label="Log out" title="Log out" onClick={logout}><Ic d={ICONS.logout}/><span className="rail-label">Log out</span></button>
         </div>
       </nav>
       <section className={"app-body"+(panelOpen?"":" panel-closed")}>

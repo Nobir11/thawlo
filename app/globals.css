@@ -1334,3 +1334,81 @@ body{background:linear-gradient(180deg,#eef2ff 0,#f5f8ff 180px,#fff 560px)}
 .empty-fade .ct-empty{margin-top:-72px;position:relative;z-index:1;padding:0 16px 30px;background:radial-gradient(ellipse 60% 90% at 50% 30%,rgba(255,255,255,.96),rgba(255,255,255,0) 75%)}
 .empty-fade .ct-empty-ic{box-shadow:0 18px 38px -12px rgba(79,70,229,.45),0 4px 14px rgba(56,189,248,.25)}
 .empty-fade .ct-empty .btn{box-shadow:0 12px 28px -10px rgba(79,70,229,.55)}
+
+/* ===== MOBILE SEPARATE LAYOUT 2026-12-31: not desktop squeezed ===== */
+.icon-rail:not(.rail-wide) .rail-label{display:none}
+@media(max-width:760px){
+ html,body{overflow-x:hidden}
+ body{font-size:15px;-webkit-tap-highlight-color:transparent}
+ .wrap{padding:0 16px}
+ section{padding-top:44px;padding-bottom:44px}
+ h1{font-size:clamp(30px,9vw,40px);line-height:1.08}
+ h2{font-size:clamp(24px,7vw,32px);line-height:1.15}
+ .btn,.btn-pill{min-height:48px}
+ input,textarea,select{font-size:16px!important} /* no iOS zoom */
+ /* Homepage mobile */
+ .nav-home{padding:8px 10px 0}.nav-home .nav-inner{border-radius:18px;padding:8px 8px 8px 14px}
+ .hero-clean{padding-top:118px;padding-bottom:40px;text-align:left}
+ .hero-clean .eyebrow,.hero-clean h1,.hero-clean .hero-sub{text-align:left}
+ .hero-prompt{flex-direction:column;align-items:stretch;border-radius:20px;padding:10px}
+ .hero-prompt-go{width:100%;min-height:52px}
+ .motion-grid,.pricing,.pricing-two,.stats-grid,.premium-row,.recent-row{grid-template-columns:1fr!important}
+ .compare-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .site-footer{padding-bottom:40px}
+ .footer-grid{grid-template-columns:1fr 1fr}
+ /* Login mobile */
+ .auth-wrap{padding:18px 14px 32px;justify-content:flex-start}
+ .auth-split{flex-direction:column;gap:18px;width:100%}
+ .auth-card{width:100%;padding:26px 20px;border-radius:24px}
+ .auth-side{order:2;width:100%}
+ .auth-side h2{font-size:26px}
+ /* Dashboard: bottom nav */
+ .app-shell{display:block}
+ .icon-rail,.icon-rail.rail-wide{position:fixed!important;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));top:auto!important;width:auto!important;height:68px;z-index:200;flex-direction:row;align-items:center;padding:6px 8px;border:1px solid #e6e8f2;border-radius:22px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);box-shadow:0 18px 44px -12px rgba(15,23,42,.28);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ .icon-rail::-webkit-scrollbar{display:none}
+ .rail-toggle{display:none!important}
+ .rail-icons{display:flex;flex-direction:row;gap:2px;width:auto;flex:none}
+ .rail-icons button,.icon-rail.rail-wide .rail-icons button{width:58px;height:54px;min-width:58px;margin:0;padding:4px 2px;flex-direction:column;gap:3px;justify-content:center;border-radius:16px}
+ .icon-rail .rail-label,.icon-rail:not(.rail-wide) .rail-label{display:block;font-size:9.5px;font-weight:650;line-height:1;white-space:nowrap}
+ .rail-bottom{display:flex;flex-direction:row;gap:2px;padding:0;margin:0;width:auto;flex:none}
+ .rail-avatar,.rail-logout2,.icon-rail.rail-wide .rail-avatar,.icon-rail.rail-wide .rail-logout2{width:58px;height:54px;min-width:58px;margin:0;padding:4px 2px;flex-direction:column;gap:3px;border-radius:16px;background:transparent;color:#5b6472}
+ .rail-avatar-letter{width:22px;height:22px;border-radius:50%;background:#111827;color:#fff;display:grid;place-items:center;font-size:11px}
+ .app-body{padding:10px 14px calc(104px + env(safe-area-inset-bottom))}
+ .app-topbar{top:8px;border-radius:18px;padding:10px 12px;gap:8px}
+ .app-title{font-size:20px}
+ .app-search{order:4;flex:1 1 100%}
+ .credits-pill{min-height:40px}
+ .today-hero{flex-direction:column;align-items:stretch;padding:18px;border-radius:22px}
+ .hero-cta{width:100%;min-height:56px}
+ .priority-strip{grid-template-columns:1fr 1fr;gap:10px}
+ .priority-strip button{padding:14px;border-radius:16px;min-height:104px}
+ .priority-strip b{font-size:17px;white-space:normal}
+ /* Side panel = horizontal chip scroll */
+ .dash-layout{grid-template-columns:1fr;gap:14px;margin-top:12px}
+ .dash-side{position:static!important;height:auto;max-height:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px;scrollbar-width:none;background:transparent;border:0;box-shadow:none}
+ .dash-side::-webkit-scrollbar{display:none}
+ .dash-side .side-head,.dash-side .side-sub{display:none}
+ .dash-side button{flex:none;min-height:46px;padding:6px 14px 6px 7px;border:1px solid #e8eaf3;border-radius:999px;background:#fff;white-space:nowrap}
+ .stage-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+ .stage-chip{flex:none;min-height:42px}
+ /* Tables become cards */
+ .ct-head{display:none}
+ .ct-row{grid-template-columns:1fr auto;grid-template-areas:"name chance" "days status";gap:6px 12px;padding:16px;border:1px solid #eef0f6;border-radius:18px;margin:0 0 10px;box-shadow:0 8px 24px -18px rgba(15,23,42,.35)}
+ .ct-row>span:nth-child(1){grid-area:name}.ct-row>span:nth-child(2){grid-area:days}.ct-row>span:nth-child(3){grid-area:status;text-align:right}.ct-row>span:nth-child(4){display:none}.ct-row>span:nth-child(5){grid-area:chance;text-align:right}
+ .client-table-wrap{border:0;box-shadow:none;background:transparent;overflow:visible}
+ .ct-skeleton{grid-template-columns:1fr}
+ .blank-head{display:none}.blank-row{grid-template-columns:1fr 1fr}
+ .dash-grid,.profile-grid,.crm-form,.crm-profile-grid{grid-template-columns:1fr!important}
+ .dash-card{padding:18px;border-radius:20px}
+ .crm-actions,.dash-actions,.invoice-actions{flex-direction:column;align-items:stretch}
+ .crm-actions .btn,.dash-actions .btn,.invoice-actions .btn{width:100%;min-height:50px;justify-content:center}
+ .easy-msgs button{min-height:42px;padding:8px 13px}
+ .login-pop{left:12px;right:12px;width:auto;max-height:calc(100svh - 24px);overflow-y:auto}
+ .plus-pop{left:12px;right:12px;width:auto;bottom:92px;top:auto}
+}
+@media(max-width:400px){
+ .priority-strip{grid-template-columns:1fr 1fr}
+ .footer-grid{grid-template-columns:1fr}
+ .nav-home .nav-login{display:none}
+ .app-topbar .btn-pill{padding:0 12px;font-size:13px}
+}
