@@ -1605,3 +1605,29 @@ body{background:#fff;color:var(--ink)}
   .auth-wrap{background:#f8fafc;padding-top:24px}
   .auth-card{border-color:#e2e8f0}
 }
+
+/* ===== FINAL 2026-12-31: header shadow contained + premium mobile buttons =====
+   Nobir screenshot: CTA text overflowed; faint shadow band below header
+   (desktop+mobile). Shadow lives INSIDE pill only, never outside/below. */
+.nav-home{background:#f8fafc!important;box-shadow:none!important}
+.nav-home .nav-inner{box-shadow:inset 0 1px 0 #fff,inset 0 -12px 20px -16px rgba(79,70,229,.22)!important}
+.app-topbar{box-shadow:inset 0 1px 0 #fff,inset 0 -12px 20px -16px rgba(79,70,229,.18)!important}
+.btn{max-width:100%;text-align:center}
+@media(max-width:760px){
+  /* Buttons match desktop language: solid indigo, pill/16px radius,
+     smaller refined type, text always inside */
+  .btn{white-space:normal;overflow-wrap:break-word;line-height:1.25;letter-spacing:-.01em}
+  .btn-primary{min-height:52px;padding:12px 20px;font-size:15.5px;font-weight:650;border-radius:16px;box-shadow:0 10px 24px -12px rgba(79,70,229,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+  .btn-ghost{min-height:52px;padding:12px 20px;font-size:15.5px;font-weight:600;border-radius:16px}
+  .demo-actions .btn{width:100%}
+  .nav-home .btn-pill{min-height:42px;padding:0 16px;font-size:13.5px;font-weight:650;border-radius:999px;white-space:nowrap}
+  .nav-home .logo-word{font-size:20px}
+  .hero-prompt-go{min-height:50px;font-size:15px;font-weight:650;border-radius:14px}
+  .auth-submit,.hero-cta{font-size:15.5px;font-weight:650}
+  .trial-strip .btn,.price-card .btn,.closer .btn{width:100%}
+  .hero-flow span{white-space:normal}
+}
+@media(max-width:380px){
+  .btn-primary{font-size:15px;padding:12px 16px}
+  .nav-home .btn-pill{padding:0 13px;font-size:13px}
+}
