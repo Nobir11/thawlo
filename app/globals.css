@@ -1551,25 +1551,9 @@ body{background:#fff;color:var(--ink)}
 @keyframes skPulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.skeleton,.sk-nav,.sk-hero,.sk-line,.sk-box{animation:none}}
 
-/* ===== CLEAN PREMIUM PRESENTATION 2026-12-31: desktop calm, mobile beautiful ===== */
-/* Desktop: more air, quieter cards, no decoration */
-section{padding:96px 0}
-.section-head{margin-bottom:40px}
-.section-head p{color:#64748b}
-.hero-clean{padding-top:164px;padding-bottom:72px}
-.hero-center h1{letter-spacing:-.035em}
-.hero-center .hero-sub{color:#64748b}
-.motion-cards{padding-top:56px}
-.motion-card,.bento-card,.price-card{padding:28px;border-radius:20px}
-.motion-card b{font-size:18px}.motion-card small{color:#64748b;line-height:1.6}
-.hero-flow span{animation:none}
-.nav-status{background:#f0fdf9;border-color:#99f6e4;color:#0f766e}
-.nav-status i{background:#0f766e;box-shadow:none;animation:none}
-.app-greeting h2{letter-spacing:-.03em}
-.dash-card{border-radius:20px;padding:24px}
-.visual-card{border-radius:20px;padding:20px}
-.stage-chip{min-height:38px}
-.ct-row{padding:14px 18px}
+/* ===== MOBILE MATCHES DESKTOP DESIGN LANGUAGE 2026-12-31 =====
+   Desktop unchanged except solid-color fix above. Mobile uses same
+   white/slate/indigo/teal, same card radius/border/shadow as desktop. */
 /* Mobile: designed for phone, not squeezed desktop */
 @media(max-width:760px){
   section{padding:52px 0}
@@ -1601,7 +1585,7 @@ section{padding:96px 0}
   .section-head p{font-size:16px}
   /* Dashboard mobile */
   .app-body{padding:10px 16px calc(108px + env(safe-area-inset-bottom))}
-  .app-topbar{border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  .app-topbar{border-radius:18px}
   .app-greeting{padding:20px 0 2px}.app-greeting h2{font-size:25px}
   .today-hero{padding:20px;border-radius:20px;gap:14px}
   .today-hero h2{font-size:24px}
@@ -1618,6 +1602,6 @@ section{padding:96px 0}
   .icon-rail,.icon-rail.rail-wide{background:#fff;border-color:#e2e8f0;box-shadow:0 16px 40px -16px rgba(15,23,42,.28);backdrop-filter:none}
   .rail-icons button{color:#64748b}
   .rail-icons button.rail-on{background:#eef2ff;color:#3730a3}
-  .auth-wrap{background:#fff;padding-top:24px}
-  .auth-card{box-shadow:none;border-color:#e2e8f0}
+  .auth-wrap{background:#f8fafc;padding-top:24px}
+  .auth-card{border-color:#e2e8f0}
 }
