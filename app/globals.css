@@ -1838,3 +1838,19 @@ img,svg,video{max-width:100%}
   .demo-actions .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.demo-more{animation:none}.demo-tool-btn,.sample-chip,.demo-actions .btn{transition:none}}
+
+/* ===== FINAL 2026-12-31f: mobile labels never truncated, stacked tools ===== */
+@media(max-width:760px){
+  .composer-bar .demo-tools{grid-template-columns:1fr;gap:8px}
+  .demo-tool-btn{width:100%;min-height:56px;padding:9px 14px 9px 9px;font-size:15px}
+  .demo-tool-btn>span{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;flex:1}
+  .demo-tool-btn small{font-size:12px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+  .tool-chevron{margin-left:auto;flex:none}
+  .btn{white-space:normal;text-align:center;overflow-wrap:break-word}
+  .hero-prompt-go,.credits-pill,.nav-status{white-space:normal}
+  .stack b,.compare tbody th{white-space:normal}
+  .priority-strip b{white-space:normal;overflow:visible;text-overflow:clip}
+  .ct-name small{white-space:normal;overflow:visible;text-overflow:clip}
+  h1,h2,h3,p,li,td,th{overflow-wrap:break-word}
+  img,svg,video{max-width:100%}
+}

@@ -442,7 +442,7 @@ export default function Demo({
       <div className="demo-tools">
         <button type="button" className="demo-tool-btn" onClick={() => fileRef.current?.click()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>Upload<small>TXT · MD · PDF · DOCX</small></span>
+          <span>Upload chat file<small>TXT · MD · PDF · DOCX</small></span>
         </button>
         <input ref={fileRef} type="file" accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden
           onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
