@@ -129,6 +129,7 @@ export default function ExportTools({
       `}</style>
 
       <span className="mono">Export your data</span>
+      {clients.length===0&&followups.length===0&&revivals.length===0&&(<div className="blank-wrap"><div className="blank-head"><span>File</span><span>Status</span><span>Activity</span><span>Outcome</span></div>{[0,1,2,3].map(i=>(<div key={i} className="blank-row" aria-hidden="true"><span/><span/><span/><span/></div>))}<div className="ct-empty"><b>No exports yet</b><small>Add a client or run a check. Your downloads will be ready here, with real counts.</small></div></div>)}
       <p>
         Your list is yours. Download it any time — clients (with your notes),
         follow-ups, and silent-client checks. CSV opens in Excel and Google Sheets

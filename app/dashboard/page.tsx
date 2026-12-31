@@ -137,7 +137,12 @@ function suggestedMessage(c: Client): string {
 }
 
 function Ic({d}:{d:string}){return(<svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);}
-const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",check:"M12 5v14M5 12h14",clients:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",followups:"M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",credits:"M12 2 3 8l9 6 9-6-9-6ZM3 14l9 6 9-6",billing:"M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22V2ZM8 7h8M8 11h8M8 15h5",tools:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",exports:"M12 3v12M6 11l6 6 6-6M4 21h16",profile:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0",clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",pipeline:"M3 17l6-6 4 4 8-8M15 7h6v6",won:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",mail:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 6l-10 7L2 6",star:"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2Z",edit:"M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z",chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"};
+const ICONS:Record<string,string>={today:"M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",check:"M12 5v14M5 12h14",clients:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",followups:"M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",credits:"M12 2 3 8l9 6 9-6-9-6ZM3 14l9 6 9-6",billing:"M4 2h16v20l-2-1.5L16 22l-2-1.5L12 22l-2-1.5L8 22l-2-1.5L4 22V2ZM8 7h8M8 11h8M8 15h5",tools:"M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",exports:"M12 3v12M6 11l6 6 6-6M4 21h16",profile:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",settings:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",bell:"M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0",clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",pipeline:"M3 17l6-6 4 4 8-8M15 7h6v6",won:"M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3",mail:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM22 6l-10 7L2 6",star:"M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1L12 2Z",edit:"M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z",chat:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3",logout:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",flame:"M12 22c4 0 7-2.7 7-6.5 0-3-2-5.5-3.5-7C14 6.5 13 4.5 13 2c-3 2-5 4.5-5 7-1-.5-1.8-1.3-2.3-2.5C4.6 8.3 4 10 4 12c0 5 3.6 10 8 10Z",download:"M12 3v12M6 11l6 6 6-6M4 21h16",target:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",spark:"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z",calendar:"M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18",shield:"M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z",gift:"M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z",building:"M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2 21h20M16 9h2a2 2 0 0 1 2 2v10M8 7h2M8 11h2M8 15h2"};
+function EmptyState({icon,title,sub,action,onAction}:{icon:string;title:string;sub:string;action?:string;onAction?:()=>void}){
+ return(<div className="blank-wrap"><div className="blank-head"><span>Item</span><span>Status</span><span>Activity</span><span>Outcome</span></div>
+ {Array.from({length:5},(_,i)=>(<div key={i} className="blank-row" aria-hidden="true"><span/><span/><span/><span/></div>))}
+ <div className="ct-empty"><span className="ct-empty-ic"><Ic d={ICONS[icon]||ICONS.check}/></span><b>{title}</b><small>{sub}</small>
+ {action&&onAction&&<button type="button" className="btn btn-primary btn-sm" onClick={onAction}>{action}</button>}</div></div>);}
 export default function DashboardPage() {
   const [me, setMe] = useState<any>(null);
   const [revivals, setRevivals] = useState<Revival[]>([]);
@@ -321,6 +326,33 @@ export default function DashboardPage() {
     }
   }
 
+
+  // Revival sequence: research cadence Day 3 / 7 / 14 / 21 breakup. Each touch adds a new reason, tiny ask.
+  async function createSequence(c: Client) {
+    const first=c.name.trim().split(/\s+/)[0];
+    const steps=[
+      {d:3,t:`Touch 1 · easy reply for ${c.name}`,m:`Hi ${first}, quick one so you do not have to write much. Which is closest? A) still interested, B) timing is bad, C) close it out. One letter is fine.`},
+      {d:7,t:`Touch 2 · helpful note for ${c.name}`,m:`Hi ${first}, I made one small helpful note for ${c.company||"you"} based on what we discussed. Want me to send it here? No pitch, just the useful part.`},
+      {d:14,t:`Touch 3 · smaller next step for ${c.name}`,m:`Hi ${first}, maybe the full thing felt like too much. We can start with one small piece first and decide after. Want the small version?`},
+      {d:21,t:`Touch 4 · close the file for ${c.name}`,m:`Hi ${first}, I will close this out on my side so I stop bothering you. If timing changes, just reply here and we pick it up. All good either way.`},
+    ];
+    for(const st of steps){
+      const ok=await crmWrite("/api/followups","POST",{clientId:c.id,title:st.t,message:st.m,dueAt:new Date(Date.now()+st.d*864e5).toISOString(),channel:"email"});
+      if(!ok) return;
+    }
+    await crmWrite("/api/clients","PATCH",{id:c.id,stage:"following",nextFollowupAt:new Date(Date.now()+3*864e5).toISOString().slice(0,10)});
+    setNotice(`4-touch revival plan set for ${c.name}: Day 3, 7, 14, then a kind close on Day 21. Stop the moment they reply.`);
+    setView("followups");
+  }
+  function easyMessages(c: Client){
+    const first=c.name.trim().split(/\s+/)[0];
+    return [
+      ["Easy reply",`Hi ${first}, which is closest? A) still interested B) bad timing C) close it. One letter is enough.`],
+      ["Helpful note",`Hi ${first}, I put one useful idea together for ${c.company||"you"}. Want me to send it here?`],
+      ["Smaller step",`Hi ${first}, want to start smaller first, then decide on the rest after?`],
+      ["Close file",`Hi ${first}, should I close this out? Either answer is completely fine.`],
+    ] as const;
+  }
   async function setFollowupStatus(f: Followup, status: Followup["status"]) {
     if (await crmWrite("/api/followups", "PATCH", { id: f.id, status })) {
       setNotice(status === "done" ? "Done. Nice — that is how replies happen." : status === "skipped" ? "Skipped. No guilt, move to the next one." : "Back on your list.");
@@ -501,23 +533,23 @@ export default function DashboardPage() {
 <div className="rail-icons">{NAV.map(([id,label])=>(<button key={id} type="button" title={label} aria-label={label} className={view===id?"rail-on":""} onClick={()=>{setView(id);setPanelOpen(true);}}><Ic d={ICONS[id]}/>{railWide&&<span className="rail-label">{label}</span>}</button>))}</div>
         <div className="rail-bottom">
           <button type="button" className={"rail-avatar"+(view==="profile"?" rail-avatar-on":"")} aria-label="Open profile" title="Profile" onClick={()=>{setView("profile");setPanelOpen(true);window.scrollTo({top:0,behavior:"smooth"});}}><span className="rail-avatar-letter">{firstName.slice(0,1)}</span>{railWide&&<span className="rail-label">Profile</span>}</button>
-          <button type="button" className="rail-logout2" aria-label="Log out" title="Log out" onClick={logout}><span>⏻</span>{railWide&&<span className="rail-label">Log out</span>}</button>
+          <button type="button" className="rail-logout2" aria-label="Log out" title="Log out" onClick={logout}><Ic d={ICONS.logout}/>{railWide&&<span className="rail-label">Log out</span>}</button>
         </div>
       </nav>
       <section className={"app-body"+(panelOpen?"":" panel-closed")}>
         <div className="app-topbar">
           <h1 className="app-title">{view==="today"?"Thawlo":viewTitle}</h1>
-          <label className="app-search"><span>⌕</span><input value={search} aria-label="Search clients" onChange={e=>{setSearch(e.target.value);if(e.target.value.trim())setView("clients");}} placeholder="Search clients…" onKeyDown={e=>{if(e.key==="Enter")setView("clients");if(e.key==="Escape")setSearch("");}} />{search&&<button type="button" className="search-clear" aria-label="Clear search" onClick={()=>setSearch("")}>×</button>}</label>
-          <button type="button" className="credits-pill" title="Open credits" onClick={()=>setView("credits")}>● Credits: {me.credits?.balance ?? q.remainingPeriod}</button>
+          <label className="app-search"><Ic d={ICONS.search}/><input value={search} aria-label="Search clients" onChange={e=>{setSearch(e.target.value);if(e.target.value.trim())setView("clients");}} placeholder="Search clients…" onKeyDown={e=>{if(e.key==="Enter")setView("clients");if(e.key==="Escape")setSearch("");}} />{search&&<button type="button" className="search-clear" aria-label="Clear search" onClick={()=>setSearch("")} aria-hidden="true">×</button>}</label>
+          <button type="button" className="credits-pill" title="Open credits" onClick={()=>setView("credits")}>Credits: {me.credits?.balance ?? q.remainingPeriod}</button>
           <a className="btn btn-primary btn-pill" href={foundingUrl}>{plan&&plan!=="trial"?"Founding":"Get all features"}</a>
         </div>
         {view==="today"&&(<div className="today-hero">
           <div className="today-hero-main"><h2>{greeting()}, {firstName}</h2>
           <div className="hero-chips">
-            <span className="hchip">{plan==="founding"?"★ Founding":plan==="monthly"?"★ Monthly":"◷ 7-day trial"}{me.entitlement?.expiresAt?` · ${fmt(me.entitlement.expiresAt)}`:""}</span>
+            <span className="hchip">{plan==="founding"?"Founding":plan==="monthly"?"Monthly":"7-day trial"}{me.entitlement?.expiresAt?` · ${fmt(me.entitlement.expiresAt)}`:""}</span>
             <span className="hchip">◆ {me.credits?.balance ?? q.remainingPeriod} credits</span>
-            {streak>0&&<span className="hchip">🔥 {streak}-day streak</span>}
-            {replyRate!==null&&<span className="hchip">✉ {replyRate}% reply rate</span>}
+            {streak>0&&<span className="hchip">{streak}-day streak</span>}
+            {replyRate!==null&&<span className="hchip">{replyRate}% reply rate</span>}
           </div></div>
           <button type="button" className="hero-cta" onClick={()=>setView("check")}><span className="hero-cta-ic"><Ic d={ICONS.check}/></span><b>Check silent client</b><small>40 seconds</small></button>
         </div>)}
@@ -527,19 +559,25 @@ export default function DashboardPage() {
 <button type="button" onClick={openAddClient}><span className="side-ic"><Ic d={ICONS.clients}/></span>Add client</button>
 <button type="button" onClick={()=>setView("check")}><span className="side-ic"><Ic d={ICONS.check}/></span>Check a thread</button>
 </>):({
-today:[["check","Check silent client"],["followups","Due follow-ups"],["clients","Clients"]],
-check:[["check","New check"],["clients","Add as client"],["followups","Set follow-up"]],
-clients:[["clients","All clients"],["check","Check silent client"],["exports","Export list"]],
-followups:[["followups","Due follow-ups"],["today","Today plan"],["clients","Clients"]],
-credits:[["credits","Balance"],["billing","Billing"],["check","Use a credit"]],
-billing:[["billing","Receipts"],["credits","Credits"],["settings","Settings"]],
-tools:[["tools","Google tools"],["exports","Exports"],["settings","Settings"]],
-exports:[["exports","Download"],["tools","Google tools"],["clients","Clients"]],
-profile:[["profile","Name and voice"],["profile","Headline and goal"],["settings","Account settings"],["billing","Plan and billing"]],
-settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["tools","Integrations"]],
+today:[["check","Check silent client"],["clients","Best next client"],["followups","Due follow-ups"],["clients","Money at stake"],["exports","Weekly report"]],
+check:[["check","New check"],["check","Saved messages"],["clients","Add as client"],["followups","4-touch plan"],["clients","Easy-reply messages"]],
+clients:[["clients","All clients"],["clients","Silent longest"],["clients","Best reply chance"],["clients","Highest value"],["check","Check a thread"],["exports","Export list"]],
+followups:[["followups","Due today"],["followups","Overdue first"],["followups","4-touch plans"],["clients","Start a plan"],["today","Today plan"]],
+credits:[["credits","Balance"],["credits","Use history"],["billing","Billing"],["check","Use a credit"],["billing","Founding $49"]],
+billing:[["billing","Invoices"],["billing","Billing activity"],["billing","Download CSV"],["credits","Credits"],["settings","Refund help"]],
+tools:[["tools","Google Sheets"],["tools","Google Docs"],["tools","Drive backup"],["exports","Exports"],["settings","Settings"]],
+exports:[["exports","Download clients"],["exports","Download report"],["tools","Google tools"],["clients","Clients"],["billing","Billing CSV"]],
+profile:[["profile","Name and voice"],["profile","Headline and goal"],["profile","Offer and price"],["settings","Account settings"],["billing","Plan and billing"]],
+settings:[["settings","Account"],["settings","Workspace and team"],["settings","Reminders"],["profile","Profile"],["billing","Billing"],["tools","Integrations"]],
 } as Record<string,[string,string][]>)[view].map(([id,label])=>(<button key={label} type="button" className={view===id?"side-on":""} onClick={()=>setView(id as typeof view)}><span className="side-ic"><Ic d={ICONS[id]}/></span>{label}</button>))}</aside><div className="dash-main">
 
-        {view==="today"&&(<>{stageChips}<div className="ct-toolbar"><b>Silent clients</b><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div>{clientTable(clients)}</>)}
+        {view==="today"&&(<>{(()=>{const best=clients.filter(c=>c.stage==="silent"||c.stage==="following").slice().sort((a,b)=>(replyChance(b)*(1+Number(b.deal_value||0)/1000))-(replyChance(a)*(1+Number(a.deal_value||0)/1000)))[0];
+return(<div className="priority-strip">
+<button type="button" onClick={()=>best?setView("clients"):openAddClient()}><span className="vc-icon vc-rose"><Ic d={ICONS.target}/></span><b>{best?best.name:"No client yet"}</b><small>Best next client{best?` · ${replyChance(best)}% reply chance`:" · add one"}</small></button>
+<button type="button" onClick={()=>setView("clients")}><span className="vc-icon vc-amber"><Ic d={ICONS.credits}/></span><b>{money(pipelineValue)||"$0"}</b><small>Money at stake</small></button>
+<button type="button" onClick={()=>setView("followups")}><span className="vc-icon vc-indigo"><Ic d={ICONS.calendar}/></span><b>{dueTodayCount}</b><small>Due today</small></button>
+<button type="button" onClick={()=>setView("check")}><span className="vc-icon vc-teal"><Ic d={ICONS.spark}/></span><b>{revivals.length}</b><small>Checks done</small></button>
+</div>);})()}{stageChips}<div className="ct-toolbar"><b>Silent clients</b><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div>{clientTable(clients)}</>)}
 {notice && <p className="auth-notice" role="status">{notice}</p>}
 
         {setupNeeded && (
@@ -620,6 +658,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
                   <span className={`status-chip stage-${c.stage}`}>{STAGES.find((s) => s.id === c.stage)?.label}</span>
                 </div>
                 {c.notes && <p className="client-notes">{c.notes}</p>}
+                <div className="easy-msgs" aria-label="Easy reply messages">{easyMessages(c).map(([label,msg])=>(<button key={label} type="button" onClick={()=>copyText(msg)} title={msg}><Ic d={ICONS.chat}/>{label}</button>))}</div>
                 <p className="client-links">
                   {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
                   {c.phone && <a href={`tel:${c.phone}`}>{c.phone}</a>}
@@ -635,6 +674,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
                 <div className="crm-actions">
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => setView("check")}>Check thread</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => {setFollowForm({...followForm,clientId:c.id,title:`Follow up with ${c.name}`});setView("followups");}}>Set follow-up</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => createSequence(c)}>Start 4-touch plan</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => editClient(c)}>Edit</button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(c)}>Delete</button>
                 </div>
@@ -676,7 +716,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
         </div>
 
         {pendingFollowups.length === 0 && finishedFollowups.length === 0 ? (
-          <div className="dash-card"><p>No follow-ups yet. Set one above — future you will thank present you.</p></div>
+          <EmptyState icon="followups" title="No follow-ups yet" sub="Start a 4-touch plan from Clients: Day 3, 7, 14, then a kind close." action="Go to clients" onAction={()=>setView("clients")} />
         ) : (
           <div className="plan-list">
             {pendingFollowups.map((f) => {
@@ -787,7 +827,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
         </div>
 
         </div>
-<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><Demo popupOn={false} />
+<div hidden={view!=="check"} id="check-tool"><h2 className="dash-h2">Check a silent client</h2><p className="dash-sub">Paste the thread. Thawlo finds why they went silent, reply chance, and messages that make replying easy.</p><Demo popupOn={false} />{revivals.length===0&&<EmptyState icon="check" title="No checks yet" sub="Your checked clients and saved messages will show here after your first check." />}
         {revivals.length > 0 && (<><h2 className="dash-h2" id="revivals">Your silent clients</h2>
           <div className="revival-list">
             {revivals.map((r) => (
@@ -830,7 +870,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
         {activity.length===0?(<button type="button" className="empty-now" onClick={()=>setView("check")}><span><Ic d={ICONS.check}/></span><b>First check</b><small>Start →</small></button>):(
         <div className="recent-row">{activity.slice(0,6).map(a=>(<div key={a.key} className="recent-card"><span className="recent-icon">{{Checked:"◎",Client:"◎",Won:"✓",Lost:"✕","Follow-up":"↻",Done:"✓",Skipped:"→"}[a.label]||"•"}</span><b>{a.label}</b><small>{fmtDate(a.at)}</small><p>{a.text}</p></div>))}</div>)}
         </div>
-<div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>
+<div hidden={view!=="profile"}><h2 className="dash-h2" id="profile">Your profile and voice</h2>{!profile.displayName&&!profile.headline&&!profile.voice&&<EmptyState icon="profile" title="Profile is blank" sub="Add your name, offer and voice below. Messages will sound like you, not a template." />}
         <div className="dash-card profile-card">
           <div className="profile-hero">
             <span className="avatar-initials" aria-hidden="true">{(profile.displayName || firstName).trim().split(/\s+/).slice(0,2).map((w: string) => w[0]?.toUpperCase()).join("") || "T"}</span>
@@ -868,7 +908,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
               {profile.xUrl && <a href={profile.xUrl} target="_blank" rel="noreferrer">X ↗</a>}
             </p>
           )}
-          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button><button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button>
+          <button className="btn btn-primary" onClick={saveProfile} disabled={busy}>{busy ? "Saving…" : "Save my profile"}</button><button type="button" className="logout-bottom" onClick={logout}>Log out</button>
         </div>
 
         
@@ -883,7 +923,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
           </div>
           <div className="dash-card">
             <span className="mono">Recent credit use</span>
-            {(me.credits?.history ?? []).length === 0 ? <p>No checks yet. Your first check will show here, 1 credit at a time.</p> : (
+            {(me.credits?.history ?? []).length === 0 ? <EmptyState icon="credits" title="No credit use yet" sub="Your first check will show here, 1 credit at a time." action="Check a client" onAction={()=>setView("check")} /> : (
               <ul className="credit-history">{me.credits.history.slice(0, 8).map((h: any, i: number) => (
                 <li key={i}><span>Silent-client check</span><b>-1 credit</b><span className="mono">{fmtDate(h.at)}</span></li>))}
               </ul>)}
@@ -895,13 +935,13 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
         <div className="dash-card">
           <span className="mono">Your invoices and receipts</span>
           {(me.billing ?? []).length === 0 ? (
-            <p>No payment on this account yet. When you pay, your personalized invoice shows here to download any time, with plan, amount, date and Gumroad sale number.</p>
+            <EmptyState icon="billing" title="No invoices yet" sub="When you pay, your invoice shows here to download any time." />
           ) : (
             <ul className="billing-list invoice-list">{me.billing.map((b: any, i: number) => {
               const st = b.cancelledAt && b.status === "active" ? "cancelled · ends " + fmtDate(b.expiresAt) : b.status;
               return (
               <li key={i} className="invoice-card">
-                <div className="invoice-head"><span className="invoice-mark" aria-hidden="true">▤</span>
+                <div className="invoice-head"><span className="invoice-mark" aria-hidden="true"><Ic d={ICONS.billing}/></span>
                   <div><b>{b.plan === "founding" ? "Founding · product lifetime" : b.plan === "monthly" ? "Monthly" : "Free trial"}</b>
                   <small>{b.invoiceNo} · for {profile.displayName || me.user.email}</small></div>
                   <span className={`status-chip st-${b.status === "active" && !b.cancelledAt ? "replied" : "closed"}`}>{st}</span>
@@ -912,15 +952,15 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
                 {b.expiresAt && b.plan !== "monthly" ? ` · Ends ${fmtDate(b.expiresAt)}` : ""}
                 {b.refundedAt ? ` · Refunded ${fmtDate(b.refundedAt)}` : ""}</p>
                 <div className="invoice-actions">
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadInvoice(b)}>⬇ Download invoice (PDF)</button>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => downloadInvoice(b)}>Download invoice (PDF)</button>
                   <a className="link-btn" href="https://gumroad.com/library" target="_blank" rel="noreferrer">Gumroad receipt{b.plan === "monthly" && b.status === "active" ? " and cancel" : ""} ↗</a>
                 </div>
               </li>); })}
             </ul>)}
           <span className="mono billing-activity-title">Billing activity</span>
-          {(me.billing ?? []).length > 0 && <button type="button" className="link-btn" onClick={downloadBillingCsv}>⬇ Download full billing history (CSV)</button>}
+          {(me.billing ?? []).length > 0 && <button type="button" className="link-btn" onClick={downloadBillingCsv}>Download full billing history (CSV)</button>}
           {(me.billingActivity ?? []).length === 0 ? (
-            <p>Nothing yet. Payments, cancellations, refunds and trial starts will show here.</p>
+            <EmptyState icon="billing" title="No billing activity yet" sub="Payments, cancellations, refunds and trial starts will show here." />
           ) : (
             <ul className="billing-activity">{me.billingActivity.map((e: any, i: number) => (
               <li key={i}><span className={`activity-dot act-${e.event}`} aria-hidden="true" />
@@ -946,7 +986,7 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
         </div>
 
         </div>
-<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2><div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span className="vc-icon vc-indigo"><Ic d={ICONS.profile}/></span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span className="vc-icon vc-violet"><Ic d={ICONS.billing}/></span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span className="vc-icon vc-teal"><Ic d={ICONS.tools}/></span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span className="vc-icon vc-violet"><Ic d={ICONS.exports}/></span><b>Your data</b><small>Export anytime</small></button></div>
+<div hidden={view!=="settings"}><h2 className="dash-h2" id="settings">Settings</h2>{clients.length===0&&revivals.length===0&&<EmptyState icon="settings" title="New account, clean start" sub="No clients, checks or activity yet. Everything here starts at zero and fills with your real work." />}<div className="visual-row"><button type="button" className="visual-card" onClick={()=>setView("profile")}><span className="vc-icon vc-indigo"><Ic d={ICONS.profile}/></span><b>Profile</b><small>Name, voice, links</small></button><button type="button" className="visual-card" onClick={()=>setView("billing")}><span className="vc-icon vc-violet"><Ic d={ICONS.billing}/></span><b>Billing</b><small>Plan and receipts</small></button><button type="button" className="visual-card" onClick={()=>setView("tools")}><span className="vc-icon vc-teal"><Ic d={ICONS.tools}/></span><b>Google</b><small>Sheets, Docs, Drive</small></button><button type="button" className="visual-card" onClick={()=>setView("exports")}><span className="vc-icon vc-violet"><Ic d={ICONS.exports}/></span><b>Your data</b><small>Export anytime</small></button></div>
         <div className="dash-card">
           <ul className="settings-list">
             <li><div><b>Email</b><p>{me.user.email} · Plan: {me.planLabel}</p></div></li>
@@ -962,15 +1002,15 @@ settings:[["settings","Account"],["profile","Profile"],["billing","Billing"],["t
           </ul>
         </div>
 
-<div className="dash-card workspace-card"><div className="plus-ws"><b>🏢 {workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
-{(wsState?.workspaces||[]).filter((w:any)=>w.id!==wsState.activeId).map((w:any)=>(<button key={w.id} type="button" disabled={wsBusy} onClick={async()=>{await wsAction({action:"switch",id:w.id},`Workspace switched to ${w.name}.`);}}>⇄ {w.name}</button>))}
-<div className="ws-invite"><input value={wsName} onChange={e=>setWsName(e.target.value)} placeholder="New workspace name" aria-label="New workspace name" onKeyDown={e=>{if(e.key==="Enter")document.getElementById("ws-create-btn")?.click();}} /><button id="ws-create-btn" type="button" disabled={wsBusy||!wsName.trim()} onClick={async()=>{const n=wsName.trim();if(n&&await wsAction({action:"create",name:n},`Workspace “${n}” created.`)){setWsName("");}}}>{wsBusy?"Saving…":"＋ Add"}</button></div>
+<div className="dash-card workspace-card"><div className="plus-ws"><b>{workspace}</b><small>{workspaceObj?`${workspaceObj.role} · ${workspaceObj.members.length} seats`:"My organization"}</small>
+{(wsState?.workspaces||[]).filter((w:any)=>w.id!==wsState.activeId).map((w:any)=>(<button key={w.id} type="button" disabled={wsBusy} onClick={async()=>{await wsAction({action:"switch",id:w.id},`Workspace switched to ${w.name}.`);}}>Switch: {w.name}</button>))}
+<div className="ws-invite"><input value={wsName} onChange={e=>setWsName(e.target.value)} placeholder="New workspace name" aria-label="New workspace name" onKeyDown={e=>{if(e.key==="Enter")document.getElementById("ws-create-btn")?.click();}} /><button id="ws-create-btn" type="button" disabled={wsBusy||!wsName.trim()} onClick={async()=>{const n=wsName.trim();if(n&&await wsAction({action:"create",name:n},`Workspace “${n}” created.`)){setWsName("");}}}>{wsBusy?"Saving…":"Add"}</button></div>
 {workspaceObj&&workspaceObj.role!=="member"&&(<div className="ws-invite"><input value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="teammate@email.com" aria-label="Invite email" /><select value={inviteRole} onChange={e=>setInviteRole(e.target.value)} aria-label="Invite role"><option value="member">Member</option><option value="supervisor">Supervisor</option></select><button type="button" disabled={wsBusy||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())} onClick={async()=>{const em=inviteEmail.trim().toLowerCase();if(await wsAction({action:"invite",id:workspaceObj.id,email:em,role:inviteRole},`Invite saved for ${em}. Seat opens when they sign in with that email.`))setInviteEmail("");}}>{wsBusy?"Saving…":"Invite"}</button></div>)}
 {workspaceObj&&(<div className="ws-members">{workspaceObj.members.map((m:any)=>(<span key={m.email} className="ws-member"><i>{m.email.slice(0,1).toUpperCase()}</i><span>{m.email}<small>{m.role} · {m.status}</small></span></span>))}</div>)}
 </div>
 </div>
-<div className="dash-card account-card"><b>Account</b><p>{me.user.email}</p><div className="crm-actions"><a className="btn btn-ghost btn-sm" href="/login">Sign in / switch account</a><button type="button" className="btn btn-ghost btn-sm" onClick={logout}>⎋ Log out everywhere here</button></div></div>
-<button type="button" className="logout-bottom" onClick={logout}>⎋ Log out</button></div>
+<div className="dash-card account-card"><b>Account</b><p>{me.user.email}</p><div className="crm-actions"><a className="btn btn-ghost btn-sm" href="/login">Sign in / switch account</a><button type="button" className="btn btn-ghost btn-sm" onClick={logout}>Log out everywhere here</button></div></div>
+<button type="button" className="logout-bottom" onClick={logout}>Log out</button></div>
 <div hidden={view!=="exports"} id="exports-tools"><h2 className="dash-h2" id="exports">Exports and report</h2>
         <ExportTools clients={clients} followups={followups} revivals={revivals}
           ownerLabel={profile.displayName || "Thawlo user"} />

@@ -79,6 +79,7 @@ export default function Integrations() {
   return (
     <div className="dash-card">
       <span className="mono">Your agency tools</span>
+      {!gConnected&&!saved.sheetUrl&&!saved.docUrl&&!saved.driveUrl&&(<div className="blank-wrap"><div className="blank-head"><span>Tool</span><span>Status</span><span>Activity</span><span>Outcome</span></div>{[0,1,2,3].map(i=>(<div key={i} className="blank-row" aria-hidden="true"><span/><span/><span/><span/></div>))}<div className="ct-empty"><b>No tools connected yet</b><small>Connect Google or save your links below. Nothing is shared until you choose.</small></div></div>)}
       <p>
         Keep your Google workspace one click away. Paste your own Sheet, Doc, or
         Drive folder links below and they stay saved here on this device.
