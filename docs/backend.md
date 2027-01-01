@@ -62,3 +62,11 @@ The free diagnosis needs no database and stores nothing.
   later by changing `*_MODEL` env vars only. The API is the brain
   (breakdown, reasoning, writing); the deterministic engine is only a
   fallback so the demo never dies.
+
+## Phase 1 ecosystem + Instantly connector (2027-01-01)
+- Migration `20270101000015_ecosystem.sql`: clients segment/next_step/meeting_booked/paid_at/money_recovered/reply_note, profiles booking_url/payment_url, api_keys (hashed), webhook_endpoints/deliveries, instantly_connections (AES-256-GCM encrypted BYO key), instantly_campaigns. Code degrades gracefully before it runs (setupNeeded notice, CRM writes strip new columns).
+- Dashboard: Today due queue (complete/snooze, Gmail/Outlook compose deep links, manual send), missing-next-step warning, real funnel/money analytics; Clients segment lists (warm/past/proposal), proposal/testimonial/referral packs, They-replied mode (`POST /api/ecosystem` action reply-mode, deterministic classifier), meeting/paid markers (paid also marks won, stage replied/won/lost stops pending follow-ups + fires outbound webhook).
+- Integrations: booking/payment links (profile), CSV import with preview/dedupe, personal API keys (read or read_write, revoke, last-used), outbound webhooks (HMAC SHA-256 `X-Thawlo-Signature`, events client.created/touch.due/client.replied/client.won/client.lost, test ping, delivery log).
+- Public API: `GET/POST /api/v1/clients`, `GET /api/v1/due`, `POST /api/v1/clients/stage`; Bearer thawlo_ key, 120 req/min/key. Foundation for Zapier/Make/n8n, MCP later.
+- Instantly BYO key: validate via API v2 `GET /campaigns?limit=1`, create DRAFT revival campaign (stop_on_reply=true, 4 steps Day 0/3/7/14) + lead, user activates/pauses from Thawlo, poll lead status syncs Replied, webhook receiver `/api/webhooks/instantly/[secret]` for Hypergrowth. User pays Instantly (API from Growth); Thawlo provides no sending. Live campaign creation untested until a real user key connects; request building/error paths mock-tested.
+- Admin flags in site_settings: ecosystem_on, instantly_on, api_on (thawlo-admin Site control toggles).

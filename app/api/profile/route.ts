@@ -30,7 +30,9 @@ export async function POST(req: Request) {
   const website = link(body.website);
   const instagramUrl = link(body.instagramUrl);
   const xUrl = link(body.xUrl);
-  if ([linkedinUrl, website, instagramUrl, xUrl].some((u) => u === undefined)) {
+  const bookingUrl = link(body.bookingUrl);
+  const paymentUrl = link(body.paymentUrl);
+  if ([linkedinUrl, website, instagramUrl, xUrl, bookingUrl, paymentUrl].some((u) => u === undefined)) {
     return NextResponse.json({ error: "One of those links looks wrong. Paste a full web link." }, { status: 400 });
   }
   const profile = {
@@ -46,6 +48,8 @@ export async function POST(req: Request) {
     goal: clean(body.goal, 300),
     timezone: clean(body.timezone, 64),
     notifications: body.notifications === "off" ? "off" : "on",
+    bookingUrl: bookingUrl as string,
+    paymentUrl: paymentUrl as string,
   };
   const ok = await saveVoiceProfile(user.id, user.email, profile);
   return NextResponse.json({ ok, profile }, { status: ok ? 200 : 500 });

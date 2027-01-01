@@ -3,8 +3,9 @@ import { verifyUser } from "@/lib/entitlement";
 import { clientIp, rateLimit, readJsonCapped } from "@/lib/security";
 import {
   listCrm, createClient, updateClient, deleteClient,
-  validateClient, isUuid, MAX_CLIENTS,
+  validateClient, isUuid, MAX_CLIENTS, stopClientSequence,
 } from "@/lib/crm";
+import { dispatchWebhook } from "@/lib/ecosystem";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
     );
   }
   if (!res.ok || !res.rows[0]) return NextResponse.json({ error: "Could not save the client. Try again." }, { status: 502 });
+  dispatchWebhook(user!.id, "client.created", { clientId: res.rows[0].id, name: res.rows[0].name, stage: res.rows[0].stage }).catch(() => {});
   return NextResponse.json({ client: res.rows[0] }, { status: 201 });
 }
 
@@ -66,6 +68,11 @@ export async function PATCH(req: Request) {
   if (res.setupNeeded) return NextResponse.json({ error: SETUP_MSG, setupNeeded: true }, { status: 503 });
   if (!res.ok) return NextResponse.json({ error: "Could not save. Try again." }, { status: 502 });
   if (!res.rows[0]) return NextResponse.json({ error: "That client does not exist." }, { status: 404 });
+  const stage = (v.row as any).stage as string | undefined;
+  if (stage === "replied" || stage === "won" || stage === "lost") {
+    await stopClientSequence(user!.id, body.id as string);
+    dispatchWebhook(user!.id, `client.${stage}`, { clientId: body.id, name: res.rows[0].name, stage }).catch(() => {});
+  }
   return NextResponse.json({ client: res.rows[0] });
 }
 

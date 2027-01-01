@@ -41,6 +41,9 @@ export type SiteSettings = {
   popupCta: string;
   /** Seconds on page before exit intent arms. Empty/invalid = 45. */
   popupDelaySec: string;
+  ecosystemOn: string;
+  instantlyOn: string;
+  apiOn: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -58,6 +61,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   popupText: "",
   popupCta: "",
   popupDelaySec: "",
+  ecosystemOn: "on",
+  instantlyOn: "on",
+  apiOn: "on",
 };
 
 /** A toggle is on unless it is explicitly set to "off" (or false/0/no). */
@@ -92,6 +98,9 @@ const KEY_MAP: Record<string, { field: keyof SiteSettings; max: number }> = {
   popupCta: { field: "popupCta", max: 80 },
   popup_delay_sec: { field: "popupDelaySec", max: 6 },
   popupDelaySec: { field: "popupDelaySec", max: 6 },
+  ecosystem_on: { field: "ecosystemOn", max: 10 },
+  instantly_on: { field: "instantlyOn", max: 10 },
+  api_on: { field: "apiOn", max: 10 },
 };
 
 /** Popup arm delay in seconds: default 45, clamped 0-600. */

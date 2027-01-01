@@ -262,6 +262,8 @@ const PROFILE_COLUMNS: Record<string, string> = {
   xUrl: "x_url",
   headline: "headline",
   goal: "goal",
+  bookingUrl: "booking_url",
+  paymentUrl: "payment_url",
 };
 
 export async function getVoiceProfile(userId: string): Promise<Record<string, string>> {

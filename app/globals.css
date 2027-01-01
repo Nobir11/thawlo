@@ -1854,3 +1854,25 @@ img,svg,video{max-width:100%}
   h1,h2,h3,p,li,td,th{overflow-wrap:break-word}
   img,svg,video{max-width:100%}
 }
+
+/* Phase 1 ecosystem (2027-01-01): solid white/slate, indigo action, teal success */
+.eco-wrap{display:grid;gap:18px;margin-top:18px}
+.eco-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.eco-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line2,#e8eaf3);border-radius:14px;padding:12px 14px;background:#fff;flex-wrap:wrap}
+.eco-list li span{display:grid;gap:2px;min-width:0}
+.eco-list b{overflow-wrap:anywhere}
+.eco-list small{color:#64748b;overflow-wrap:anywhere}
+.eco-row-btns{display:flex!important;gap:8px;flex-wrap:wrap}
+.eco-secret{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+.eco-secret code{overflow-wrap:anywhere;font-size:13px}
+.eco-file{cursor:pointer}
+.pack-group{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pack-group small{color:#64748b;font-weight:650}
+.reply-mode{border:1px solid #e0e7ff;background:#f8faff;border-radius:16px;padding:16px;margin:12px 0;display:grid;gap:10px}
+.reply-mode textarea{background:#fff;border:1px solid #d1d5db;border-radius:12px;color:var(--ink);font:inherit;font-size:15px;padding:13px 15px;width:100%;resize:vertical}
+.reply-advice{display:grid;gap:8px}
+@media(max-width:760px){
+  .eco-list li{flex-direction:column;align-items:stretch}
+  .eco-row-btns .btn{flex:1}
+  .reply-mode{padding:14px}
+}

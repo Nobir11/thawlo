@@ -150,6 +150,24 @@ export function validateClient(
     }
   }
   if (has("notes")) row.notes = orNull(clean(body.notes, 2000));
+  if (has("segment")) {
+    if (!["warm", "past", "proposal"].includes(String(body.segment))) {
+      return { error: "Pick a list: warm, past client, or proposal sent." };
+    }
+    row.segment = body.segment;
+  }
+  if (has("nextStep")) row.next_step = orNull(clean(body.nextStep, 300));
+  if (has("meetingBooked")) row.meeting_booked = body.meetingBooked === true;
+  if (has("paid")) row.paid_at = body.paid === true ? new Date().toISOString() : null;
+  if (has("moneyRecovered")) {
+    if (body.moneyRecovered === null || body.moneyRecovered === "") row.money_recovered = null;
+    else {
+      const n = Number(body.moneyRecovered);
+      if (!Number.isFinite(n) || n < 0 || n > 10_000_000) return { error: "Money recovered must be a number." };
+      row.money_recovered = Math.round(n * 100) / 100;
+    }
+  }
+  if (has("replyNote")) row.reply_note = orNull(clean(body.replyNote, 2000));
   for (const [key, col] of [["lastContactAt", "last_contact_at"], ["nextFollowupAt", "next_followup_at"]] as const) {
     if (has(key)) {
       const d = cleanDate(body[key]);
@@ -220,18 +238,43 @@ async function countRows(table: string, userId: string): Promise<RestResult> {
   return rest(`${table}?user_id=eq.${userId}&select=id`, {}, { Prefer: "count=exact", Range: "0-0" });
 }
 
+const ECO_COLS = ["segment", "next_step", "meeting_booked", "paid_at", "money_recovered", "reply_note"];
+function stripEco(row: ClientInput): ClientInput {
+  const out = { ...row };
+  for (const k of ECO_COLS) delete out[k];
+  return out;
+}
 export async function createClient(userId: string, row: ClientInput): Promise<RestResult & { capped?: boolean }> {
   const count = await countRows("clients", userId);
   if (count.setupNeeded) return count;
   if (count.total !== null && count.total >= MAX_CLIENTS) return { ...count, ok: false, capped: true };
-  return rest("clients", { method: "POST", body: JSON.stringify({ ...row, user_id: userId }) },
+  const res = await rest("clients", { method: "POST", body: JSON.stringify({ ...row, user_id: userId }) },
     { Prefer: "return=representation" });
+  if (!res.ok && res.setupNeeded) {
+    return rest("clients", { method: "POST", body: JSON.stringify({ ...stripEco(row), user_id: userId }) },
+      { Prefer: "return=representation" });
+  }
+  return res;
 }
 
 export async function updateClient(userId: string, id: string, row: ClientInput): Promise<RestResult> {
-  return rest(`clients?id=eq.${id}&user_id=eq.${userId}`,
+  const res = await rest(`clients?id=eq.${id}&user_id=eq.${userId}`,
     { method: "PATCH", body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }) },
     { Prefer: "return=representation" });
+  if (!res.ok && res.setupNeeded) {
+    const stripped = stripEco(row);
+    if (Object.keys(stripped).length === 0) return { ...res, ok: true, setupNeeded: false, rows: [{ id }] };
+    return rest(`clients?id=eq.${id}&user_id=eq.${userId}`,
+      { method: "PATCH", body: JSON.stringify({ ...stripped, updated_at: new Date().toISOString() }) },
+      { Prefer: "return=representation" });
+  }
+  return res;
+}
+
+/** Stop the sequence: skip every pending follow-up for this client. */
+export async function stopClientSequence(userId: string, clientId: string): Promise<void> {
+  await rest(`followups?user_id=eq.${userId}&client_id=eq.${clientId}&status=eq.pending`,
+    { method: "PATCH", body: JSON.stringify({ status: "skipped", completed_at: new Date().toISOString() }) });
 }
 
 export async function deleteClient(userId: string, id: string): Promise<RestResult> {

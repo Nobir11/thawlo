@@ -7,6 +7,7 @@ import { refreshSession, signOut, clearSession } from "@/lib/auth-client";
 const Demo = dynamic(() => import("@/components/Demo"), { loading: () => <div className="panel demo-panel demo-loading" role="status"><span className="mono">Loading your check…</span><div className="demo-loading-bar" aria-hidden="true"><span /></div></div> });
 const ExportTools = dynamic(() => import("@/components/ExportTools"));
 const Integrations = dynamic(() => import("@/components/Integrations"));
+const Ecosystem = dynamic(() => import("@/components/Ecosystem"));
 import { TERMS_VERSION } from "@/lib/terms";
 
 const foundingUrl = process.env.NEXT_PUBLIC_FOUNDING_URL || "mailto:nobir.contact@gmail.com?subject=Thawlo%20founding%20access";
@@ -22,6 +23,8 @@ type Client = {
   linkedin_url: string | null; social_url: string | null; stage: Stage;
   deal_value: number | string | null; notes: string | null;
   last_contact_at: string | null; next_followup_at: string | null;
+  segment?: string | null; next_step?: string | null; meeting_booked?: boolean | null;
+  paid_at?: string | null; money_recovered?: number | string | null;
   created_at: string; updated_at: string;
 };
 type Followup = {
@@ -42,10 +45,12 @@ const CHANNELS = ["email", "linkedin", "instagram", "whatsapp", "x", "call", "ot
 const emptyProfile = {
   displayName: "", offer: "", voice: "", niche: "",
   linkedinUrl: "", website: "", instagramUrl: "", xUrl: "", headline: "", goal: "", timezone: "", notifications: "on",
+  bookingUrl: "", paymentUrl: "",
 };
 const emptyClientForm = {
   name: "", company: "", email: "", phone: "", linkedinUrl: "", socialUrl: "",
   stage: "silent" as Stage, dealValue: "", notes: "", lastContactAt: "", nextFollowupAt: "",
+  segment: "warm", nextStep: "",
 };
 
 function nextStep(r: Revival): string {
@@ -169,7 +174,11 @@ export default function DashboardPage() {
   const [copiedTemplate, setCopiedTemplate] = useState<number | null>(null);
   const [clientForm, setClientForm] = useState(emptyClientForm);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
-  const [stageFilter, setStageFilter] = useState<"all" | Stage>("all"); const [clientSort,setClientSort]=useState<"silence"|"value"|"due"|"chance">("silence");
+  const [stageFilter, setStageFilter] = useState<"all" | Stage>("all");
+  const [segmentFilter, setSegmentFilter] = useState("all");
+  const [replyFor, setReplyFor] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [replyAdvice, setReplyAdvice] = useState<any>(null); const [clientSort,setClientSort]=useState<"silence"|"value"|"due"|"chance">("silence");
   const [followForm, setFollowForm] = useState({ clientId: "", title: "", message: "", dueAt: "", channel: "email" });
   const [refund, setRefund] = useState({ reason: "", detail: "" });
   const [deleteConfirm, setDeleteConfirm] = useState("");
@@ -301,6 +310,7 @@ export default function DashboardPage() {
       linkedinUrl: c.linkedin_url ?? "", socialUrl: c.social_url ?? "", stage: c.stage,
       dealValue: c.deal_value === null ? "" : String(c.deal_value), notes: c.notes ?? "",
       lastContactAt: dateInputValue(c.last_contact_at), nextFollowupAt: dateInputValue(c.next_followup_at),
+      segment: c.segment || "warm", nextStep: c.next_step || "",
     });
     document.getElementById("client-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -433,6 +443,44 @@ export default function DashboardPage() {
     catch { /* clipboard unavailable */ }
   }
 
+  const bookingLink = profile.bookingUrl ? (/^https?:\/\//.test(profile.bookingUrl) ? profile.bookingUrl : `https://${profile.bookingUrl}`) : "";
+  const paymentLink = profile.paymentUrl ? (/^https?:\/\//.test(profile.paymentUrl) ? profile.paymentUrl : `https://${profile.paymentUrl}`) : "";
+  function composeUrl(kind: "gmail" | "outlook", to: string | null, subject: string, body: string): string {
+    const su = encodeURIComponent(subject), bo = encodeURIComponent(body), em = encodeURIComponent(to || "");
+    return kind === "gmail"
+      ? `https://mail.google.com/mail/?view=cm&fs=1&to=${em}&su=${su}&body=${bo}`
+      : `https://outlook.office.com/mail/deeplink/compose?to=${em}&subject=${su}&body=${bo}`;
+  }
+  function packMessages(kind: "proposal" | "testimonial" | "referral", c: Client): Array<[string, string]> {
+    const first = c.name.trim().split(/\s+/)[0];
+    if (kind === "proposal") return [
+      ["Proposal Day 3", `Hi ${first}, quick check on the proposal I sent. Which part should I make clearer: the work, the price, or the start date? One word is enough.`],
+      ["Proposal Day 7", `Hi ${first}, I kept the proposal short on purpose. We can also start with the smallest piece first, then decide on the rest.${paymentLink ? ` Start link: ${paymentLink}` : ""}`],
+      ["Proposal Day 14", `Hi ${first}, should I keep this open for you, or close it out for now? Either answer is completely fine.${bookingLink ? ` Pick any time here: ${bookingLink}` : ""}`],
+    ];
+    if (kind === "testimonial") return [
+      ["Testimonial ask", `Hi ${first}, glad we got this done together. Would you be open to 2-3 lines I can show future clients? Your words, I will not change them.`],
+      ["Easy version", `Hi ${first}, to make it easy: what was the problem before, and what changed after? Reply in your own words, short is perfect.`],
+    ];
+    return [
+      ["Referral ask", `Hi ${first}, quick one. Do you know one person with the same problem you had before we worked together? Happy to give them the same small first step, no pressure.`],
+      ["Intro helper", `Hi ${first}, if someone comes to mind, this line is enough to forward: "They helped us, worth a short chat." I will take it from there.`],
+    ];
+  }
+  async function snoozeFollowup(f: Followup, days: number) {
+    if (await crmWrite("/api/followups", "PATCH", { id: f.id, dueAt: new Date(Date.now() + days * 864e5).toISOString() })) {
+      setNotice(`Snoozed ${days} ${days === 1 ? "day" : "days"}. It will come back in your due queue.`);
+    }
+  }
+  async function analyzeReply(c: Client) {
+    const r = await fetch("/api/ecosystem", { method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "reply-mode", reply: replyText, clientName: c.name }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({}));
+    if (r?.ok && d.advice) setReplyAdvice(d.advice);
+    else setNotice(d?.error || "Could not read that reply. Try again.");
+  }
+
   // ---- Today plan, progress, drop list, activity (all from your own data) ----
   const clientById = new Map(clients.map((c) => [c.id, c]));
   const endToday = new Date(); endToday.setHours(23, 59, 59, 999);
@@ -516,7 +564,8 @@ export default function DashboardPage() {
 
   const silenceDays=(c:Client)=>c.last_contact_at?Math.max(0,Math.floor((Date.now()-+new Date(c.last_contact_at))/864e5)):null;
   const replyChance=(c:Client)=>{if(c.stage==="won")return 100;if(c.stage==="replied")return 80;if(c.stage==="lost")return 5;const d=silenceDays(c);let v=d===null?45:d<=3?68:d<=7?58:d<=14?48:d<=30?36:24;if(c.stage==="following")v+=8;if(Number(c.deal_value)>0)v+=4;return Math.min(92,v);};
-  const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter)).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()))
+  const shownClients = (stageFilter === "all" ? clients : clients.filter((c) => c.stage === stageFilter))
+    .filter((c) => segmentFilter === "all" || (c.segment || "warm") === segmentFilter).filter(c=>!search || (c.name+" "+(c.company||"")+" "+(c.email||"")).toLowerCase().includes(search.toLowerCase()))
     .slice().sort((a,b)=>clientSort==="value"?Number(b.deal_value||0)-Number(a.deal_value||0):clientSort==="chance"?replyChance(b)-replyChance(a):clientSort==="due"?(a.next_followup_at?+new Date(a.next_followup_at):Infinity)-(b.next_followup_at?+new Date(b.next_followup_at):Infinity):(silenceDays(b)??-1)-(silenceDays(a)??-1));
   const openAddClient=()=>{setView("clients");setPanelOpen(true);setTimeout(()=>{document.getElementById("client-form")?.scrollIntoView({behavior:"smooth",block:"start"});document.querySelector<HTMLInputElement>("#client-form input")?.focus();},80);};
   const stageChips=(<div className="stage-chips" role="group" aria-label="Client stages">{STAGES.map(st=>{const n=clients.filter(c=>c.stage===st.id).length;return(<button key={st.id} type="button" className={`stage-chip sc-${st.id}`+(stageFilter===st.id?" sc-on":"")} onClick={()=>{setStageFilter(stageFilter===st.id?"all":st.id);setView("clients");}}><i/>{st.id==="following"?"Follow-up":st.label}<b>{n}</b></button>);})}</div>);
@@ -580,7 +629,38 @@ return(<div className="priority-strip">
 <button type="button" onClick={()=>setView("clients")}><span className="vc-icon vc-amber"><Ic d={ICONS.credits}/></span><b>{money(pipelineValue)||"$0"}</b><small>Money at stake</small></button>
 <button type="button" onClick={()=>setView("followups")}><span className="vc-icon vc-indigo"><Ic d={ICONS.calendar}/></span><b>{dueTodayCount}</b><small>Due today</small></button>
 <button type="button" onClick={()=>setView("check")}><span className="vc-icon vc-teal"><Ic d={ICONS.spark}/></span><b>{revivals.length}</b><small>Checks done</small></button>
-</div>);})()}{stageChips}<div className="ct-toolbar"><b>Silent clients</b><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div>{clientTable(clients)}</>)}
+</div>);})()}{stageChips}<div className="ct-toolbar"><b>Silent clients</b><button type="button" className="btn btn-primary btn-sm" onClick={openAddClient}>+ Add client</button></div>{clientTable(clients)}
+<h2 className="dash-h2">Due today</h2>
+{planItems.length === 0 ? <EmptyState icon="followups" title="Nothing due today" sub="Every client with a next step and date shows here when it is due. No date, no reminder, so set one for each client." action="Add a client" onAction={openAddClient} /> : (
+<div className="plan-list">{planItems.map((item) => (
+  <article className={`plan-card${item.overdue ? " overdue" : ""}`} key={item.key}>
+    <div className="plan-head"><b>{item.who}</b><span className={`status-chip${item.overdue ? " st-overdue" : ""}`}>{item.overdue ? "Overdue" : "Due today"}</span></div>
+    <p className="next-step">{item.title} · {item.why}</p>
+    {item.message && <p className="revival-touch">“{item.message}”{item.suggested ? " (suggestion, make it yours)" : ""}</p>}
+    <div className="crm-actions">
+      {item.message && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(item.message)}>Copy message</button>}
+      {item.message && item.client?.email && <a className="btn btn-ghost btn-sm" href={composeUrl("gmail", item.client.email, "Quick one", item.message)} target="_blank" rel="noreferrer">Open in Gmail ↗</a>}
+      {item.message && item.client?.email && <a className="btn btn-ghost btn-sm" href={composeUrl("outlook", item.client.email, "Quick one", item.message)} target="_blank" rel="noreferrer">Open in Outlook ↗</a>}
+      {item.followup && <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => setFollowupStatus(item.followup as Followup, "done")}>Done, sent</button>}
+      {item.followup && <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => snoozeFollowup(item.followup as Followup, 1)}>Snooze 1 day</button>}
+      {item.followup && <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => snoozeFollowup(item.followup as Followup, 3)}>Snooze 3 days</button>}
+      {item.client && !item.followup && <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={() => createSequence(item.client as Client)}>Start 4-touch plan</button>}
+    </div>
+  </article>))}</div>)}
+{clients.filter((c) => (c.stage === "silent" || c.stage === "following") && !c.next_followup_at && !followups.some((f) => f.client_id === c.id && f.status === "pending")).length > 0 && (
+<p className="auth-notice" role="status">{clients.filter((c) => (c.stage === "silent" || c.stage === "following") && !c.next_followup_at && !followups.some((f) => f.client_id === c.id && f.status === "pending")).length} client(s) have no next step date. They will never remind you. Open Clients and set a follow-up date for each one.</p>)}
+<h2 className="dash-h2">Your numbers</h2>
+{clients.length === 0 ? <EmptyState icon="pipeline" title="No numbers yet" sub="Add clients and mark replies, meetings and wins. Your real funnel and money recovered show here, nothing invented." /> : (
+<div className="visual-row">
+  <div className="visual-card"><span className="vc-icon vc-rose"><Ic d={ICONS.clients}/></span><b>{clients.filter((c) => c.stage === "silent").length}</b><small>Silent</small></div>
+  <div className="visual-card"><span className="vc-icon vc-indigo"><Ic d={ICONS.followups}/></span><b>{clients.filter((c) => c.stage === "following").length}</b><small>Following up</small></div>
+  <div className="visual-card"><span className="vc-icon vc-teal"><Ic d={ICONS.chat}/></span><b>{clients.filter((c) => c.stage === "replied").length}</b><small>Replied</small></div>
+  <div className="visual-card"><span className="vc-icon vc-teal"><Ic d={ICONS.calendar}/></span><b>{clients.filter((c) => c.meeting_booked).length}</b><small>Meetings booked</small></div>
+  <div className="visual-card"><span className="vc-icon vc-amber"><Ic d={ICONS.won}/></span><b>{wonClients.length}</b><small>Won</small></div>
+  <div className="visual-card"><span className="vc-icon vc-amber"><Ic d={ICONS.credits}/></span><b>{money(pipelineValue) || "$0"}</b><small>Money at stake</small></div>
+  <div className="visual-card"><span className="vc-icon vc-teal"><Ic d={ICONS.credits}/></span><b>{money(clients.reduce((sum, c) => sum + (Number(c.money_recovered) || (c.paid_at ? Number(c.deal_value) || 0 : 0)), 0)) || "$0"}</b><small>Money recovered (you marked paid)</small></div>
+</div>)}
+</>)}
 {notice && <p className="auth-notice" role="status">{notice}</p>}
 
         {setupNeeded && (
@@ -594,6 +674,8 @@ return(<div className="priority-strip">
         )}
 
         <div hidden={view!=="clients"}><h2 className="dash-h2" id="clients">Silent clients</h2><p className="dash-sub">Sorted to bring replies and payment back. Pick a view on the left, then check the thread or set the follow-up.</p>{stageChips}
+<div className="stage-chips" role="group" aria-label="Client lists">{([["all","All lists"],["warm","Warm silent"],["past","Past clients"],["proposal","Proposal sent"]] as const).map(([id,label])=>(
+<button key={id} type="button" className={"stage-chip"+(segmentFilter===id?" sc-on":"")} onClick={()=>setSegmentFilter(id)}>{label}<b>{id==="all"?clients.length:clients.filter(c=>(c.segment||"warm")===id).length}</b></button>))}</div>
         <div className="dash-card crm-form-card" id="client-form">
           <span className="mono">{editingClientId ? "Edit client" : "Add a client"}</span>
           <div className="crm-form">
@@ -625,9 +707,18 @@ return(<div className="priority-strip">
             <label>Last contact
               <input type="date" value={clientForm.lastContactAt}
                 onChange={(e) => setClientForm({ ...clientForm, lastContactAt: e.target.value })} /></label>
-            <label>Next follow-up
+            <label>Next follow-up *
               <input type="date" value={clientForm.nextFollowupAt}
                 onChange={(e) => setClientForm({ ...clientForm, nextFollowupAt: e.target.value })} /></label>
+            <label>List
+              <select value={clientForm.segment} onChange={(e) => setClientForm({ ...clientForm, segment: e.target.value })}>
+                <option value="warm">Warm silent client</option>
+                <option value="past">Past client (reactivate)</option>
+                <option value="proposal">Proposal sent</option>
+              </select></label>
+            <label className="wide">Next step (always set one)
+              <input value={clientForm.nextStep} maxLength={300} placeholder="Send message 1, book call, send proposal…"
+                onChange={(e) => setClientForm({ ...clientForm, nextStep: e.target.value })} /></label>
             <label className="wide">Notes
               <textarea value={clientForm.notes} maxLength={2000} rows={2}
                 placeholder="What did they want? Why did they go silent? What did you last send?"
@@ -662,12 +753,46 @@ return(<div className="priority-strip">
                 </div>
                 {c.notes && <p className="client-notes">{c.notes}</p>}
                 <div className="easy-msgs" aria-label="Easy reply messages">{easyMessages(c).map(([label,msg])=>(<button key={label} type="button" onClick={()=>copyText(msg)} title={msg}><Ic d={ICONS.chat}/>{label}</button>))}</div>
+                {c.email && <div className="crm-actions">
+                  <a className="btn btn-ghost btn-sm" href={composeUrl("gmail", c.email, "Quick one", easyMessages(c)[0][1])} target="_blank" rel="noreferrer">Open in Gmail ↗</a>
+                  <a className="btn btn-ghost btn-sm" href={composeUrl("outlook", c.email, "Quick one", easyMessages(c)[0][1])} target="_blank" rel="noreferrer">Open in Outlook ↗</a>
+                  <span className="microcopy">Opens your own mailbox, message ready. You press send.</span>
+                </div>}
                 <p className="client-links">
                   {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}
                   {c.phone && <a href={`tel:${c.phone}`}>{c.phone}</a>}
                   {c.linkedin_url && <a href={c.linkedin_url} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
                   {c.social_url && <a href={c.social_url} target="_blank" rel="noreferrer">Social ↗</a>}
                 </p>
+                <p className="next-step"><b>Next step:</b> {c.next_step || "not set — set one so this client never goes quiet again"}{c.next_followup_at ? ` · ${dueLabel(c.next_followup_at).text}` : " · no date set"}{c.meeting_booked ? " · meeting booked" : ""}{c.paid_at ? " · paid" : ""}</p>
+                <div className="easy-msgs" aria-label="Message packs">
+                  {(["proposal","testimonial","referral"] as const).map((kind)=>(
+                    <span key={kind} className="pack-group"><small>{kind === "proposal" ? "Proposal silence" : kind === "testimonial" ? "Testimonial" : "Referral"}:</small>
+                    {packMessages(kind, c).map(([label,msg])=>(<button key={label} type="button" onClick={()=>copyText(msg)} title={msg}>{label}</button>))}</span>))}
+                </div>
+                {replyFor === c.id && (
+                  <div className="reply-mode">
+                    <span className="mono">They replied — paste it here</span>
+                    <textarea value={replyText} maxLength={4000} rows={3} placeholder="Paste their exact reply…"
+                      onChange={(e)=>setReplyText(e.target.value)} />
+                    <div className="crm-actions">
+                      <button type="button" className="btn btn-primary btn-sm" disabled={!replyText.trim()} onClick={()=>analyzeReply(c)}>What do I answer?</button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setReplyFor(null);setReplyAdvice(null);setReplyText("");}}>Close</button>
+                    </div>
+                    {replyAdvice && (<div className="reply-advice">
+                      <p><b>{replyAdvice.label}.</b> {replyAdvice.nextStep}</p>
+                      <p className="revival-touch">“{replyAdvice.answer}”</p>
+                      <div className="crm-actions">
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={()=>copyText(replyAdvice.answer)}>Copy answer</button>
+                        {c.email && <a className="btn btn-ghost btn-sm" href={composeUrl("gmail", c.email, "Re: your reply", replyAdvice.answer)} target="_blank" rel="noreferrer">Open in Gmail ↗</a>}
+                        {c.email && <a className="btn btn-ghost btn-sm" href={composeUrl("outlook", c.email, "Re: your reply", replyAdvice.answer)} target="_blank" rel="noreferrer">Open in Outlook ↗</a>}
+                        {bookingLink && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>copyText(bookingLink)}>Copy booking link</button>}
+                        {paymentLink && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>copyText(paymentLink)}>Copy payment link</button>}
+                        <button type="button" className="btn btn-primary btn-sm" disabled={crmBusy} onClick={()=>setClientStage(c, replyAdvice.stage === "lost" ? "lost" : "replied")}>Mark {replyAdvice.stage === "lost" ? "lost" : "replied"} + stop follow-ups</button>
+                      </div>
+                      <p className="microcopy">You send it yourself. Thawlo never auto-sends.</p>
+                    </div>)}
+                  </div>)}
                 <div className="status-row" role="group" aria-label={`Stage for ${c.name}`}>
                   {STAGES.map((s) => (
                     <button key={s.id} type="button" className={c.stage === s.id ? "on" : ""} disabled={crmBusy}
@@ -678,6 +803,11 @@ return(<div className="priority-strip">
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => setView("check")}>Check thread</button>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => {setFollowForm({...followForm,clientId:c.id,title:`Follow up with ${c.name}`});setView("followups");}}>Set follow-up</button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => createSequence(c)}>Start 4-touch plan</button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setReplyFor(replyFor === c.id ? null : c.id); setReplyAdvice(null); }}>They replied</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={async () => { if (await crmWrite("/api/clients", "PATCH", { id: c.id, meetingBooked: !c.meeting_booked })) setNotice(c.meeting_booked ? "Meeting unmarked." : `Meeting booked with ${c.name}. Send one reminder the day before.`); }}>{c.meeting_booked ? "Meeting booked ✓" : "Mark meeting booked"}</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={async () => { if (await crmWrite("/api/clients", "PATCH", { id: c.id, paid: !c.paid_at, moneyRecovered: !c.paid_at ? (Number(c.deal_value) || null) : null, stage: !c.paid_at ? "won" : c.stage })) setNotice(c.paid_at ? "Paid unmarked." : `${c.name} marked paid and won. Ask for a testimonial while it is fresh.`); }}>{c.paid_at ? "Paid ✓" : "Mark paid"}</button>
+                  {bookingLink && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(bookingLink)}>Copy booking link</button>}
+                  {paymentLink && <button type="button" className="btn btn-ghost btn-sm" onClick={() => copyText(paymentLink)}>Copy payment link</button>}
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => editClient(c)}>Edit</button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={crmBusy} onClick={() => deleteClient(c)}>Delete</button>
                 </div>
@@ -1021,6 +1151,7 @@ return(<div className="priority-strip">
         </div>
 <div hidden={view!=="tools"}><h2 className="dash-h2" id="tools">Integrations</h2>
         {visited.tools&&<Integrations />}
+        {visited.tools&&<Ecosystem clients={clients} />}
 
         <p className="microcopy">You send every message yourself. Thawlo writes, you decide. Your limit starts fresh on its own.</p>
       </div></div></div></section>
