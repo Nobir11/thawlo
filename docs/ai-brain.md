@@ -19,6 +19,44 @@ after.
   Future scores for that user get a small nudge (max +/-10) toward how
   their clients really behave. This is calibration, not model training.
 
+## Brain categories (2027-01-02)
+
+Numbered, top is best. Category comes from the real entitlement on the
+server, never from the browser: premium (monthly / founding / owner) =
+**Category 1**, 7-day trial (full access) = **Category 3**, free check
+with no login = **Category 4**. **Category 2** is the premium fallback
+chain of next-best strong models. Fallback goes down only:
+premium 1 -> 2 -> 3 -> 4 -> rule-based; trial 3 -> 4 -> rule-based;
+free 4 -> rule-based. A provider failure, timeout, or invalid JSON moves
+to the next provider, then the next category. The diagnose response
+carries `category` and `engine` (provider name, `cache`, or
+`deterministic`); the page shows "Category N brain" only when a provider
+really ran.
+
+| Category | Who | First models (defaults) | Token budget |
+|----------|-----|-------------------------|--------------|
+| 1 | Premium paid | Groq llama-3.3-70b, Gemini 2.5 Flash, OpenRouter llama-3.3-70b free, Cloudflare llama-3.3-70b, Cohere command-r-plus, GLM-4-plus, Mistral Large | 1400 |
+| 2 | Premium fallback | Cohere command-r, GLM-4-air, Mistral Medium, then Category 1 providers again in fallback order | 1200 |
+| 3 | 7-day trial | Gemini 2.5 Flash-Lite, Mistral Small, Cohere command-r7b, GLM-4-flash, Groq llama-3.1-8b | 1000 |
+| 4 | Free check | Groq llama-3.1-8b-instant, Gemini 2.5 Flash-Lite, Cohere command-r7b, GLM-4-flash, Mistral Small | 850 |
+
+Model override per category: `<NAME>_MODEL_CAT<n>` (for example
+`GROQ_MODEL_CAT1`). Plain `<NAME>_MODEL` still overrides Category 1.
+Every category gets the same rubric plus code-checked signals (days
+silent, who wrote last, unanswered question, price named, warm/delay
+words, clear-no flag, rule-score anchor) injected into the prompt, so
+the smallest Category 4 model starts from facts. Category 4 uses a
+compact prompt; Category 1/2 add premium depth rules. This is prompt
+and playbook personalization, not weight training; no provider here is
+fine-tuned by Thawlo.
+
+**Key truth (last verified 2026-12-30):** only `CLOUDFLARE_ACCOUNT_ID`
+was present in Vercel Production. `GROQ_API_KEY`, `GEMINI_API_KEY`,
+`OPENROUTER_API_KEY`, `COHERE_API_KEY`, `GLM_API_KEY`,
+`MISTRAL_API_KEY`, and `CLOUDFLARE_API_TOKEN` were missing, so live
+answers are the rule-based engine until keys are pasted and the site is
+redeployed. Categories then activate automatically, no code change.
+
 ## Provider order and env names
 
 Tried top to bottom. Set any subset; unset providers are skipped.

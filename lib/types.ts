@@ -38,6 +38,12 @@ export interface DiagnoseResponse {
   source: DiagnoseSource;
   cached: boolean;
   provider?: string;
+  /** Brain category actually used: 1 premium, 2 premium fallback,
+   *  3 trial, 4 free smallest. Absent on old cached payloads. */
+  category?: 1 | 2 | 3 | 4;
+  /** Engine that really ran: provider name, "cache", or "deterministic".
+   *  Never a key, never a fake AI claim. */
+  engine?: string;
   notice?: string;
   result: Diagnosis;
   queue?: { position: number; etaMinutes: number };

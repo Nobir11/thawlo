@@ -217,6 +217,10 @@ export default function Demo({
   const [details, setDetails] = useState("");
   const [showMore, setShowMore] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [runError, setRunError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const runIdRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DiagnoseResponse | null>(null);
   const [copied, setCopied] = useState<number | null>(null);
@@ -302,24 +306,46 @@ export default function Demo({
       setError("Paste a bit more of the chat first, or tap a sample below.");
       return;
     }
+    const id = ++runIdRef.current;
+    const started = Date.now();
+    const MIN_MS = 2600; // user sees real work; never fake a longer wait
     setBusy(true);
     setError(null);
+    setRunError(null);
+    setData(null);
+    setElapsed(0);
     setChecked({});
     setShareCopied(false);
+    const tick = setInterval(() => setElapsed(Date.now() - started), 100);
+    const waitMin = async () => {
+      while (Date.now() - started < MIN_MS && runIdRef.current === id) {
+        await new Promise((r) => setTimeout(r, 90));
+      }
+    };
+    const done = () => { clearInterval(tick); if (runIdRef.current === id) setBusy(false); };
+    const show = async (payload: DiagnoseResponse) => {
+      await waitMin();
+      if (runIdRef.current !== id) return;
+      setData(payload);
+      done();
+      setTimeout(() => document.getElementById("demo-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
+    };
     if (staticExport) {
-      setData({
-        status: "complete", source: "deterministic", cached: false,
+      await show({
+        status: "complete", source: "deterministic", cached: false, engine: "deterministic",
         notice: "Demo mode: instant answer in your browser. The full AI answer runs on the live site.",
         result: deterministicDiagnosis(value.slice(-MAX)),
       });
-      setBusy(false);
       return;
     }
     try {
       const tokenInput = document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
       const session = loadSession();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
       const res = await fetch("/api/diagnose", {
         method: "POST",
+        signal: ctrl.signal,
         headers: {
           "Content-Type": "application/json",
           ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -332,26 +358,41 @@ export default function Demo({
         }),
       });
       const json = (await res.json().catch(() => null)) as (DiagnoseResponse & { error?: string }) | null;
+      if (runIdRef.current !== id) return;
       if (!json) throw new Error("bad response");
-      if ((json as any).loginRequired) { setLoginOpen(true); return; }
+      if ((json as any).loginRequired) { done(); setLoginOpen(true); return; }
       if (!json.result) {
-        // Never a dead end: show instant result even if the API refused.
-        setData({
-          status: "complete", source: "deterministic", cached: false, gated: true,
+        const instant = deterministicDiagnosis(value.slice(-MAX));
+        await show({
+          status: "complete", source: "deterministic", cached: false, gated: true, engine: "deterministic",
           notice: json.error || "Your answer is below. Sign in for the full version.",
-          result: { ...deterministicDiagnosis(value.slice(-MAX)), touches: deterministicDiagnosis(value.slice(-MAX)).touches.slice(0, 1), objections: [] },
+          result: { ...instant, touches: instant.touches.slice(0, 1), objections: [] },
         });
         return;
       }
-      setData(json);
-      setTimeout(() => document.getElementById("demo-result")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
-    } catch {
-      setData({
-        status: "complete", source: "deterministic", cached: false,
-        notice: "Instant answer, made in your browser. Nothing was sent anywhere.",
-        result: deterministicDiagnosis(value.slice(-MAX)),
-      });
-    } finally { setBusy(false); }
+      await show(json);
+    } catch (e) {
+      if (runIdRef.current !== id) return;
+      done();
+      if (e instanceof DOMException && e.name === "AbortError") return; // cancel sets its own note
+      setRunError("That check did not finish. Your chat is still here. Try again, or see the instant answer.");
+    }
+  }
+
+  function cancelRun() {
+    runIdRef.current += 1;
+    abortRef.current?.abort();
+    setBusy(false);
+    setRunError("Cancelled. Your chat is still here. Run it again when ready.");
+  }
+
+  function instantAnswer() {
+    setRunError(null);
+    setData({
+      status: "complete", source: "deterministic", cached: false, engine: "deterministic",
+      notice: "Instant answer, made in your browser. Nothing was sent anywhere.",
+      result: deterministicDiagnosis(thread.trim().slice(-MAX)),
+    });
   }
 
   async function copy(text: string, index: number) {
@@ -490,6 +531,43 @@ export default function Demo({
       </p>
       {error ? <p className="demo-error" role="alert">{error}</p> : null}
 
+      {busy && (
+        <div className="processing-card" role="status" aria-live="polite" aria-label="Checking your silent chat">
+          <div className="processing-head">
+            <span className="processing-pulse" aria-hidden="true" />
+            <div>
+              <b>Checking your silent chat</b>
+              <small>{(elapsed / 1000).toFixed(1)}s · reading only what you pasted</small>
+            </div>
+            <button type="button" className="link-btn processing-cancel" onClick={cancelRun}>Cancel</button>
+          </div>
+          <div className="processing-bar" aria-hidden="true">
+            <span style={{ width: `${Math.min(92, 8 + (elapsed / 2600) * 84)}%` }} />
+          </div>
+          <ol className="processing-steps">
+            {["Reading the chat", "Finding where it went silent", "Checking reply chance", "Writing your follow-ups"].map((label, i) => {
+              const step = elapsed < 700 ? 0 : elapsed < 1400 ? 1 : elapsed < 2100 ? 2 : 3;
+              return (
+                <li key={label} className={i < step ? "done" : i === step ? "active" : ""}>
+                  <span className="processing-dot" aria-hidden="true">{i < step ? "✓" : i + 1}</span>{label}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+
+      {!busy && runError && (
+        <div className="processing-card run-error" role="alert">
+          <b>Check did not finish</b>
+          <p>{runError}</p>
+          <div className="run-error-actions">
+            <button type="button" className="btn btn-primary btn-pill" onClick={() => run(thread)}>Try again</button>
+            <button type="button" className="btn btn-ghost btn-pill" onClick={instantAnswer}>See instant answer</button>
+          </div>
+        </div>
+      )}
+
       {loginOpen && (
         <div className="login-pop-back" role="dialog" aria-modal="true" aria-label="Sign in">
           <div className="login-pop">
@@ -516,9 +594,20 @@ export default function Demo({
             <div>
               <p className="verdict">{result.verdict}</p>
               <p className="stall"><b>Why they stopped replying:</b> {result.stallReason}</p>
-              <p className="mono" style={{ color: "var(--muted)", marginTop: 10 }}>
-                {data?.source === "llm" ? "Full AI answer" : "Instant answer"}
+              <p className="brain-label">
+                {data?.source === "llm" && data?.category
+                  ? `Category ${data.category} brain${data.provider ? ` · ${data.provider}` : ""}`
+                  : "Thawlo check"}
                 {data?.revivalId ? " · Saved in your account" : ""}
+              </p>
+              <p className="score-meaning">
+                {result.score >= 70
+                  ? "Reply chance is strong. Send this week, while it is still warm."
+                  : result.score >= 45
+                    ? "Silent, not lost. These 3 messages are worth sending."
+                    : result.score >= 25
+                      ? "Low chance. Send once or twice, then let go."
+                      : "Very low chance. One kind message at most, then put your time into warmer clients."}
               </p>
             </div>
           </div>

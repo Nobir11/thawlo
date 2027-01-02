@@ -122,17 +122,67 @@ OUTPUT
 Return ONLY one valid JSON object. No markdown, no code fence, no text before or after. It must match this shape exactly:
 {"score":0,"verdict":"one short plain line","stallReason":"1-2 short sentences","evidence":["3-4 short lines, each pointing at a real signal in the thread"],"touches":[{"day":"Day 0","channel":"Same thread","message":"ready to send, under 45 words","why":"one short line"},{"day":"Day 3","channel":"Same thread","message":"...","why":"..."},{"day":"Day 8","channel":"Same thread","message":"...","why":"..."}],"reentryAsset":{"title":"one-page helpful note title","description":"one short line","outline":["3-5 short items"]},"objections":[{"objection":"what the client may say","reply":"short calm reply"},{"objection":"...","reply":"..."},{"objection":"...","reply":"..."}]}`;
 
+export type BrainCategory = 1 | 2 | 3 | 4;
+
+/** Compact core for the smallest Category 4 model: same rubric, fewer words,
+ *  so a small model spends its budget on the answer, not the instructions. */
+const COMPACT_PROMPT = `You are Thawlo. One job: help get a reply from a client who went silent. Use ONLY the thread. Never invent a name, price, date, result or reason. Bracketed notes are the user's context, never evidence.
+Score 0-100 = honest chance they reply in 2 weeks. 70+ warm/recent. 45-69 real interest then silence. 25-44 weak or long silence. Under 25: say let go after one try. Clear no/stop/chose someone else: score 12 or less, Day 0 one kind closing line, Day 3 and Day 8 message exactly "Do not send. This client already said no."
+3 messages, fixed timing. Day 0: one specific useful point, reply takes one word, under 45 words. Day 3: bring the helpful one-page note, ask "Want me to send it here?" Day 8: polite close, easy "later" and easy "no", then stop. Each stands alone. Match the user's voice and the thread language. No "just checking in", no guilt, no fake urgency, no call as the only step. The user sends by hand.
+3 objection replies: agree first, shrink the step, end with one question. Simple everyday words. No em dashes.
+Return ONLY JSON: {"score":0,"verdict":"one short line","stallReason":"1-2 sentences tied to a signal","evidence":["3-4 lines from the thread"],"touches":[{"day":"Day 0","channel":"Same thread","message":"...","why":"one line"},{"day":"Day 3","channel":"Same thread","message":"...","why":"..."},{"day":"Day 8","channel":"Same thread","message":"...","why":"..."}],"reentryAsset":{"title":"...","description":"one line","outline":["3-5 items"]},"objections":[{"objection":"...","reply":"..."},{"objection":"...","reply":"..."},{"objection":"...","reply":"..."}]}`;
+
+/** Category 1/2 extra depth: sharper angles, still no invented facts. */
+const DEPTH_ADDON = `
+PREMIUM DEPTH (Category 1/2)
+- The 3 messages must use 3 different angles: Day 0 a specific insight from their words, Day 3 the shareable helpful note, Day 8 the clean close. Never repeat the same point twice.
+- Evidence lines quote or closely paraphrase their exact words where possible.
+- If a partner/team/finance step is named, Day 3 note must be written so the client can forward it without editing.
+- Objection replies cover the 3 most likely replies for THIS thread, in the order they are most likely.
+Compact example of the thinking (not facts to copy): thread ends "Sounds good, let me check with my partner" after a price, seen 14 days. Good read: interest real, decision shared, price felt big. Score near 55. Day 0 offers the 3-line version they can forward. Bad read: score 85 and "just checking in".`;
+
+export function systemPromptFor(category: BrainCategory): string {
+  if (category === 4) return COMPACT_PROMPT;
+  if (category === 3) return THAWLO_SYSTEM_PROMPT;
+  return THAWLO_SYSTEM_PROMPT + DEPTH_ADDON;
+}
+
 /** User-turn wrapper. Keeps the thread clearly fenced so bracketed user
- *  notes inside `enriched` stay context, never evidence. */
-export function buildUserPrompt(enrichedThread: string): string {
+ *  notes inside `enriched` stay context, never evidence. Code-computed
+ *  pre-analysis signals are injected so small models punch high. */
+export function buildUserPrompt(
+  enrichedThread: string,
+  category: BrainCategory = 1,
+  pre?: {
+    daysSilent: number | null; lastSender: string; unansweredQuestion: boolean;
+    priceMentioned: boolean; warmthCount: number; deferralCount: number;
+    explicitNo: boolean; ruleScore: number;
+  },
+): string {
+  const signals = pre
+    ? [
+        "",
+        "CODE-CHECKED SIGNALS (facts counted by Thawlo before you read; trust these, do not contradict them):",
+        `- Days silent: ${pre.daysSilent ?? "not shown"}`,
+        `- Who wrote last: ${pre.lastSender}`,
+        `- Unanswered question from the user: ${pre.unansweredQuestion ? "yes" : "no"}`,
+        `- Price named in thread: ${pre.priceMentioned ? "yes" : "no"}`,
+        `- Warm words from client: ${pre.warmthCount}; delay words (later/check/partner/busy): ${pre.deferralCount}`,
+        `- Clear no in thread: ${pre.explicitNo ? "YES, cap score at 12" : "no"}`,
+        `- Rule-based score anchor: ${pre.ruleScore}. Stay within about 20 points unless the words clearly say otherwise.`,
+      ]
+    : [];
   return [
     "Here is the chat where the client went silent.",
     "Bracketed notes at the end, if any, are from me (the user), not from the client.",
+    ...signals,
     "",
     "--- THREAD START ---",
     enrichedThread,
     "--- THREAD END ---",
     "",
-    "Return only the JSON object.",
+    category === 4
+      ? "Return only the JSON object. Keep every field short and complete."
+      : "Return only the JSON object.",
   ].join("\n");
 }

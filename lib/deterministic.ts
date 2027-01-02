@@ -150,6 +150,33 @@ export function deterministicDiagnosis(raw: string): Diagnosis {
 }
 
 
+export interface PreAnalysis {
+  daysSilent: number | null;
+  lastSender: "you" | "them" | "unknown";
+  unansweredQuestion: boolean;
+  priceMentioned: boolean;
+  warmthCount: number;
+  deferralCount: number;
+  explicitNo: boolean;
+  ruleScore: number;
+  evidence: string[];
+}
+
+/** Code-computed signals injected into the model prompt (lib/ai-playbook.ts)
+ *  so even the smallest Category 4 model starts from facts, not vibes. */
+export function preAnalysis(raw: string): PreAnalysis {
+  const d = deterministicDiagnosis(raw);
+  const lower = raw.toLowerCase();
+  return {
+    ...d.signals,
+    warmthCount: (lower.match(/sounds good|loved|love it|great|perfect|interested|let's|lets|yes|exactly|helpful/g) ?? []).length,
+    deferralCount: (lower.match(/let me check|think about it|not now|later|busy|next month|partner|team|budget is tight/g) ?? []).length,
+    explicitNo: /\b(not interested|no thanks|please stop|stop (messaging|contacting|emailing)|unsubscribe|do not contact|went with (someone|another)|chose (someone|another)|already hired)\b/i.test(raw),
+    ruleScore: d.score,
+    evidence: d.evidence,
+  };
+}
+
 export const SAMPLES: Array<{ id: string; label: string; thread: string; offer: string }> = [
   { id: "coach", label: "Coach sample", offer: "90-day coaching system, $1,500", thread: SAMPLE_THREAD },
   {

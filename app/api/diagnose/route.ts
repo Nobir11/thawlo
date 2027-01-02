@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { deterministicDiagnosis } from "@/lib/deterministic";
-import { runDiagnosis, llmConfigured } from "@/lib/providers";
+import { runDiagnosis, llmConfigured, type BrainCategory } from "@/lib/providers";
 import { checkRateLimit, checkDailyFree, cacheGet, cacheSet, incrementDailyRuns } from "@/lib/store";
 import type { DiagnoseResponse, Diagnosis } from "@/lib/types";
 import { verifyUser, getEntitlement, quotaFor, usageCounts, recordUsage, saveRevival } from "@/lib/entitlement";
@@ -139,15 +139,22 @@ export async function POST(req: Request) {
     gateNotice = gateNotice || "Many checks from this connection. Your answer is below. Sign in or start the free trial for the full version.";
   }
 
-  const hash = createHash("sha256").update(enriched.toLowerCase().replace(/\s+/g, " ")).digest("hex");
+  // Brain category from REAL entitlement only, never client-sent plan:
+  // premium (monthly/founding/owner) = 1, trial = 3, free/anonymous = 4.
+  const category: BrainCategory = entitlement
+    ? entitlement.plan === "trial" ? 3 : 1
+    : 4;
+  const hash = createHash("sha256").update(`cat${category}:` + enriched.toLowerCase().replace(/\s+/g, " ")).digest("hex");
   let result: Diagnosis | null = null;
   let source: DiagnoseResponse["source"] = "deterministic";
   let provider: string | undefined;
+  let categoryUsed: BrainCategory = category;
+  let engine = "deterministic";
 
   if (!gated) {
     const cachedRaw = await cacheGet(hash);
     if (cachedRaw) {
-      try { result = JSON.parse(cachedRaw) as Diagnosis; source = "cache"; } catch { /* recompute */ }
+      try { result = JSON.parse(cachedRaw) as Diagnosis; source = "cache"; engine = "cache"; } catch { /* recompute */ }
     }
     if (!result) {
       const cap = Number(process.env.DAILY_RUN_CAP || 2000);
@@ -156,8 +163,9 @@ export async function POST(req: Request) {
         result = deterministicDiagnosis(trimmed);
         source = "deterministic";
       } else {
-        const run = await runDiagnosis(enriched);
+        const run = await runDiagnosis(enriched, category);
         result = run.result; source = run.source; provider = run.provider;
+        categoryUsed = run.category; engine = run.engine;
         await cacheSet(hash, JSON.stringify(result));
       }
     }
@@ -177,7 +185,7 @@ export async function POST(req: Request) {
   let revivalId: string | null = null;
   if (user && !gated) {
     // _meta keeps the saved row trainable: what predicted, from where.
-    const saved = { ...result, _meta: { source, provider: provider ?? null, baseScore } };
+    const saved = { ...result, _meta: { source, provider: provider ?? null, category: categoryUsed, engine, baseScore } };
     revivalId = await saveRevival(user.id, saved, result.score, result.verdict);
     if (entitlement) await recordUsage(entitlement);
     else await recordUsage({ plan: "trial", runsPerMonth: 0, email: user.email, userId: user.id, expiresAt: null }, "diagnosis_free");
@@ -188,6 +196,8 @@ export async function POST(req: Request) {
     source,
     cached: source === "cache",
     provider,
+    category: categoryUsed,
+    engine,
     gated,
     revivalId,
     notice: gated

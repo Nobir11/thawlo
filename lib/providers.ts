@@ -1,6 +1,46 @@
 import type { Diagnosis } from "./types";
-import { deterministicDiagnosis } from "./deterministic";
-import { THAWLO_SYSTEM_PROMPT, buildUserPrompt } from "./ai-playbook";
+import { deterministicDiagnosis, preAnalysis } from "./deterministic";
+import { systemPromptFor, buildUserPrompt, type BrainCategory } from "./ai-playbook";
+
+export type { BrainCategory };
+
+/**
+ * BRAIN CATEGORIES (Nobir, 2027-01-02). Numbered, top is best:
+ *  1 Premium (monthly/founding/owner): strongest models first.
+ *  2 Premium fallback: next-best strong models, only when Category 1
+ *    providers all fail. Premium then falls 1 -> 2 -> 3 -> 4 -> rules.
+ *  3 Trial (7-day, full access): mid/small fast models, then 4, then rules.
+ *    Trial never climbs into 1/2.
+ *  4 Free (no login / signed-in free): smallest models, same rubric and
+ *    code-checked signals so quality stays high, then rules.
+ * Model per category+provider is env-overridable: <NAME>_MODEL_CAT<n>
+ * (e.g. GROQ_MODEL_CAT1). Plain <NAME>_MODEL still overrides Category 1.
+ * Keys activate a provider automatically; no key = skipped, rules answer.
+ */
+export const BRAIN_CATEGORIES: Record<BrainCategory, { who: string; order: string[]; maxTokens: number }> = {
+  1: { who: "Premium paid", order: ["groq", "gemini", "openrouter", "cloudflare", "cohere", "glm", "mistral"], maxTokens: 1400 },
+  2: { who: "Premium fallback", order: ["cohere", "glm", "mistral", "groq", "gemini", "cloudflare", "openrouter"], maxTokens: 1200 },
+  3: { who: "7-day trial", order: ["gemini", "mistral", "cohere", "glm", "groq", "openrouter", "cloudflare"], maxTokens: 1000 },
+  4: { who: "Free check", order: ["groq", "gemini", "cohere", "glm", "mistral", "openrouter", "cloudflare"], maxTokens: 850 },
+};
+
+const CATEGORY_MODELS: Record<string, Record<BrainCategory, string>> = {
+  groq: { 1: "llama-3.3-70b-versatile", 2: "llama-3.3-70b-versatile", 3: "llama-3.1-8b-instant", 4: "llama-3.1-8b-instant" },
+  gemini: { 1: "gemini-2.5-flash", 2: "gemini-2.5-flash", 3: "gemini-2.5-flash-lite", 4: "gemini-2.5-flash-lite" },
+  openrouter: { 1: "meta-llama/llama-3.3-70b-instruct:free", 2: "meta-llama/llama-3.3-70b-instruct:free", 3: "meta-llama/llama-3.2-3b-instruct:free", 4: "meta-llama/llama-3.2-3b-instruct:free" },
+  cohere: { 1: "command-r-plus-08-2024", 2: "command-r-08-2024", 3: "command-r7b-12-2024", 4: "command-r7b-12-2024" },
+  glm: { 1: "glm-4-plus", 2: "glm-4-air", 3: "glm-4-flash", 4: "glm-4-flash" },
+  mistral: { 1: "mistral-large-latest", 2: "mistral-medium-latest", 3: "mistral-small-latest", 4: "mistral-small-latest" },
+  cloudflare: { 1: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", 2: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", 3: "@cf/meta/llama-3.1-8b-instruct-fast", 4: "@cf/meta/llama-3.2-3b-instruct" },
+};
+
+function modelFor(name: string, category: BrainCategory): string {
+  const env = process.env;
+  const upper = name.toUpperCase();
+  return env[`${upper}_MODEL_CAT${category}`]
+    || (category === 1 ? env[`${upper}_MODEL`] : undefined)
+    || CATEGORY_MODELS[name][category];
+}
 
 /**
  * LLM provider router. Env-ready order (first configured wins, each
@@ -22,7 +62,7 @@ import { THAWLO_SYSTEM_PROMPT, buildUserPrompt } from "./ai-playbook";
 
 interface Provider {
   name: string;
-  call: (thread: string, timeoutMs: number) => Promise<string>;
+  call: (thread: string, timeoutMs: number, category: BrainCategory) => Promise<string>;
 }
 
 function envInt(name: string, fallback: number, lo: number, hi: number): number {
@@ -46,22 +86,22 @@ async function fetchText(url: string, init: RequestInit, ms: number): Promise<st
 function openAiStyle(
   url: string,
   key: string,
-  model: string,
+  name: string,
   extra: Record<string, string> = {},
 ): Provider["call"] {
-  return async (thread, timeoutMs) => {
+  return async (thread, timeoutMs, category) => {
     const body = await fetchText(
       url,
       {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...extra },
         body: JSON.stringify({
-          model,
+          model: modelFor(name, category),
           temperature: 0.35,
-          max_tokens: 1100,
+          max_tokens: BRAIN_CATEGORIES[category].maxTokens,
           messages: [
-            { role: "system", content: THAWLO_SYSTEM_PROMPT },
-            { role: "user", content: buildUserPrompt(thread) },
+            { role: "system", content: systemPromptFor(category) },
+            { role: "user", content: buildUserPrompt(thread, category, preAnalysis(thread)) },
           ],
         }),
       },
@@ -77,7 +117,7 @@ function openAiStyle(
   };
 }
 
-function buildProviders(): Provider[] {
+function buildProviders(category: BrainCategory = 1): Provider[] {
   const providers: Provider[] = [];
   const env = process.env;
 
@@ -87,28 +127,28 @@ function buildProviders(): Provider[] {
       call: openAiStyle(
         "https://api.groq.com/openai/v1/chat/completions",
         env.GROQ_API_KEY,
-        env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        "groq",
       ),
     });
   }
 
   if (env.GEMINI_API_KEY) {
-    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
     const key = env.GEMINI_API_KEY;
     providers.push({
       name: "gemini",
-      call: async (thread, timeoutMs) => {
+      call: async (thread, timeoutMs, category) => {
+        const model = modelFor("gemini", category);
         const body = await fetchText(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
             headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: THAWLO_SYSTEM_PROMPT }] },
-              contents: [{ parts: [{ text: buildUserPrompt(thread) }] }],
+              systemInstruction: { parts: [{ text: systemPromptFor(category) }] },
+              contents: [{ parts: [{ text: buildUserPrompt(thread, category, preAnalysis(thread)) }] }],
               generationConfig: {
                 temperature: 0.35,
-                maxOutputTokens: 1100,
+                maxOutputTokens: BRAIN_CATEGORIES[category].maxTokens,
                 responseMimeType: "application/json",
               },
             }),
@@ -131,7 +171,7 @@ function buildProviders(): Provider[] {
       call: openAiStyle(
         "https://openrouter.ai/api/v1/chat/completions",
         env.OPENROUTER_API_KEY,
-        env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+        "openrouter",
         { "X-Title": "Thawlo" },
       ),
     });
@@ -141,20 +181,20 @@ function buildProviders(): Provider[] {
     const key = env.COHERE_API_KEY;
     providers.push({
       name: "cohere",
-      call: async (thread, timeoutMs) => {
+      call: async (thread, timeoutMs, category) => {
         const body = await fetchText(
           "https://api.cohere.com/v2/chat",
           {
             method: "POST",
             headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
             body: JSON.stringify({
-              model: env.COHERE_MODEL || "command-r7b-12-2024",
+              model: modelFor("cohere", category),
               temperature: 0.35,
-              max_tokens: 1100,
+              max_tokens: BRAIN_CATEGORIES[category].maxTokens,
               response_format: { type: "json_object" },
               messages: [
-                { role: "system", content: THAWLO_SYSTEM_PROMPT },
-                { role: "user", content: buildUserPrompt(thread) },
+                { role: "system", content: systemPromptFor(category) },
+                { role: "user", content: buildUserPrompt(thread, category, preAnalysis(thread)) },
               ],
             }),
           },
@@ -177,7 +217,7 @@ function buildProviders(): Provider[] {
       call: openAiStyle(
         "https://open.bigmodel.cn/api/paas/v4/chat/completions",
         glmKey,
-        env.GLM_MODEL || "glm-4-flash",
+        "glm",
       ),
     });
   }
@@ -188,28 +228,28 @@ function buildProviders(): Provider[] {
       call: openAiStyle(
         "https://api.mistral.ai/v1/chat/completions",
         env.MISTRAL_API_KEY,
-        env.MISTRAL_MODEL || "mistral-small-latest",
+        "mistral",
       ),
     });
   }
 
   if (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) {
-    const model = env.CLOUDFLARE_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
     const account = env.CLOUDFLARE_ACCOUNT_ID;
     const token = env.CLOUDFLARE_API_TOKEN;
     providers.push({
       name: "cloudflare",
-      call: async (thread, timeoutMs) => {
+      call: async (thread, timeoutMs, category) => {
+        const model = modelFor("cloudflare", category);
         const body = await fetchText(
           `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`,
           {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
             body: JSON.stringify({
-              max_tokens: 1100,
+              max_tokens: BRAIN_CATEGORIES[category].maxTokens,
               messages: [
-                { role: "system", content: THAWLO_SYSTEM_PROMPT },
-                { role: "user", content: buildUserPrompt(thread) },
+                { role: "system", content: systemPromptFor(category) },
+                { role: "user", content: buildUserPrompt(thread, category, preAnalysis(thread)) },
               ],
             }),
           },
@@ -232,12 +272,13 @@ function buildProviders(): Provider[] {
     });
   }
 
-  return providers;
+  const order = BRAIN_CATEGORIES[category].order;
+  return providers.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
 }
 
-/** Names of configured providers, in router order. Never exposes keys. */
-export function configuredProviders(): string[] {
-  return buildProviders().map((p) => p.name);
+/** Names of configured providers for a category, in router order. */
+export function configuredProviders(category: BrainCategory = 1): string[] {
+  return buildProviders(category).map((p) => p.name);
 }
 
 export function llmConfigured(): boolean {
@@ -349,24 +390,36 @@ function coerce(raw: string, thread: string, fallback: Diagnosis): Diagnosis | n
 
 export async function runDiagnosis(
   thread: string,
-): Promise<{ result: Diagnosis; source: "llm" | "deterministic"; provider?: string }> {
+  category: BrainCategory = 4,
+): Promise<{
+  result: Diagnosis;
+  source: "llm" | "deterministic";
+  provider?: string;
+  category: BrainCategory;
+  engine: string;
+}> {
   const fallback = deterministicDiagnosis(thread);
   const perProviderMs = envInt("AI_PROVIDER_TIMEOUT_MS", 15_000, 3_000, 45_000);
   const deadline = Date.now() + envInt("AI_TOTAL_TIMEOUT_MS", 50_000, 5_000, 110_000);
-  for (const provider of buildProviders()) {
-    const remaining = deadline - Date.now();
-    if (remaining < 2_000) break; // out of budget: deterministic answers
-    if (breakerOpen(provider.name)) continue;
-    try {
-      const raw = await provider.call(thread, Math.min(perProviderMs, remaining));
-      const result = coerce(raw, thread, fallback);
-      if (!result) throw new Error("invalid JSON shape");
-      recordSuccess(provider.name);
-      return { result, source: "llm", provider: provider.name };
-    } catch {
-      recordFailure(provider.name);
-      // fall through to the next provider
+  // Fall DOWN only: premium 1->2->3->4, trial 3->4, free 4. Then rules.
+  for (let cat = category; cat <= 4; cat++) {
+    const c = cat as BrainCategory;
+    for (const provider of buildProviders(c)) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2_000) break;
+      if (breakerOpen(provider.name)) continue;
+      try {
+        const raw = await provider.call(thread, Math.min(perProviderMs, remaining), c);
+        const result = coerce(raw, thread, fallback);
+        if (!result) throw new Error("invalid JSON shape");
+        recordSuccess(provider.name);
+        return { result, source: "llm", provider: provider.name, category: c, engine: provider.name };
+      } catch {
+        recordFailure(provider.name);
+        // next provider, then next category down
+      }
     }
+    if (deadline - Date.now() < 2_000) break;
   }
-  return { result: fallback, source: "deterministic" };
+  return { result: fallback, source: "deterministic", category, engine: "deterministic" };
 }
