@@ -1876,3 +1876,76 @@ img,svg,video{max-width:100%}
   .eco-row-btns .btn{flex:1}
   .reply-mode{padding:14px}
 }
+
+/* ===== CENTERED HOMEPAGE + PRICING PROMO + VISIT OFFER (2027-01-02) =====
+   Nobir: homepage text was all left, middle reads better. Headings, subs,
+   pricing, guarantee, FAQ head and final CTA centered. Card body text,
+   feature lists, compare cells and FAQ answers stay left for readability.
+   Solid white/slate, indigo action, teal success. No decorative gradients. */
+.hero-clean{text-align:center}
+.hero-center{margin-inline:auto;text-align:center}
+.hero-clean .eyebrow,.hero-clean h1,.hero-clean .hero-sub{text-align:center}
+.hero-center .hero-sub{margin-inline:auto}
+.hero-check{text-align:left} /* composer text stays left */
+.hero-clean .microcopy{text-align:center}
+.hero-flow,.hero-pills{justify-content:center}
+.proof p{text-align:center}
+.section-head{margin-inline:auto;text-align:center}
+.section-head p{margin-inline:auto;max-width:560px}
+.center-link,.center-micro{text-align:center}
+.trial-strip{text-align:left}
+.guarantee-card{text-align:center;margin-inline:auto}
+.closer{text-align:center}
+.closer .microcopy{text-align:center}
+/* Pricing card heads centered, feature list left */
+.price-card .mono,.price-card .price,.price-card .price-for,.price-card .price-note{text-align:center}
+.price-card ul{text-align:left}
+/* Quiet inline promo inside each plan card, no big box/button */
+.plan-checkout{display:grid;gap:10px;margin-top:auto}
+.plan-checkout .btn{width:100%}
+.promo-link{justify-self:center;background:none;border:0;padding:4px 8px;font:inherit;font-size:13.5px;font-weight:650;color:#64748b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.promo-link:hover{color:#3730a3}
+.price-card.featured .promo-link{color:#94a3b8}
+.price-card.featured .promo-link:hover{color:#c7d2fe}
+.promo-expand{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .32s ease}
+.promo-expand.open{grid-template-rows:1fr;opacity:1}
+.promo-expand-inner{overflow:hidden;min-height:0}
+.promo-inline{display:flex;gap:8px}
+.promo-inline input{flex:1;min-width:0;min-height:42px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;padding:0 12px;font:inherit;font-size:14px;text-transform:uppercase}
+.promo-inline input:focus{border-color:#a5b4fc;outline:none;box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+.promo-apply{flex:none;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.promo-apply:hover:not(:disabled){border-color:#818cf8;color:#3730a3;background:#eef2ff}
+.promo-apply:disabled{opacity:.55;cursor:default}
+.price-card.featured .promo-inline input{background:#1e293b;border-color:#334155;color:#fff}
+.price-card.featured .promo-apply{background:#1e293b;border-color:#334155;color:#e2e8f0}
+.price-card.featured .promo-apply:hover:not(:disabled){border-color:#818cf8;color:#c7d2fe;background:#1e293b}
+.promo-error{margin-top:8px;font-size:13.5px;color:#be123c;text-align:center}
+.price-card.featured .promo-error{color:#fda4af}
+.promo-applied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#0f766e;text-align:center}
+.price-card.featured .promo-applied{color:#5eead4}
+.promo-remove{background:none;border:0;padding:2px 4px;font:inherit;font-size:13px;font-weight:650;color:#64748b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.price-card.featured .promo-remove{color:#94a3b8}
+/* Admin-controlled visit offer card */
+.visit-offer{position:fixed;right:20px;bottom:20px;z-index:90;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 24px 60px -24px rgba(15,23,42,.35);padding:20px;opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .32s ease,transform .32s ease}
+.visit-offer.show{opacity:1;transform:none;pointer-events:auto}
+.visit-offer-close{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#64748b;font-size:20px;line-height:1;cursor:pointer}
+.visit-offer-close:hover{background:#f1f5f9;color:#0f172a}
+.visit-offer-badge{display:inline-block;background:#ecfdf5;border:1px solid #a7f3d0;color:#0f766e;font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px;margin-bottom:10px}
+.visit-offer-msg{font-size:16px;line-height:1.5;color:#0f172a;font-weight:600;padding-right:22px}
+.visit-offer-code{margin-top:8px;font-size:13.5px;color:#64748b}
+.visit-offer-code strong{color:#3730a3;letter-spacing:.04em}
+.visit-offer-claim{width:100%;margin-top:14px;min-height:48px}
+@media(max-width:760px){
+  .hero-clean{text-align:center}
+  .hero-clean .eyebrow,.hero-clean h1,.hero-clean .hero-sub{text-align:center}
+  .hero-center .hero-sub{margin-inline:auto}
+  .hero-flow{justify-content:center}
+  .proof p{text-align:center}
+  .section-head{text-align:center}
+  .visit-offer{left:12px;right:12px;width:auto;bottom:calc(92px + env(safe-area-inset-bottom));border-radius:20px;padding:18px}
+  .promo-inline input{font-size:16px} /* no iOS zoom */
+  .promo-apply{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .visit-offer,.promo-expand{transition:none}
+}

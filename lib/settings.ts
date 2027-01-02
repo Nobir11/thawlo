@@ -44,6 +44,16 @@ export type SiteSettings = {
   ecosystemOn: string;
   instantlyOn: string;
   apiOn: string;
+  /** Visit offer messages, admin-controlled. Default OFF, no invented discount. */
+  offerOn: string;
+  offerFirstPercent: string;
+  offerFirstCode: string;
+  offerFirstMessage: string;
+  offerSecondPercent: string;
+  offerSecondCode: string;
+  offerSecondMessage: string;
+  /** Seconds before the offer card slides in. Empty/invalid = 8. */
+  offerDelaySec: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -64,6 +74,14 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ecosystemOn: "on",
   instantlyOn: "on",
   apiOn: "on",
+  offerOn: "off",
+  offerFirstPercent: "",
+  offerFirstCode: "",
+  offerFirstMessage: "",
+  offerSecondPercent: "",
+  offerSecondCode: "",
+  offerSecondMessage: "",
+  offerDelaySec: "",
 };
 
 /** A toggle is on unless it is explicitly set to "off" (or false/0/no). */
@@ -101,7 +119,22 @@ const KEY_MAP: Record<string, { field: keyof SiteSettings; max: number }> = {
   ecosystem_on: { field: "ecosystemOn", max: 10 },
   instantly_on: { field: "instantlyOn", max: 10 },
   api_on: { field: "apiOn", max: 10 },
+  offer_on: { field: "offerOn", max: 10 },
+  offer_first_percent: { field: "offerFirstPercent", max: 3 },
+  offer_first_code: { field: "offerFirstCode", max: 32 },
+  offer_first_message: { field: "offerFirstMessage", max: 300 },
+  offer_second_percent: { field: "offerSecondPercent", max: 3 },
+  offer_second_code: { field: "offerSecondCode", max: 32 },
+  offer_second_message: { field: "offerSecondMessage", max: 300 },
+  offer_delay_sec: { field: "offerDelaySec", max: 6 },
 };
+
+/** Visit-offer delay in seconds: default 8, clamped 0-600. */
+export function offerDelaySeconds(value: string | undefined): number {
+  const n = Number(String(value ?? "").trim());
+  if (!Number.isFinite(n) || String(value ?? "").trim() === "") return 8;
+  return Math.min(600, Math.max(0, Math.round(n)));
+}
 
 /** Popup arm delay in seconds: default 45, clamped 0-600. */
 export function popupDelaySeconds(value: string | undefined): number {

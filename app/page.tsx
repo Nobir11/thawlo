@@ -1,8 +1,9 @@
 import dynamic from "next/dynamic";
 import MobileCTA from "@/components/MobileCTA";
-import PromoBox from "@/components/PromoBox";
+import PricingPromo from "@/components/PricingPromo";
+import VisitOffer from "@/components/VisitOffer";
 import Logo from "@/components/Logo";
-import { getSettings, settingOn, popupDelaySeconds } from "@/lib/settings";
+import { getSettings, settingOn, popupDelaySeconds, offerDelaySeconds } from "@/lib/settings";
 
 // Demo sits below the fold: lazy-load its JS so the hero paints first.
 const Demo = dynamic(() => import("@/components/Demo"), {
@@ -173,7 +174,7 @@ export default async function Home() {
                 </div>
               </div>
             </div>
-            <p style={{ marginTop: 20 }}>
+            <p className="center-link" style={{ marginTop: 20 }}>
               <a className="link-btn" href="#demo">{freeCheckOn ? "Try it yourself, free →" : "Try it yourself →"}</a>
             </p>
           </div>
@@ -230,7 +231,7 @@ export default async function Home() {
                 </tbody>
               </table>
             </div>
-            <p className="microcopy">ChatGPT is general. Thawlo does one job: the silent client.</p>
+            <p className="microcopy center-micro">ChatGPT is general. Thawlo does one job: the silent client.</p>
           </div>
         </section>
 
@@ -263,7 +264,7 @@ export default async function Home() {
                   <li>7-day money-back promise</li>
                 </ul>
                 <p className="price-note">5 months of monthly = $49.95. That is already more than founding.</p>
-                <a className="btn btn-ghost" href={monthlyUrl}>Start monthly · $9.99</a>
+                <PricingPromo plan="monthly" checkoutUrl={monthlyUrl} label="Start monthly · $9.99" />
               </div>
               <div className="price-card featured">
                 <span className="mono">
@@ -284,10 +285,9 @@ export default async function Home() {
                   <li>Founding updates, price locked forever</li>
                 </ul>
                 <p className="price-note">Less than 5 months of monthly. Then it is free, for life.</p>
-                <a className="btn btn-primary" href={foundingUrl}>Get founding · $49 once</a>
+                <PricingPromo plan="founding" checkoutUrl={foundingUrl} label="Get founding · $49 once" primary />
               </div>
             </div>
-            <PromoBox foundingUrl={foundingUrl} monthlyUrl={monthlyUrl} />
             <div className="guarantee-card">
               <span className="mono c-revive">7-day money-back promise</span>
               <h3>Not happy? You get your money back.</h3>
@@ -402,6 +402,12 @@ export default async function Home() {
       </footer>
 
       <MobileCTA freeCheckOn={freeCheckOn} />
+      <VisitOffer
+        on={settings.offerOn === "on"}
+        first={{ percent: settings.offerFirstPercent, code: settings.offerFirstCode, message: settings.offerFirstMessage }}
+        second={{ percent: settings.offerSecondPercent, code: settings.offerSecondCode, message: settings.offerSecondMessage }}
+        delaySec={offerDelaySeconds(settings.offerDelaySec)}
+      />
     </>
   );
 }
